@@ -1,0 +1,107 @@
+/**
+ * A arte de um cartão.
+ *
+ * Este componente é o único lugar do app que sabe de onde vem o desenho. A
+ * prancha entrega um `FonteDaArte` e recebe pixels — é o "mapa conceito →
+ * arquivo" do PRD §5, só que resolvido em componente em vez de caminho.
+ *
+ * Trocar o desenho embutido pelo desenho definitivo da autora é acrescentar a
+ * cena em `cenas.tsx`. Nenhuma prancha muda.
+ */
+
+import { memo } from 'react';
+import { View } from 'react-native';
+import { Image } from 'expo-image';
+import Svg, { Circle, G, Text as SvgText } from 'react-native-svg';
+
+import { estiloDaCategoria } from '@/design-system/categorias';
+import { personagem } from '@/design-system/tokens';
+import type { Categoria, FonteDaArte } from '@/domain/tipos';
+import { buscarCena, type Cena } from './personagem/cenas';
+import { BOCAS, BracosAoLado, Cabeca, OLHOS, SOBRANCELHAS, Tronco } from './personagem/pecas';
+
+/** Ordem de empilhamento fixa: o que está atrás nunca cobre o rosto. */
+function DesenhoDaCena({ cena }: { cena: Cena }) {
+  return (
+    <G>
+      {cena.atras}
+      <Tronco />
+      {cena.bracos ?? <BracosAoLado />}
+      <Cabeca />
+      {OLHOS[cena.olhos ?? 'normal']}
+      {SOBRANCELHAS[cena.sobrancelha ?? 'nenhuma']}
+      {BOCAS[cena.boca ?? 'sorriso']}
+      {cena.frente}
+    </G>
+  );
+}
+
+/** Cartão personalizado sem foto: a inicial do rótulo, grande e legível. */
+function Inicial({ texto, cor }: { texto: string; cor: string }) {
+  return (
+    <SvgText
+      x={160}
+      y={188}
+      fontSize={132}
+      fontWeight="bold"
+      fill={cor}
+      textAnchor="middle"
+    >
+      {texto.trim().charAt(0).toUpperCase() || '?'}
+    </SvgText>
+  );
+}
+
+export interface IlustracaoProps {
+  readonly arte: FonteDaArte;
+  readonly categoria: Categoria;
+  /** Rótulo do cartão — só usado como fallback quando não há desenho nem foto. */
+  readonly rotulo?: string;
+  /** Círculo de fundo no tom da categoria (brief §3 — anatomia do cartão). */
+  readonly comCirculo?: boolean;
+  /** Dessatura a arte. Usado no cartão bloqueado (RF06). */
+  readonly esmaecida?: boolean;
+}
+
+function IlustracaoBase({
+  arte,
+  categoria,
+  rotulo = '',
+  comCirculo = true,
+  esmaecida = false,
+}: IlustracaoProps) {
+  const estilo = estiloDaCategoria(categoria);
+  const opacidade = esmaecida ? 0.38 : 1;
+
+  if (arte.tipo === 'foto') {
+    return (
+      <View
+        className="aspect-square w-full items-center justify-center overflow-hidden rounded-full"
+        style={{ backgroundColor: estilo.suave, opacity: opacidade }}
+      >
+        <Image
+          source={{ uri: arte.uri }}
+          contentFit="cover"
+          style={{ width: '100%', height: '100%' }}
+          accessibilityIgnoresInvertColors
+          transition={0}
+        />
+      </View>
+    );
+  }
+
+  const cena = buscarCena(arte.conceito);
+
+  return (
+    <Svg viewBox="0 0 320 300" width="100%" height="100%" opacity={opacidade}>
+      {comCirculo ? <Circle cx={160} cy={150} r={128} fill={estilo.suave} /> : null}
+      {cena ? (
+        <DesenhoDaCena cena={cena} />
+      ) : (
+        <Inicial texto={rotulo} cor={personagem.traco} />
+      )}
+    </Svg>
+  );
+}
+
+export const Ilustracao = memo(IlustracaoBase);

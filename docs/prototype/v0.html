@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Tralalá</title>
+<style>
+  :root{
+    --necessidades:#E07B39; --necessidades-bg:#FBEDE1;
+    --emocoes:#3E6FB0;      --emocoes-bg:#E7EFF9;
+    --diaadia:#2E8B57;      --diaadia-bg:#E8F4EC;
+    --nucleo:#6B5B95;       --nucleo-bg:#EDEAF4;
+    --tinta:#22303A; --papel:#F7F9FA; --linha:#D7DEE3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Verdana,sans-serif;
+    background:var(--papel); color:var(--tinta);
+    display:flex; flex-direction:column;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    user-select:none; -webkit-user-select:none;
+  }
+
+  /* ---------- tira de frase ---------- */
+  #frase{display:flex;gap:8px;align-items:stretch;padding:8px;background:#fff;border-bottom:2px solid var(--linha);flex:0 0 auto}
+  #slots{flex:1;display:flex;gap:6px;overflow-x:auto;min-height:74px;align-items:center}
+  #slots:empty::after{content:"Toque nos cartões para montar uma frase";color:#8FA3B0;font-size:14px;padding-left:6px}
+  .slot{flex:0 0 auto;width:64px;height:70px;border-radius:12px;border:3px solid var(--linha);background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .slot svg,.slot img{width:100%;height:100%;object-fit:contain}
+  .ctrl{width:64px;border-radius:14px;border:none;background:#EDF2F5;font-size:26px;line-height:1;color:var(--tinta);display:flex;align-items:center;justify-content:center}
+  .ctrl:active{background:#DCE5EA}
+  #falar{background:var(--nucleo);color:#fff}
+
+  /* ---------- grade ---------- */
+  #grade{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);gap:8px;padding:8px;min-height:0}
+  .cartao{
+    border:5px solid var(--cor);border-radius:20px;background:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+    padding:4px;min-height:48px;overflow:hidden;font:inherit;color:var(--tinta)
+  }
+  .cartao:active{background:var(--corbg)}
+  .cartao .arte{flex:1 1 auto;width:100%;display:flex;align-items:center;justify-content:center;min-height:0}
+  .cartao .arte svg,.cartao .arte img{height:100%;max-width:100%;object-fit:contain}
+  .cartao .rot{flex:0 0 auto;font-size:clamp(13px,3.6vw,19px);font-weight:800;letter-spacing:.3px;text-align:center;padding:4px 2px;line-height:1.1}
+
+  /* ---------- pranchas ---------- */
+  #pranchas{flex:0 0 auto;display:flex;gap:6px;padding:6px 8px 10px;background:#fff;border-top:2px solid var(--linha)}
+  #pranchas button{flex:1;min-height:56px;border-radius:14px;border:3px solid var(--cor);background:#fff;color:var(--tinta);font-size:13px;font-weight:800;padding:4px}
+  #pranchas button[aria-current="true"]{background:var(--cor);color:#fff}
+  #cuidador{flex:0 0 52px;border:3px solid var(--linha)!important;background:#F2F6F8!important;color:#7A8B96!important;font-size:20px!important}
+
+  /* ---------- painel do cuidador ---------- */
+  dialog{border:none;border-radius:18px;padding:0;width:min(560px,94vw);max-height:88vh;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  dialog::backdrop{background:rgba(20,30,36,.55)}
+  .painel{display:flex;flex-direction:column;max-height:88vh}
+  .painel header{padding:14px 16px;border-bottom:2px solid var(--linha);display:flex;justify-content:space-between;align-items:center}
+  .painel header h2{margin:0;font-size:17px}
+  .painel .corpo{padding:14px 16px;overflow:auto}
+  .painel h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:#6C7C87;margin:18px 0 8px}
+  .painel h3:first-child{margin-top:0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:7px 4px;border-bottom:1px solid #EAF0F3}
+  th{font-size:11px;text-transform:uppercase;color:#6C7C87;letter-spacing:.5px}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .livre{background:#E8F4EC;color:#1F6B45;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+  .quase{color:#8FA3B0;font-size:11px}
+  .btn{border:2px solid var(--linha);background:#fff;border-radius:12px;padding:11px 14px;font-size:14px;font-weight:700;color:var(--tinta);min-height:46px}
+  .btn.primario{background:var(--nucleo);border-color:var(--nucleo);color:#fff}
+  .btn.perigo{color:#B3413A;border-color:#F0CFCC}
+  .linha-btn{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  input[type=text],textarea{width:100%;border:2px solid var(--linha);border-radius:12px;padding:11px;font:inherit;font-size:15px}
+  textarea{height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+  .dica{font-size:13px;color:#61727E;line-height:1.45;margin:8px 0 0}
+  .gate{padding:22px 18px;text-align:center}
+  .gate p{margin:0 0 16px;font-size:15px}
+  .gate .ops{display:flex;gap:10px;justify-content:center}
+  .gate .ops button{width:64px;height:64px;border-radius:16px;border:2px solid var(--linha);background:#fff;font-size:24px;font-weight:800}
+  .vazio{color:#8FA3B0;font-size:14px}
+  .resumo{background:#F4F8FA;border:2px solid #E2EBF0;border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.55}
+  .resumo b{font-weight:800}
+  .resumo .nada{color:#8FA3B0}
+  .totais{display:flex;gap:18px;margin-top:10px;padding-top:10px;border-top:1px solid #E2EBF0;font-size:13px;color:#61727E}
+  .totais b{font-size:18px;color:var(--tinta);display:block;font-variant-numeric:tabular-nums}
+  .barra{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+  .barra span:first-child{width:74px;color:#61727E}
+  .barra i{display:block;height:14px;border-radius:7px;background:var(--nucleo);min-width:2px}
+  .barra em{font-style:normal;color:#61727E;font-variant-numeric:tabular-nums}
+  #vozAviso{display:none;background:#FFF4E5;border:2px solid #F0C48A;border-radius:12px;padding:10px;font-size:13px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<div id="frase">
+  <div id="slots"></div>
+  <button class="ctrl" id="apagar" aria-label="Apagar último">⌫</button>
+  <button class="ctrl" id="falar" aria-label="Falar a frase">▶</button>
+</div>
+
+<main id="grade"></main>
+
+<nav id="pranchas"></nav>
+
+<dialog id="dlgGate">
+  <div class="gate">
+    <p id="gatePergunta">Toque no número</p>
+    <div class="ops" id="gateOps"></div>
+    <div class="linha-btn" style="justify-content:center;margin-top:18px">
+      <button class="btn" id="gateFechar">Voltar</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgPainel">
+  <div class="painel">
+    <header>
+      <h2>Modo cuidador</h2>
+      <button class="btn" id="painelFechar">Fechar</button>
+    </header>
+    <div class="corpo">
+      <div id="vozAviso"></div>
+
+      <h3>Nome da criança</h3>
+      <input type="text" id="nomeTxt" placeholder="Como aparece nos resumos">
+
+      <h3>Hoje</h3>
+      <div class="resumo" id="resumoHoje"></div>
+      <div class="linha-btn"><button class="btn" id="copiarHoje">Copiar resumo do dia</button></div>
+
+      <h3>Últimos 7 dias</h3>
+      <div class="resumo" id="resumoSemana"></div>
+      <div class="linha-btn"><button class="btn" id="copiarSemana">Copiar resumo da semana</button></div>
+
+      <h3>Uso por cartão — desde o início</h3>
+      <div id="tabelaUso"></div>
+      <p class="dica">Um cartão fica <b>livre para sempre</b> depois de ser usado em 3 dias diferentes. Toque repetido no mesmo dia conta uma vez só.</p>
+
+      <h3>Palavra que faltou</h3>
+      <input type="text" id="faltouTxt" placeholder="O que ele quis pedir e não tinha cartão?">
+      <div class="linha-btn"><button class="btn primario" id="faltouAdd">Anotar</button></div>
+      <div id="faltouLista"></div>
+
+      <h3>Voz</h3>
+      <div class="linha-btn">
+        <button class="btn" data-rate="-">Mais devagar</button>
+        <button class="btn" data-rate="+">Mais rápido</button>
+        <button class="btn" id="vozTeste">Testar</button>
+        <span class="dica" id="rateAtual" style="align-self:center"></span>
+      </div>
+
+      <h3>Registro</h3>
+      <div class="linha-btn">
+        <button class="btn primario" id="exportar">Baixar registro (CSV)</button>
+        <button class="btn" id="copiar">Copiar</button>
+        <button class="btn perigo" id="zerar">Apagar registro</button>
+      </div>
+      <textarea id="saida" readonly style="margin-top:10px;display:none"></textarea>
+      <p class="dica" id="avisoStorage"></p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* ==========================================================================
+   TRALALÁ v0 — protótipo de uso real
+   Um arquivo, sem dependência, sem conta, sem rede.
+
+   TROCA DAS ILUSTRAÇÕES:
+   coloque os SVGs finais em ./assets/ com o nome do conceito
+   (fome.svg, escovar-dentes.svg, ...). Se o arquivo existir, ele
+   substitui o desenho embutido automaticamente. As pranchas
+   referenciam o CONCEITO, nunca o caminho do arquivo.
+   ========================================================================== */
+
+const PASTA_ASSETS = 'assets/';
+
+/* ------------------------- desenho embutido ------------------------------ */
+/*ART-START*/
+const C = {pele:'#F0C08A', bochecha:'#E9A98C', tinta:'#3A2E2A', camisa:'#2E7D8F'};
+
+const braco = d => `<path d="${d}" stroke="${C.pele}" stroke-width="21" stroke-linecap="round" fill="none"/>`;
+const mao   = (x,y,r=14) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.pele}"/>`;
+const palma = (x,y,r=19) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.pele}"/>` +
+  [-14,-5,4,13].map(dx=>`<rect x="${x+dx-3.5}" y="${y-r-11}" width="7" height="16" rx="3.5" fill="${C.pele}"/>`).join('');
+const traco = (d,cor=C.tinta,w=5) => `<path d="${d}" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;
+
+const TRONCO = `<rect x="150" y="168" width="20" height="22" fill="${C.pele}"/>` +
+               `<rect x="116" y="182" width="88" height="90" rx="28" fill="${C.camisa}"/>`;
+
+const CABECA = `<circle cx="160" cy="130" r="48" fill="${C.pele}"/>` +
+  `<circle cx="114" cy="138" r="11" fill="${C.pele}"/><circle cx="206" cy="138" r="11" fill="${C.pele}"/>` +
+  `<path d="M114,132 C114,76 206,76 206,132 C198,108 186,102 160,102 C132,102 122,114 114,132 Z" fill="${C.tinta}"/>` +
+  `<circle cx="128" cy="148" r="8" fill="${C.bochecha}" opacity=".7"/>` +
+  `<circle cx="192" cy="148" r="8" fill="${C.bochecha}" opacity=".7"/>`;
+
+const OLHOS = {
+  normal:`<circle cx="144" cy="130" r="5.5" fill="${C.tinta}"/><circle cx="176" cy="130" r="5.5" fill="${C.tinta}"/>`,
+  feliz: traco('M136,133 Q144,122 152,133')+traco('M168,133 Q176,122 184,133'),
+  fechado: traco('M136,128 Q144,137 152,128')+traco('M168,128 Q176,137 184,128'),
+  arregalado:`<circle cx="144" cy="130" r="11" fill="#fff" stroke="${C.tinta}" stroke-width="3"/>`+
+             `<circle cx="176" cy="130" r="11" fill="#fff" stroke="${C.tinta}" stroke-width="3"/>`+
+             `<circle cx="144" cy="131" r="5" fill="${C.tinta}"/><circle cx="176" cy="131" r="5" fill="${C.tinta}"/>`,
+  sonolento: traco('M135,128 Q144,136 153,128')+traco('M167,128 Q176,136 185,128')+
+             traco('M137,138 L151,138',C.tinta,3)+traco('M169,138 L183,138',C.tinta,3),
+  lado:`<circle cx="138" cy="130" r="5.5" fill="${C.tinta}"/><circle cx="170" cy="130" r="5.5" fill="${C.tinta}"/>`
+};
+
+const SOBR = {
+  nenhuma:'',
+  brava: traco('M132,110 L152,118',C.tinta,6)+traco('M188,110 L168,118',C.tinta,6),
+  preocupada: traco('M132,116 Q142,106 152,112',C.tinta,5)+traco('M188,116 Q178,106 168,112',C.tinta,5),
+  erguida: traco('M134,106 Q144,100 154,106',C.tinta,5)+traco('M186,106 Q176,100 166,106',C.tinta,5)
+};
+
+const BOCA = {
+  sorriso: traco('M146,152 Q160,166 174,152',C.tinta,5),
+  sorrisao:`<path d="M141,150 Q160,176 179,150 Z" fill="#B4534F"/>`,
+  triste: traco('M146,164 Q160,150 174,164',C.tinta,5),
+  reta: traco('M146,158 L174,158',C.tinta,6),
+  aberta:`<ellipse cx="160" cy="158" rx="12" ry="9" fill="#B4534F"/>`,
+  bocejo:`<ellipse cx="160" cy="160" rx="13" ry="17" fill="#B4534F"/>`,
+  tensa: traco('M146,160 Q153,154 160,160 Q167,166 174,160',C.tinta,5),
+  pequena:`<ellipse cx="160" cy="158" rx="8" ry="7" fill="#B4534F"/>`
+};
+
+const BRACOS_LADO = braco('M124,206 Q112,238 118,260') + braco('M196,206 Q208,238 202,260') +
+                    mao(118,260) + mao(202,260);
+
+/* cada conceito: {olhos, boca, sobr, atras, bracos, frente} */
+const ARTE = {
+  fome:{boca:'triste', bracos:braco('M124,208 Q116,242 142,248')+braco('M196,208 Q204,242 178,248'),
+        frente:mao(142,248)+mao(178,248)+traco('M236,206 Q250,218 236,230','#E07B39',5)+traco('M252,194 Q274,218 252,242','#E07B39',5)},
+  agua:{boca:'aberta', bracos:braco('M196,212 Q240,202 234,166')+braco('M124,206 Q112,238 118,260')+mao(118,260),
+        frente:`<path d="M202,136 L246,136 L239,188 L209,188 Z" fill="#BFDCF2" stroke="#2F5D7C" stroke-width="4" stroke-linejoin="round"/>`+
+               `<path d="M205,158 L243,158 L239,188 L209,188 Z" fill="#6BA8DC"/>`+mao(224,170)},
+  banheiro:{boca:'reta',
+        atras:`<rect x="248" y="128" width="58" height="50" rx="10" fill="#DCE7EC" stroke="#7E939F" stroke-width="4"/>`+
+              `<rect x="248" y="178" width="58" height="14" rx="7" fill="#fff" stroke="#7E939F" stroke-width="4"/>`+
+              `<ellipse cx="277" cy="208" rx="33" ry="21" fill="#fff" stroke="#7E939F" stroke-width="4"/>`+
+              `<rect x="261" y="220" width="32" height="52" rx="8" fill="#DCE7EC" stroke="#7E939F" stroke-width="4"/>`,
+        bracos:braco('M196,206 L236,200')+braco('M124,206 Q112,238 118,260')+mao(118,260),
+        frente:mao(244,198,13)+`<rect x="252" y="192" width="22" height="11" rx="5.5" fill="${C.pele}"/>`},
+  dormir:{olhos:'fechado', boca:'sorriso',
+        bracos:braco('M124,204 Q106,186 128,172')+braco('M196,208 Q170,196 150,182'),
+        frente:`<circle cx="130" cy="172" r="15" fill="${C.pele}" stroke="#D8A578" stroke-width="3"/>`+
+               `<circle cx="152" cy="182" r="15" fill="${C.pele}" stroke="#D8A578" stroke-width="3"/>`},
+  dor:{olhos:'normal', sobr:'brava', boca:'tensa',
+        bracos:braco('M196,208 Q234,188 210,138')+braco('M124,206 Q112,238 118,260')+mao(118,260),
+        frente:mao(206,128)+traco('M100,92 Q86,84 90,70','#D9534F',5)+traco('M126,74 Q124,58 136,52','#D9534F',5)},
+  ajuda:{boca:'aberta', sobr:'preocupada',
+        bracos:braco('M196,212 Q238,216 248,222')+braco('M124,206 Q112,238 118,260')+mao(118,260),
+        frente:palma(252,222,23)},
+
+  feliz:{olhos:'feliz', boca:'sorrisao', bracos:braco('M124,204 Q98,168 106,138')+braco('M196,204 Q222,168 214,138')+mao(106,136)+mao(214,136)},
+  triste:{sobr:'preocupada', boca:'triste', bracos:BRACOS_LADO,
+        frente:`<path d="M144,142 q7,11 0,16 q-7,-5 0,-16" fill="#6BA8DC"/>`},
+  bravo:{sobr:'brava', boca:'reta',
+        bracos:braco('M124,206 Q108,236 124,252')+braco('M196,206 Q212,236 196,252')+mao(124,252,16)+mao(196,252,16)},
+  medo:{olhos:'arregalado', sobr:'preocupada', boca:'pequena',
+        bracos:braco('M124,208 Q124,240 150,230')+braco('M196,208 Q196,240 170,230'), frente:mao(150,230,13)+mao(170,230,13)},
+  cansado:{olhos:'sonolento', boca:'bocejo',
+        bracos:braco('M196,208 Q228,188 192,140')+braco('M124,206 Q112,238 118,260')+mao(118,260), frente:mao(184,132)},
+  calmo:{olhos:'fechado', boca:'sorriso', bracos:BRACOS_LADO},
+
+  'escovar-dentes':{bracos:braco('M198,212 Q246,212 244,174')+braco('M124,206 Q108,236 116,258')+mao(116,258),
+        frente:`<g transform="rotate(-14 200 164)"><rect x="178" y="157" width="76" height="14" rx="7" fill="#E8734A"/>`+
+               `<rect x="146" y="150" width="32" height="27" rx="6" fill="#fff" stroke="${C.tinta}" stroke-width="3"/></g>`+
+               mao(224,170)+
+               `<circle cx="126" cy="148" r="7" fill="#fff" stroke="#8FA3B0" stroke-width="2"/>`+
+               `<circle cx="114" cy="172" r="5" fill="#fff" stroke="#8FA3B0" stroke-width="2"/>`+
+               `<circle cx="132" cy="188" r="4" fill="#fff" stroke="#8FA3B0" stroke-width="2"/>`},
+  banho:{olhos:'feliz', boca:'sorriso', bracos:braco('M124,206 Q102,222 106,238')+braco('M196,206 Q218,222 214,238'),
+        frente:`<path d="M46,238 h228 v30 a26,26 0 0 1 -26,26 h-176 a26,26 0 0 1 -26,-26 z" fill="#BFDCF2" stroke="#2F5D7C" stroke-width="4"/>`+
+               [58,96,134,172,210,248].map(x=>`<circle cx="${x}" cy="238" r="19" fill="#fff" stroke="#C8D6DE" stroke-width="3"/>`).join('')},
+  vestir:{olhos:'normal', boca:'sorriso', bracos:braco('M124,204 Q98,168 106,138')+braco('M196,204 Q222,168 214,138')+mao(106,136)+mao(214,136),
+        frente:`<path d="M116,66 h88 a24,24 0 0 1 24,24 v14 h-20 v26 a12,12 0 0 1 -12,12 h-72 a12,12 0 0 1 -12,-12 v-26 h-20 v-14 a24,24 0 0 1 24,-24 z" fill="${C.camisa}"/>`},
+  sapato:{boca:'sorriso', bracos:braco('M124,208 Q112,242 128,256')+braco('M196,208 Q208,242 192,256'),
+        frente:`<path d="M116,280 q0,-34 34,-34 h18 q38,0 44,34 z" fill="#E8734A"/>`+
+               `<rect x="110" y="278" width="102" height="14" rx="7" fill="#3E4A55"/>`+mao(128,256)+mao(192,256)},
+  brincar:{olhos:'feliz', boca:'sorrisao', bracos:braco('M124,208 Q112,234 128,240')+braco('M196,208 Q208,234 192,240'),
+        frente:`<circle cx="160" cy="246" r="40" fill="#E8734A" stroke="#B44F2C" stroke-width="4"/>`+
+               `<path d="M124,238 q36,-16 72,0" stroke="#fff" stroke-width="6" fill="none"/>`+mao(128,240)+mao(192,240)},
+  passear:{boca:'sorriso', atras:`<rect x="90" y="194" width="46" height="60" rx="12" fill="#6B5B95"/>`,
+        bracos:braco('M196,204 L242,194')+braco('M124,206 Q112,238 118,260')+mao(118,260),
+        frente:traco('M134,188 L186,266','#6B5B95',13)+mao(250,192,13)+`<rect x="258" y="186" width="22" height="10" rx="5" fill="${C.pele}"/>`},
+
+  eu:{boca:'sorriso', bracos:braco('M198,212 Q228,246 180,240')+braco('M124,206 Q112,238 118,260')+mao(118,260),
+        frente:mao(178,240)+`<rect x="146" y="234" width="34" height="12" rx="6" fill="${C.pele}" stroke="#D8A578" stroke-width="2"/>`},
+  quero:{boca:'aberta', bracos:braco('M124,210 Q118,240 138,250')+braco('M196,210 Q202,240 182,250'),
+        frente:`<ellipse cx="136" cy="252" rx="19" ry="12" fill="${C.pele}"/><ellipse cx="184" cy="252" rx="19" ry="12" fill="${C.pele}"/>`},
+  'nao-quero':{olhos:'lado', boca:'triste', bracos:braco('M124,208 Q106,216 110,208')+braco('M196,208 Q214,216 210,208'),
+        frente:palma(106,200,21)+palma(214,200,21)},
+  mais:{boca:'sorriso', bracos:braco('M124,208 Q116,230 140,214')+braco('M196,208 Q204,230 180,214'),
+        frente:mao(144,212,16)+mao(176,212,16)},
+  acabou:{sobr:'erguida', boca:'pequena', bracos:braco('M124,204 Q94,206 82,190')+braco('M196,204 Q226,206 238,190'),
+        frente:`<ellipse cx="76" cy="186" rx="17" ry="12" fill="${C.pele}"/><ellipse cx="244" cy="186" rx="17" ry="12" fill="${C.pele}"/>`},
+  ola:{olhos:'feliz', boca:'sorrisao', bracos:braco('M196,206 Q228,180 220,148')+braco('M124,206 Q112,238 118,260')+mao(118,260),
+        frente:palma(218,142)}
+};
+
+function desenho(id){
+  const a = ARTE[id]; if(!a) return '';
+  return `<svg viewBox="0 0 320 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`+
+    `<g id="ilustracao">`+
+      (a.atras||'') + TRONCO + (a.bracos ?? BRACOS_LADO) + CABECA +
+      OLHOS[a.olhos||'normal'] + SOBR[a.sobr||'nenhuma'] + BOCA[a.boca||'sorriso'] +
+      (a.frente||'') +
+    `</g></svg>`;
+}
+/*ART-END*/
+
+/* ------------------------------ pranchas --------------------------------- */
+const PRANCHAS = [
+  {id:'necessidades', nome:'Preciso', cor:'necessidades', cartoes:[
+    ['fome','ESTOU COM FOME'],['agua','QUERO ÁGUA'],['banheiro','BANHEIRO'],
+    ['dormir','QUERO DORMIR'],['dor','ESTOU COM DOR'],['ajuda','PRECISO DE AJUDA']]},
+  {id:'emocoes', nome:'Sinto', cor:'emocoes', cartoes:[
+    ['feliz','ESTOU FELIZ'],['triste','ESTOU TRISTE'],['bravo','ESTOU BRAVO'],
+    ['medo','ESTOU COM MEDO'],['cansado','ESTOU CANSADO'],['calmo','ESTOU CALMO']]},
+  {id:'diaadia', nome:'Dia a dia', cor:'diaadia', cartoes:[
+    ['escovar-dentes','ESCOVAR OS DENTES'],['banho','TOMAR BANHO'],['vestir','VESTIR A ROUPA'],
+    ['sapato','CALÇAR O SAPATO'],['brincar','QUERO BRINCAR'],['passear','QUERO PASSEAR']]},
+  {id:'nucleo', nome:'Falar', cor:'nucleo', cartoes:[
+    ['eu','EU'],['quero','QUERO'],['nao-quero','NÃO QUERO'],
+    ['mais','MAIS'],['acabou','ACABOU'],['ola','OLÁ']]}
+];
+/* como cada conceito aparece nos resumos do cuidador */
+const FRASE = {
+  fome:'disse que estava com fome', agua:'pediu água', banheiro:'pediu para ir ao banheiro',
+  dormir:'disse que queria dormir', dor:'disse que estava com dor', ajuda:'pediu ajuda',
+  feliz:'disse que estava feliz', triste:'disse que estava triste', bravo:'disse que estava bravo',
+  medo:'disse que estava com medo', cansado:'disse que estava cansado', calmo:'disse que estava calmo',
+  'escovar-dentes':'falou de escovar os dentes', banho:'falou de tomar banho', vestir:'falou de vestir a roupa',
+  sapato:'falou de calçar o sapato', brincar:'pediu para brincar', passear:'pediu para passear',
+  eu:'usou EU', quero:'usou QUERO', 'nao-quero':'disse NÃO QUERO',
+  mais:'pediu MAIS', acabou:'disse que ACABOU', ola:'disse OLÁ'
+};
+
+const ROTULO = {}; const CORDE = {};
+PRANCHAS.forEach(p=>p.cartoes.forEach(([id,rot])=>{ROTULO[id]=rot;CORDE[id]=p.cor}));
+
+/* ------------------------------- registro -------------------------------- */
+const CHAVE='tralala.v0';
+let temStorage=true;
+/* uso[conceito].dias = { '2026-08-11': 12, ... }  → guarda toque por dia */
+let dados={nome:'',uso:{},frases:{},faltou:[],rate:0.95};
+try{const b=localStorage.getItem(CHAVE); if(b) dados=Object.assign(dados,JSON.parse(b));}
+catch(e){temStorage=false}
+/* migração do formato antigo (toques + lista de dias) */
+Object.values(dados.uso).forEach(u=>{
+  if(Array.isArray(u.dias)){
+    const n=u.dias.length||1, c=Math.max(1,Math.round((u.toques||0)/n)), o={};
+    u.dias.forEach(d=>o[d]=c); u.dias=o; delete u.toques;
+  }
+});
+if(!dados.frases) dados.frases={};
+
+function salvar(){ if(!temStorage)return; try{localStorage.setItem(CHAVE,JSON.stringify(dados))}catch(e){temStorage=false} }
+const hoje = ()=> new Date().toISOString().slice(0,10);
+const brDia = d => d.slice(8,10)+'/'+d.slice(5,7);
+const totalDe = u => Object.values(u.dias).reduce((a,b)=>a+b,0);
+const diasDe  = u => Object.keys(u.dias).length;
+
+function registrar(id){
+  const u = dados.uso[id] || (dados.uso[id]={dias:{}});
+  const d = hoje();
+  u.dias[d] = (u.dias[d]||0) + 1;
+  salvar();
+}
+function registrarFrase(){ const d=hoje(); dados.frases[d]=(dados.frases[d]||0)+1; salvar(); }
+
+/* ------------------------- resumos do cuidador ---------------------------- */
+function ultimosDias(n){
+  const out=[], t=new Date();
+  for(let i=0;i<n;i++){ const d=new Date(t); d.setDate(t.getDate()-i); out.push(d.toISOString().slice(0,10)); }
+  return out;
+}
+function somaPeriodo(datas){
+  const set=new Set(datas), r={};
+  Object.entries(dados.uso).forEach(([id,u])=>{
+    const n=Object.entries(u.dias).reduce((a,[d,c])=>a+(set.has(d)?c:0),0);
+    if(n) r[id]=n;
+  });
+  return Object.entries(r).sort((a,b)=>b[1]-a[1]);
+}
+const vezes = n => n+(n===1?' vez':' vezes');
+const quem  = () => dados.nome.trim() || 'A criança';
+
+function textoResumo(datas, quando){
+  const itens=somaPeriodo(datas);
+  if(!itens.length) return quem()+' não usou nenhum cartão '+quando+'.';
+  const frases=itens.map(([id,n])=>(FRASE[id]||ROTULO[id]||id)+' '+vezes(n));
+  const totalToques=itens.reduce((a,[,n])=>a+n,0);
+  const set=new Set(datas);
+  const totalFrases=Object.entries(dados.frases).reduce((a,[d,c])=>a+(set.has(d)?c:0),0);
+  return quem()+' '+quando+': '+frases.join(', ')+'. '+
+         'No total, '+vezes(totalToques)+' em '+itens.length+' cartões diferentes'+
+         (totalFrases?' e '+totalFrases+(totalFrases===1?' frase montada':' frases montadas'):'')+'.';
+}
+function htmlResumo(datas, quando){
+  const itens=somaPeriodo(datas);
+  if(!itens.length) return '<span class="nada">Nenhum toque registrado '+quando+'.</span>';
+  const maior=itens[0][1];
+  const set=new Set(datas);
+  const totalToques=itens.reduce((a,[,n])=>a+n,0);
+  const totalFrases=Object.entries(dados.frases).reduce((a,[d,c])=>a+(set.has(d)?c:0),0);
+  return itens.map(([id,n])=>
+      `<div class="barra"><span>${vezes(n)}</span>`+
+      `<i style="width:${Math.max(6,Math.round(n/maior*46))}%"></i>`+
+      `<em>${FRASE[id]||ROTULO[id]}</em></div>`).join('')+
+    `<div class="totais"><div><b>${totalToques}</b>toques</div>`+
+    `<div><b>${itens.length}</b>cartões diferentes</div>`+
+    `<div><b>${totalFrases}</b>frases montadas</div></div>`;
+}
+function htmlPorDia(){
+  const dias=ultimosDias(7);
+  const porDia=dias.map(d=>{
+    const n=Object.values(dados.uso).reduce((a,u)=>a+(u.dias[d]||0),0);
+    return [d,n];
+  });
+  const maior=Math.max(1,...porDia.map(x=>x[1]));
+  return porDia.map(([d,n])=>
+    `<div class="barra"><span>${brDia(d)}${d===hoje()?' (hoje)':''}</span>`+
+    `<i style="width:${Math.max(2,Math.round(n/maior*40))}%"></i><em>${n}</em></div>`).join('');
+}
+
+/* --------------------------------- voz ----------------------------------- */
+let vozes=[], voz=null;
+function carregarVozes(){
+  vozes = speechSynthesis.getVoices()||[];
+  voz = vozes.find(v=>/^pt[-_]BR$/i.test(v.lang)) || vozes.find(v=>/^pt/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ carregarVozes(); speechSynthesis.onvoiceschanged=carregarVozes; }
+function falar(txt){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(txt);
+    u.lang='pt-BR'; if(voz)u.voice=voz; u.rate=dados.rate; u.pitch=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+/* ------------------------------- interface -------------------------------- */
+const grade=document.getElementById('grade');
+const navP=document.getElementById('pranchas');
+const slots=document.getElementById('slots');
+let atual=0, frase=[], ultimo={id:null,t:0};
+const cacheAsset={};
+
+function arteHTML(id){
+  if(cacheAsset[id]) return `<img src="${PASTA_ASSETS+id}.svg" alt="">`;
+  return desenho(id);
+}
+/* se existir assets/<conceito>.svg, ele assume o lugar do desenho embutido */
+function procurarAssets(){
+  Object.keys(ROTULO).forEach(id=>{
+    const img=new Image();
+    img.onload=()=>{ cacheAsset[id]=true; render(); };
+    img.src=PASTA_ASSETS+id+'.svg';
+  });
+}
+
+function render(){
+  const p=PRANCHAS[atual];
+  grade.innerHTML = p.cartoes.map(([id,rot])=>
+    `<button class="cartao" data-id="${id}" style="--cor:var(--${p.cor});--corbg:var(--${p.cor}-bg)">
+       <span class="arte">${arteHTML(id)}</span><span class="rot">${rot}</span>
+     </button>`).join('');
+  navP.querySelectorAll('button[data-i]').forEach(b=>
+    b.setAttribute('aria-current', String(+b.dataset.i===atual)));
+}
+
+navP.innerHTML = PRANCHAS.map((p,i)=>
+  `<button data-i="${i}" style="--cor:var(--${p.cor})">${p.nome}</button>`).join('') +
+  `<button id="cuidador" aria-label="Modo cuidador">⚙</button>`;
+
+navP.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.id==='cuidador'){ abrirGate(); return; }
+  atual=+b.dataset.i; render();
+});
+
+grade.addEventListener('click',e=>{
+  const b=e.target.closest('.cartao'); if(!b) return;
+  const id=b.dataset.id, agora=Date.now();
+  if(ultimo.id===id && agora-ultimo.t<300) return;   /* debounce */
+  ultimo={id,t:agora};
+  falar(ROTULO[id]);
+  registrar(id);
+  if(frase.length<6){ frase.push(id); renderFrase(); }
+});
+
+function renderFrase(){
+  slots.innerHTML = frase.map(id=>`<span class="slot" style="border-color:var(--${CORDE[id]})">${arteHTML(id)}</span>`).join('');
+  slots.scrollLeft = slots.scrollWidth;
+}
+document.getElementById('apagar').onclick=()=>{ frase.pop(); renderFrase(); };
+document.getElementById('apagar').ondblclick=()=>{ frase=[]; renderFrase(); };
+document.getElementById('falar').onclick=()=>{
+  if(!frase.length) return;
+  falar(frase.map(id=>ROTULO[id]).join(' '));
+  if(frase.length>1) registrarFrase();
+};
+
+/* --------------------------- barreira do cuidador ------------------------- */
+const dlgGate=document.getElementById('dlgGate'), dlgPainel=document.getElementById('dlgPainel');
+function abrirGate(){
+  const alvo=3+Math.floor(Math.random()*7);
+  const ops=new Set([alvo]); while(ops.size<3) ops.add(3+Math.floor(Math.random()*7));
+  document.getElementById('gatePergunta').textContent='Para continuar, toque no número '+alvo;
+  document.getElementById('gateOps').innerHTML=[...ops].sort(()=>Math.random()-.5)
+    .map(n=>`<button data-n="${n}">${n}</button>`).join('');
+  document.getElementById('gateOps').onclick=e=>{
+    const b=e.target.closest('button'); if(!b)return;
+    if(+b.dataset.n===alvo){ dlgGate.close(); abrirPainel(); }
+    else abrirGate();
+  };
+  dlgGate.showModal();
+}
+document.getElementById('gateFechar').onclick=()=>dlgGate.close();
+document.getElementById('painelFechar').onclick=()=>dlgPainel.close();
+
+function abrirPainel(){
+  document.getElementById('nomeTxt').value = dados.nome||'';
+  document.getElementById('resumoHoje').innerHTML  = htmlResumo([hoje()],'hoje');
+  document.getElementById('resumoSemana').innerHTML =
+    htmlResumo(ultimosDias(7),'nos últimos 7 dias') +
+    '<div class="totais" style="display:block"><div style="margin-bottom:6px">Por dia</div>'+htmlPorDia()+'</div>';
+
+  const linhas=Object.entries(dados.uso).sort((a,b)=>totalDe(b[1])-totalDe(a[1]));
+  document.getElementById('tabelaUso').innerHTML = linhas.length ?
+    `<table><tr><th>Cartão</th><th class="num">Toques</th><th class="num">Dias</th><th></th></tr>`+
+    linhas.map(([id,u])=>`<tr><td>${ROTULO[id]||id}</td><td class="num">${totalDe(u)}</td>
+      <td class="num">${diasDe(u)}</td><td>${diasDe(u)>=3?'<span class="livre">livre</span>':
+      `<span class="quase">faltam ${3-diasDe(u)}</span>`}</td></tr>`).join('')+`</table>`
+    : `<p class="vazio">Nenhum toque registrado ainda.</p>`;
+
+  document.getElementById('faltouLista').innerHTML = dados.faltou.length ?
+    `<table>`+dados.faltou.slice().reverse().map(f=>`<tr><td>${f.txt}</td><td class="num">${f.data}</td></tr>`).join('')+`</table>` : '';
+
+  document.getElementById('rateAtual').textContent='velocidade '+dados.rate.toFixed(2);
+  document.getElementById('avisoStorage').textContent = temStorage ?
+    'O registro fica salvo neste navegador, neste aparelho.' :
+    'Este navegador não está guardando o registro entre aberturas — exporte antes de fechar a aba.';
+  const av=document.getElementById('vozAviso');
+  if(!('speechSynthesis' in window) || !vozes.length){
+    av.style.display='block';
+    av.textContent='Nenhuma voz detectada ainda. Toque em Testar; se continuar mudo, abra em outro navegador ou instale uma voz em português nas configurações do aparelho.';
+  } else av.style.display='none';
+  dlgPainel.showModal();
+}
+
+document.getElementById('nomeTxt').oninput=e=>{ dados.nome=e.target.value; salvar(); };
+function copiar(txt,botao){
+  const antes=botao.textContent;
+  try{navigator.clipboard.writeText(txt)}catch(e){}
+  const t=document.getElementById('saida'); t.style.display='block'; t.value=txt; t.select();
+  botao.textContent='Copiado'; setTimeout(()=>botao.textContent=antes,1500);
+}
+document.getElementById('copiarHoje').onclick=e=>copiar(textoResumo([hoje()],'hoje'),e.target);
+document.getElementById('copiarSemana').onclick=e=>copiar(textoResumo(ultimosDias(7),'nos últimos 7 dias'),e.target);
+
+document.getElementById('faltouAdd').onclick=()=>{
+  const i=document.getElementById('faltouTxt');
+  if(!i.value.trim())return;
+  dados.faltou.push({txt:i.value.trim(),data:hoje()}); salvar(); i.value=''; abrirPainel();
+};
+document.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{
+  dados.rate = Math.min(1.4, Math.max(0.5, dados.rate + (b.dataset.rate==='+'?0.1:-0.1)));
+  salvar(); document.getElementById('rateAtual').textContent='velocidade '+dados.rate.toFixed(2);
+  falar('estou com fome');
+});
+document.getElementById('vozTeste').onclick=()=>falar('Oi, eu sou o Tralalá');
+
+function csv(){
+  const l=['conceito;rotulo;data;toques'];
+  Object.entries(dados.uso).forEach(([id,u])=>
+    Object.entries(u.dias).sort().forEach(([d,n])=>l.push([id,ROTULO[id]||'',d,n].join(';'))));
+  l.push('');
+  l.push('conceito;rotulo;toques_total;dias_distintos;livre');
+  Object.entries(dados.uso).sort((a,b)=>totalDe(b[1])-totalDe(a[1])).forEach(([id,u])=>
+    l.push([id,ROTULO[id]||'',totalDe(u),diasDe(u),diasDe(u)>=3?'sim':'nao'].join(';')));
+  l.push('');
+  l.push('data;frases_montadas');
+  Object.entries(dados.frases).sort().forEach(([d,n])=>l.push(d+';'+n));
+  l.push('');
+  l.push('palavra_que_faltou;data');
+  dados.faltou.forEach(f=>l.push(f.txt.replace(/;/g,',')+';'+f.data));
+  l.push('');
+  l.push('resumo_hoje;'+textoResumo([hoje()],'hoje').replace(/;/g,','));
+  l.push('resumo_7_dias;'+textoResumo(ultimosDias(7),'nos últimos 7 dias').replace(/;/g,','));
+  return l.join('\n');
+}
+document.getElementById('exportar').onclick=()=>{
+  const b=new Blob([csv()],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download='tralala-uso-'+hoje()+'.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+document.getElementById('copiar').onclick=()=>{
+  const t=document.getElementById('saida'); t.style.display='block'; t.value=csv(); t.select();
+  try{navigator.clipboard.writeText(csv())}catch(e){}
+};
+document.getElementById('zerar').onclick=()=>{
+  if(confirm('Apagar todo o registro de uso?')){ dados.uso={}; dados.frases={}; dados.faltou=[]; salvar(); abrirPainel(); }
+};
+
+/* --------------------------------- início -------------------------------- */
+render(); procurarAssets();
+document.addEventListener('gesturestart',e=>e.preventDefault());
+</script>
+</body>
+</html>

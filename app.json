@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Tralalá",
+    "slug": "tralala",
+    "scheme": "tralala",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1C2A4A"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "br.com.tralala.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "O Tralalá usa a câmera para você fotografar objetos do dia a dia da criança e transformar em cartões.",
+        "NSPhotoLibraryUsageDescription": "O Tralalá acessa suas fotos para você usar imagens do contexto da criança nos cartões personalizados.",
+        "NSMicrophoneUsageDescription": "O Tralalá usa o microfone para você gravar a sua própria voz nos cartões."
+      }
+    },
+    "android": {
+      "package": "br.com.tralala.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F7F9FA"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Tralalá acessa suas fotos para você usar imagens do contexto da criança nos cartões personalizados.",
+          "cameraPermission": "O Tralalá usa a câmera para você fotografar objetos do dia a dia da criança e transformar em cartões."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "O Tralalá usa o microfone para você gravar a sua própria voz nos cartões."
+        }
+      ],
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

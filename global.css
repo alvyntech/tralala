@@ -1,0 +1,113 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TRALALÁ — tokens de cor
+   Fonte de verdade em src/design-system/tokens.ts (valores crus para SVG e
+   APIs nativas). Este arquivo espelha os mesmos valores como utilitários
+   Tailwind. Alterou lá, altere aqui.
+
+   O app é deliberadamente CLARO ÚNICO. O PRD (IL3) exige fundo de cartão
+   sempre claro e neutro, e a §8 proíbe qualquer coisa que compita com o
+   desenho. Modo escuro mudaria o contraste do cartão a cada troca de
+   sistema — para uma criança que navega por cor, isso é o app inteiro
+   mudando de cara sozinho.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+@layer theme {
+  :root {
+    /* Tokens semânticos consumidos pelos componentes do gluestack-ui */
+    --background: 247 249 250; /* papel */
+    --foreground: 34 48 58; /* tinta */
+    --card: 255 255 255;
+    --popover: 255 255 255;
+    --popover-foreground: 34 48 58;
+    --primary: 107 91 149; /* roxo do núcleo de frase */
+    --primary-foreground: 255 255 255;
+    --secondary: 237 242 245;
+    --secondary-foreground: 34 48 58;
+    --muted: 240 245 247;
+    --muted-foreground: 97 114 126;
+    --accent: 237 234 244;
+    --accent-foreground: 61 52 87;
+    --destructive: 179 65 58;
+    --border: 215 222 227; /* linha */
+    --input: 215 222 227;
+    --ring: 107 91 149;
+  }
+}
+
+@theme inline {
+  /* ── Semânticos (gluestack-ui) ────────────────────────────────────────── */
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-card: rgb(var(--card));
+  --color-popover: rgb(var(--popover));
+  --color-popover-foreground: rgb(var(--popover-foreground));
+  --color-primary: rgb(var(--primary));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-secondary: rgb(var(--secondary));
+  --color-secondary-foreground: rgb(var(--secondary-foreground));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-accent: rgb(var(--accent));
+  --color-accent-foreground: rgb(var(--accent-foreground));
+  --color-destructive: rgb(var(--destructive));
+  --color-border: rgb(var(--border));
+  --color-input: rgb(var(--input));
+  --color-ring: rgb(var(--ring));
+
+  /* ── Categorias de cartão (brief §3) ──────────────────────────────────── */
+  --color-necessidades: #e07b39;
+  --color-necessidades-suave: #fbede1;
+  --color-emocoes: #3e6fb0;
+  --color-emocoes-suave: #e7eff9;
+  --color-diaadia: #2e8b57;
+  --color-diaadia-suave: #e8f4ec;
+  --color-nucleo: #6b5b95;
+  --color-nucleo-suave: #edeaf4;
+  --color-personalizados: #b5546f;
+  --color-personalizados-suave: #f8e8ed;
+
+  /* ── Superfícies e texto ──────────────────────────────────────────────── */
+  --color-papel: #f7f9fa;
+  --color-tinta: #22303a;
+  --color-tinta-fraca: #61727e;
+  --color-tinta-tenue: #8fa3b0;
+  --color-linha: #d7dee3;
+  --color-linha-fraca: #eaf0f3;
+
+  /* ── Estados ──────────────────────────────────────────────────────────── */
+  --color-sucesso: #1f6b45;
+  --color-sucesso-suave: #e8f4ec;
+  --color-atencao: #9a5b12;
+  --color-atencao-suave: #fff4e5;
+  --color-perigo: #b3413a;
+  --color-perigo-suave: #fbeceb;
+
+  /* ── Personagem das ilustrações (brief §3) ────────────────────────────── */
+  --color-pele: #f0c08a;
+  --color-bochecha: #e9a98c;
+  --color-traco: #3a2e2a;
+  --color-camisa: #2e7d8f;
+
+  /* ── Raios ────────────────────────────────────────────────────────────── */
+  --radius-cartao: 20px;
+  --radius-controle: 14px;
+  --radius-painel: 22px;
+  --radius-campo: 12px;
+
+  /* ── Alvos de toque (RNF: mínimo 48dp) ────────────────────────────────── */
+  --spacing-toque: 48px;
+  --spacing-toque-confortavel: 56px;
+
+  /* ── Tipografia do rótulo (IL6: mínimo 22px, caixa alta, bold) ────────── */
+  --text-rotulo: 22px;
+  --text-rotulo--line-height: 1.1;
+  --text-rotulo-g: 26px;
+  --text-rotulo-g--line-height: 1.1;
+  --text-rotulo-p: 15px;
+  --text-rotulo-p--line-height: 1.1;
+}

@@ -1,0 +1,193 @@
+/**
+ * Pranchas e cartões — RF07 e RF08.
+ *
+ * Reordenar é por seta, não por arrastar. Arrastar exige precisão que o
+ * cuidador não tem com a criança no colo, e o §8 já proíbe gesto complexo para
+ * função essencial — aqui a regra vale por coerência, não por obrigação.
+ *
+ * Ocultar não apaga: o cartão some da prancha da criança e o histórico de uso
+ * dele continua valendo para a regra da §6.2.
+ */
+
+import { useCallback, useMemo, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { Pressable, View } from 'react-native';
+
+import {
+  BotaoAcao,
+  Etiqueta,
+  Secao,
+  Superficie,
+  Texto,
+} from '@/design-system/components';
+import { estiloDaCategoria } from '@/design-system/categorias';
+import * as pranchaRepo from '@/data/repositorios/prancha.repo';
+import { explicarAcesso } from '@/domain/acesso';
+import type { Cartao, Prancha } from '@/domain/tipos';
+import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
+import { Pagina } from '@/features/cuidador/components/Pagina';
+import { useApp } from '@/stores/app.store';
+
+function LinhaDeCartao({
+  cartao,
+  primeira,
+  ultima,
+  aoSubir,
+  aoDescer,
+  aoAlternarVisibilidade,
+  aoEditar,
+}: {
+  cartao: Cartao;
+  primeira: boolean;
+  ultima: boolean;
+  aoSubir: () => void;
+  aoDescer: () => void;
+  aoAlternarVisibilidade: () => void;
+  aoEditar: () => void;
+}) {
+  const acesso = useApp((estado) => estado.acessoDoCartao)(cartao);
+
+  return (
+    <View
+      className={`flex-row items-center gap-3 px-3 py-2.5 ${
+        primeira ? '' : 'border-t border-linha-fraca'
+      }`}
+    >
+      <View
+        className="h-12 w-12 items-center justify-center overflow-hidden rounded-campo border-2"
+        style={{ borderColor: estiloDaCategoria(cartao.categoria).forte }}
+      >
+        <Ilustracao
+          arte={cartao.arte}
+          categoria={cartao.categoria}
+          rotulo={cartao.rotulo}
+          comCirculo={false}
+          esmaecida={cartao.oculto}
+        />
+      </View>
+
+      <Pressable className="flex-1" onPress={aoEditar} accessibilityRole="button">
+        <Texto tom="corpo" numberOfLines={1} cor={cartao.oculto ? 'tenue' : 'padrao'}>
+          {cartao.rotulo}
+        </Texto>
+        <Texto tom="legenda" cor="fraca" numberOfLines={1}>
+          {cartao.oculto ? 'Oculto no modo criança' : explicarAcesso(acesso)}
+        </Texto>
+      </Pressable>
+
+      <View className="flex-row items-center gap-1">
+        <Pressable
+          onPress={aoSubir}
+          disabled={primeira}
+          accessibilityRole="button"
+          accessibilityLabel={`Mover ${cartao.rotulo} para cima`}
+          className={`h-toque w-9 items-center justify-center rounded-campo ${primeira ? 'opacity-25' : ''}`}
+        >
+          <Texto className="text-lg">↑</Texto>
+        </Pressable>
+        <Pressable
+          onPress={aoDescer}
+          disabled={ultima}
+          accessibilityRole="button"
+          accessibilityLabel={`Mover ${cartao.rotulo} para baixo`}
+          className={`h-toque w-9 items-center justify-center rounded-campo ${ultima ? 'opacity-25' : ''}`}
+        >
+          <Texto className="text-lg">↓</Texto>
+        </Pressable>
+        <Pressable
+          onPress={aoAlternarVisibilidade}
+          accessibilityRole="button"
+          accessibilityLabel={
+            cartao.oculto ? `Mostrar ${cartao.rotulo}` : `Ocultar ${cartao.rotulo}`
+          }
+          className="h-toque w-9 items-center justify-center rounded-campo"
+        >
+          <Texto className="text-lg">{cartao.oculto ? '☐' : '☑'}</Texto>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+export default function TelaDeCartoes() {
+  const router = useRouter();
+  const pranchas = useApp((estado) => estado.pranchas);
+  const recarregarPranchas = useApp((estado) => estado.recarregarPranchas);
+  const [, forcar] = useState(0);
+
+  useFocusEffect(
+    useCallback(() => {
+      recarregarPranchas();
+    }, [recarregarPranchas]),
+  );
+
+  const atualizar = useCallback(() => {
+    recarregarPranchas();
+    forcar((n) => n + 1);
+  }, [recarregarPranchas]);
+
+  const mover = useCallback(
+    (prancha: Prancha, de: number, para: number) => {
+      const ids = prancha.cartoes.map((cartao) => cartao.id);
+      const movido = ids[de];
+      if (movido === undefined || para < 0 || para >= ids.length) return;
+
+      ids.splice(de, 1);
+      ids.splice(para, 0, movido);
+      pranchaRepo.reordenarCartoes(prancha.id, ids);
+      atualizar();
+    },
+    [atualizar],
+  );
+
+  const total = useMemo(
+    () => pranchas.reduce((soma, prancha) => soma + prancha.cartoes.length, 0),
+    [pranchas],
+  );
+
+  return (
+    <Pagina>
+      <Texto tom="apoio">
+        {total} cartões em {pranchas.length} pranchas. Desmarcar o ☑ oculta o cartão
+        no modo criança sem apagar o histórico de uso dele.
+      </Texto>
+
+      {pranchas.map((prancha) => (
+        <Secao
+          key={prancha.id}
+          titulo={prancha.nome}
+          acessorio={
+            <Etiqueta intencao="informacao">{`${prancha.cartoes.length} cartões`}</Etiqueta>
+          }
+        >
+          <Superficie preenchimento="nenhum" className="overflow-hidden">
+            {prancha.cartoes.map((cartao, indice) => (
+              <LinhaDeCartao
+                key={cartao.id}
+                cartao={cartao}
+                primeira={indice === 0}
+                ultima={indice === prancha.cartoes.length - 1}
+                aoSubir={() => mover(prancha, indice, indice - 1)}
+                aoDescer={() => mover(prancha, indice, indice + 1)}
+                aoAlternarVisibilidade={() => {
+                  pranchaRepo.editarCartao(cartao.id, { oculto: !cartao.oculto });
+                  atualizar();
+                }}
+                aoEditar={() => router.push(`/cuidador/cartao?id=${cartao.id}`)}
+              />
+            ))}
+          </Superficie>
+
+          <BotaoAcao
+            intencao="contorno"
+            largura="cheia"
+            className="mt-3"
+            onPress={() => router.push(`/cuidador/cartao?pranchaId=${prancha.id}`)}
+          >
+            Criar cartão em {prancha.nome}
+          </BotaoAcao>
+        </Secao>
+      ))}
+    </Pagina>
+  );
+}

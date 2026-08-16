@@ -1,0 +1,94 @@
+/**
+ * Tradutores entre linha do banco e tipo do domínio.
+ *
+ * Existe para que nenhuma tela precise saber que `arte_tipo` e `arte_uri` são
+ * duas colunas. Do lado de fora é só `arte: { tipo, ... }`.
+ */
+
+import type {
+  Ajustes,
+  Cartao,
+  Categoria,
+  FonteDaArte,
+  Perfil,
+  PreferenciaGrade,
+  Voz,
+} from '@/domain/tipos';
+import type { AjustesLinha, CartaoLinha, PerfilLinha } from './db/schema';
+
+const CATEGORIAS_VALIDAS: readonly Categoria[] = [
+  'necessidades',
+  'emocoes',
+  'diaadia',
+  'nucleo',
+  'personalizados',
+];
+
+function paraCategoria(valor: string): Categoria {
+  return CATEGORIAS_VALIDAS.includes(valor as Categoria) ? (valor as Categoria) : 'personalizados';
+}
+
+function paraArte(linha: CartaoLinha): FonteDaArte {
+  if (linha.arteTipo === 'foto' && linha.arteUri) {
+    return { tipo: 'foto', uri: linha.arteUri };
+  }
+  return { tipo: 'ilustracao', conceito: linha.conceito };
+}
+
+function paraVoz(linha: CartaoLinha): Voz {
+  if (linha.vozTipo === 'gravada' && linha.vozUri) {
+    return { tipo: 'gravada', uri: linha.vozUri };
+  }
+  return { tipo: 'sintetizada' };
+}
+
+export function paraCartao(linha: CartaoLinha): Cartao {
+  return {
+    id: linha.id,
+    conceito: linha.conceito,
+    rotulo: linha.rotulo,
+    categoria: paraCategoria(linha.categoria),
+    arte: paraArte(linha),
+    voz: paraVoz(linha),
+    ordem: linha.ordem,
+    oculto: linha.oculto,
+    basico: linha.basico,
+    personalizado: linha.personalizado,
+  };
+}
+
+export function paraPerfil(linha: PerfilLinha): Perfil {
+  return {
+    id: linha.id,
+    nome: linha.nome,
+    avatar: linha.avatar,
+    criadoEm: linha.criadoEm,
+  };
+}
+
+const GRADES_VALIDAS: readonly PreferenciaGrade[] = ['auto', '2x2', '2x3', '3x3'];
+
+export function paraAjustes(linha: AjustesLinha, pinDefinido: boolean): Ajustes {
+  const grade = GRADES_VALIDAS.includes(linha.grade as PreferenciaGrade)
+    ? (linha.grade as PreferenciaGrade)
+    : 'auto';
+
+  return {
+    grade,
+    // Guardado como inteiro (95) para não depender de float no SQLite.
+    velocidadeVoz: linha.velocidadeVoz / 100,
+    tomVoz: linha.tomVoz / 100,
+    tamanhoDaFrase: linha.tamanhoDaFrase,
+    reduzirMovimento: linha.reduzirMovimento,
+    pinDefinido,
+  };
+}
+
+export const AJUSTES_PADRAO: Ajustes = {
+  grade: 'auto',
+  velocidadeVoz: 0.95,
+  tomVoz: 1,
+  tamanhoDaFrase: 4,
+  reduzirMovimento: false,
+  pinDefinido: false,
+};

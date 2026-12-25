@@ -34,7 +34,8 @@ export interface CartaoDeFalaProps {
   readonly rotuloCompacto?: boolean;
   /**
    * Rótulo ao lado do desenho, para o cartão largo e baixo do celular deitado.
-   * Embaixo, ele tomaria quase toda a altura e o desenho sumiria.
+   * Embaixo, ele tomaria quase toda a altura e o desenho sumiria. A largura
+   * mínima é a de uma palavra como BANHEIRO: em 3 colunas, o desenho cede.
    */
   readonly rotuloAoLado?: boolean;
 }
@@ -87,7 +88,7 @@ function CartaoDeFalaBase({
       >
         <View
           className={`items-center justify-center ${
-            rotuloAoLado ? 'aspect-square h-full' : 'w-full flex-1'
+            rotuloAoLado ? 'aspect-square h-full shrink' : 'w-full flex-1'
           }`}
         >
           <Ilustracao
@@ -102,7 +103,7 @@ function CartaoDeFalaBase({
           numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.75}
-          className={`px-1 ${rotuloAoLado ? 'flex-1' : 'pb-1'} ${
+          className={`px-1 ${rotuloAoLado ? 'min-w-[80px] flex-1' : 'pb-1'} ${
             rotuloCompacto ? 'text-rotulo-p' : 'text-rotulo'
           }`}
         >

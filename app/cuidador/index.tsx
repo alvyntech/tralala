@@ -2,8 +2,9 @@
  * Hub do modo cuidador.
  *
  * O resumo de hoje vem primeiro, antes de qualquer menu: é a única informação
- * que o cuidador abre o app para ver. Logo depois vem o cartão novo com foto, que
- * ele costuma fazer com pressa e uma mão só. O resto é navegação.
+ * que o cuidador abre o app para ver. Acima dele só entra aviso, e só quando há.
+ * Logo depois vem o cartão novo com foto, que ele costuma fazer com pressa e uma
+ * mão só. O resto é navegação.
  */
 
 import { useCallback } from 'react';
@@ -17,17 +18,24 @@ import {
   Superficie,
   Texto,
 } from '@/design-system/components';
+import { avisoDePalavrasNovas } from '@/domain/palavras-novas';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { deixarFotoNova } from '@/features/cuidador/foto-nova';
 import type { OrigemDaFoto } from '@/features/cuidador/midia';
 import { useEscolhaDeFoto } from '@/features/cuidador/useEscolhaDeFoto';
 import { useResumos } from '@/features/cuidador/useResumos';
 import { diagnosticoDeVoz } from '@/features/fala/servico-de-fala';
+import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
 
 export default function TelaDoCuidador() {
   const router = useRouter();
   const perfil = useApp((estado) => estado.perfil);
+  const pranchas = useApp((estado) => estado.pranchas);
+  const palavrasNovas = useApp((estado) => estado.palavrasNovas);
+  const dispensarPalavrasNovas = useApp((estado) => estado.dispensarPalavrasNovas);
+  const { capacidade } = useGradeAtual();
+  const aviso = avisoDePalavrasNovas(pranchas, palavrasNovas, capacidade);
   const resumos = useResumos();
   const voz = diagnosticoDeVoz();
   const { escolher, emCurso } = useEscolhaDeFoto();
@@ -57,6 +65,20 @@ export default function TelaDoCuidador() {
             Grave a sua voz nesses cartões ou instale uma voz em português nas
             configurações do aparelho.
           </Texto>
+        </Superficie>
+      ) : null}
+
+      {aviso ? (
+        <Superficie destaque="resumo">
+          <Texto tom="corpo" className="font-bold">
+            {aviso.titulo}
+          </Texto>
+          <Texto tom="apoio" className="mt-1">
+            {aviso.texto}
+          </Texto>
+          <BotaoAcao intencao="contorno" className="mt-3" onPress={dispensarPalavrasNovas}>
+            Entendi
+          </BotaoAcao>
         </Superficie>
       ) : null}
 

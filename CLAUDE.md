@@ -83,7 +83,7 @@ pode esperar promise.
 ## Ilustrações
 
 O personagem é montado a partir das peças de
-`src/features/ilustracoes/personagem/pecas.tsx`. As 24 cenas ficam em `cenas.tsx`.
+`src/features/ilustracoes/personagem/pecas.tsx`. As 27 cenas ficam em `cenas.tsx`.
 A prancha referencia o **conceito**, nunca um arquivo — trocar um desenho não
 toca em nenhuma prancha.
 

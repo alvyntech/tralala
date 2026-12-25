@@ -67,6 +67,7 @@ vi.mock('@/data/repositorios/perfil.repo', () => ({
   buscarPerfil: () => null,
   listarPerfis: () => [],
 }));
+vi.mock('@/data/repositorios/palavras-novas.repo', () => ({ palavrasParaContar: () => [] }));
 vi.mock('@/data/repositorios/prancha.repo', () => ({ listarPranchas: dubles.listarPranchas }));
 // Sem nenhuma leitura de uso no dublê: se o toque voltar a consultar o
 // histórico para decidir se fala, estes testes quebram.
@@ -120,11 +121,11 @@ describe('todo cartão fala', () => {
     expect(useFrase.getState().cartoes.map((cartao) => cartao.conceito)).toEqual(['passear']);
   });
 
-  it('fala os 24 cartões do catálogo sem precisar da voz do aparelho', () => {
+  it('fala os 27 cartões do catálogo sem precisar da voz do aparelho', () => {
     const tocar = criarToqueNoCartao();
     todos.forEach((cartao) => tocar(cartao));
 
-    expect(todos).toHaveLength(24);
+    expect(todos).toHaveLength(27);
     expect(dubles.ordem.filter((passo) => passo.startsWith('audio:'))).toEqual(
       todos.map((cartao) => `audio:${cartao.conceito}.mp3`),
     );

@@ -28,6 +28,7 @@ import { estiloDaCategoria } from '@/design-system/categorias';
 import { borda, raio } from '@/design-system/tokens';
 import { apagarMidia } from '@/data/midia';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
+import { conceitoDoDesenho } from '@/domain/catalogo';
 import { lugarDoCartao } from '@/domain/grade';
 import type { Cartao, FonteDaArte, Voz } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
@@ -208,10 +209,11 @@ export default function TelaDeCartao() {
     );
   }
 
+  // Cartão novo é da família e, sem foto, mostra a inicial. A prévia não pode
+  // prometer o desenho de uma palavra igual do catálogo.
+  const conceitoDaPrevia = cartaoExistente ? conceitoDoDesenho(cartaoExistente) : '';
   const artePrevia: FonteDaArte =
-    arte.tipo === 'foto'
-      ? arte
-      : { tipo: 'ilustracao', conceito: cartaoExistente?.conceito ?? paraConceito(rotulo) };
+    arte.tipo === 'foto' ? arte : { tipo: 'ilustracao', conceito: conceitoDaPrevia };
 
   const botaoDeSalvar = (
     <BotaoAcao
@@ -263,7 +265,7 @@ export default function TelaDeCartao() {
           <View className="w-full flex-1 items-center justify-center">
             <Ilustracao
               arte={artePrevia}
-              conceito={cartaoExistente?.conceito}
+              conceito={conceitoDaPrevia}
               categoria={categoria}
               rotulo={rotulo || '?'}
             />

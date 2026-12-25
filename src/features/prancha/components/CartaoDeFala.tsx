@@ -23,6 +23,7 @@ import Animated, {
 import { estiloDaCategoria } from '@/design-system/categorias';
 import { borda, duracao, raio } from '@/design-system/tokens';
 import { Texto } from '@/design-system/components';
+import { conceitoDoDesenho } from '@/domain/catalogo';
 import type { Cartao } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useMovimentoReduzido } from '@/lib/movimento';
@@ -93,7 +94,7 @@ function CartaoDeFalaBase({
         >
           <Ilustracao
             arte={cartao.arte}
-            conceito={cartao.conceito}
+            conceito={conceitoDoDesenho(cartao)}
             categoria={cartao.categoria}
             rotulo={cartao.rotulo}
           />

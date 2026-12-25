@@ -8,6 +8,7 @@ Number the files in reading order (`01-architecture.md`, `02-features.md`) and l
 
 | Document | Read it to learn about |
 |---|---|
+| [revisao-vocabulario.md](revisao-vocabulario.md) (pt-BR) | The 27 starting words, and the form for the review by two speech therapists. The three newest words are in the app as **Proposed** |
 
 ## Status labels
 

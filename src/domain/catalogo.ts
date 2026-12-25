@@ -1,9 +1,14 @@
 /**
- * Catálogo de partida: as 4 pranchas e os 24 cartões do brief §4.
+ * Catálogo de partida: as 4 pranchas, os 24 cartões do brief §4 e as três
+ * palavras do PRD v7 §10.
  *
  * Este arquivo é a semente do banco, não o estado do app. Depois de instalado,
  * a verdade está no SQLite — o cuidador pode ocultar, reordenar e acrescentar
  * cartões, e nada disso volta aqui.
+ *
+ * O vocabulário é provisório: falta a revisão de duas fonoaudiólogas
+ * (docs/drafts/revisao-vocabulario.md). Rótulo e desenho podem mudar. O conceito
+ * não: ele é a chave do registro de uso para sempre, mesmo que a palavra saia.
  */
 
 import type { Categoria, Conceito } from './tipos';
@@ -75,14 +80,39 @@ export const CATALOGO: readonly DefinicaoDePrancha[] = [
       { conceito: 'mais', rotulo: 'MAIS', frase: 'pediu MAIS' },
       { conceito: 'acabou', rotulo: 'ACABOU', frase: 'disse que ACABOU' },
       { conceito: 'ola', rotulo: 'OLÁ', frase: 'disse OLÁ' },
+      // Estas chaves já estão gravadas nos aparelhos: nunca renomear nem apagar.
+      { conceito: 'nao', rotulo: 'NÃO', frase: 'disse NÃO' },
+      { conceito: 'pausa', rotulo: 'PAUSA', frase: 'pediu PAUSA' },
+      { conceito: 'gostei', rotulo: 'GOSTEI', frase: 'disse que GOSTOU' },
     ],
   },
 ] as const;
+
+/**
+ * As palavras que não existiam na primeira versão. Quem já usava o app as recebe
+ * uma vez, em `seed.ts`; perfil novo já nasce com elas.
+ */
+export const PALAVRAS_NOVAS: readonly Conceito[] = ['nao', 'pausa', 'gostei'];
 
 /** Índice conceito → definição, para lookups rápidos. */
 export const DEFINICAO_POR_CONCEITO: ReadonlyMap<Conceito, DefinicaoDeCartao> = new Map(
   CATALOGO.flatMap((prancha) => prancha.cartoes.map((cartao) => [cartao.conceito, cartao] as const)),
 );
+
+/**
+ * De qual conceito é o desenho do cartão. O da família, sem foto, mostra a inicial:
+ * quem já tinha criado PAUSA não pode ver o cartão mudar porque o catálogo ganhou
+ * uma palavra igual.
+ */
+export function conceitoDoDesenho({
+  conceito,
+  personalizado,
+}: {
+  readonly conceito: Conceito;
+  readonly personalizado: boolean;
+}): Conceito {
+  return personalizado ? '' : conceito;
+}
 
 /**
  * Como um conceito é narrado nos resumos. Cartão personalizado não está no

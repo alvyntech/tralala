@@ -55,7 +55,7 @@ function Inicial({ texto, cor }: { texto: string; cor: string }) {
 export interface IlustracaoProps {
   readonly arte: FonteDaArte;
   readonly categoria: Categoria;
-  /** Conceito do cartão, para desenhar no lugar de uma foto que não abre. */
+  /** `conceitoDoDesenho` do cartão, para o lugar de uma foto que não abre. */
   readonly conceito?: string;
   /** Rótulo do cartão — só usado como fallback quando não há desenho nem foto. */
   readonly rotulo?: string;

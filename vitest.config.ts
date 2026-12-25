@@ -11,6 +11,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   // O alias espelha o do tsconfig.json e o do babel.config.js.
   resolve: { alias: { '@': resolve(import.meta.dirname, 'src') } },
+  // Como no Metro: o JSX dos desenhos não importa o React.
+  esbuild: { jsx: 'automatic' },
   test: {
     environment: 'node',
     include: ['src/**/*.test.ts'],

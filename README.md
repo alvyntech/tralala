@@ -36,7 +36,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | `npm test` | Roda os testes (Vitest, em Node, sem simulador) |
 | `npm run db:generate` | Gera as migrations depois de mexer no schema |
 
-> Os 24 cartões originais falam com áudio embarcado ([origem e licença](assets/voz/README.md)).
+> Os 27 cartões originais falam com áudio embarcado ([origem e licença](assets/voz/README.md)).
 > Cartões novos sem gravação usam o motor nativo do aparelho. **No simulador do iOS
 > essa voz costuma não sair** — teste num aparelho de verdade, com voz em português
 > instalada. O modo cuidador avisa quando não encontra voz em pt-BR.
@@ -54,7 +54,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | Estado | Zustand | Dois stores pequenos, sem boilerplate |
 | Animação | Reanimated 4 | Micro-feedback curto, nunca decorativo |
 | Voz | expo-audio (áudio embarcado e gravação) + expo-speech (TTS) | Offline, sem custo por uso |
-| Desenho | react-native-svg | As 24 ilustrações são componentes, não arquivos |
+| Desenho | react-native-svg | As 27 ilustrações são componentes, não arquivos |
 
 ---
 
@@ -72,16 +72,16 @@ src/
     components/           Texto, Superficie, BotaoAcao, Campo, Secao…
   domain/                 Regras puras, sem React e sem banco
     tipos.ts              Cartao, Prancha, Perfil, Ajustes…
-    catalogo.ts           As 4 pranchas e os 24 cartões de partida
+    catalogo.ts           As 4 pranchas e os 27 cartões de partida
     resumo.ts             Resumo em linguagem natural
     grade.ts              Grade, páginas e lugar de cada cartão
     csv.ts                Serialização do registro
   data/                   Persistência
     db/schema.ts          Schema do SQLite (fonte de verdade dos tipos)
     repositorios/         Uma função por operação, tipada
-    seed.ts               Primeira abertura
+    seed.ts               Primeira abertura e entrega das palavras novas
   features/               Funcionalidades
-    ilustracoes/          O personagem componível e as 24 cenas
+    ilustracoes/          O personagem componível e as 27 cenas
     prancha/              Cartão, grade, seletor, toque
     frase/                Tira de frase
     fala/                 Serviço de voz
@@ -122,7 +122,7 @@ regras dão para testar sem simulador.
 A prancha referencia o **conceito**, nunca o arquivo. Para trocar um desenho,
 edite a cena em `src/features/ilustracoes/personagem/cenas.tsx` — nenhuma prancha
 muda. O personagem é montado a partir das peças em `personagem/pecas.tsx`, então
-mexer no cabelo ali muda os 24 cartões de uma vez.
+mexer no cabelo ali muda os 27 cartões de uma vez.
 
 Cartão personalizado com foto entra por outro caminho (`arte: { tipo: 'foto' }`)
 e não passa por essa tabela.
@@ -131,7 +131,7 @@ e não passa por essa tabela.
 
 ## Antes de publicar a v1
 
-- **Áudio e transferência local.** Ouvir e aprovar as 24 vozes embarcadas
+- **Áudio e transferência local.** Ouvir e aprovar as 27 vozes embarcadas
   e integrar a restauração por arquivo. Conta, login e nuvem ficam para uma etapa posterior.
 - **Privacidade e validação.** Concluir a página pública e as verificações em
   aparelho, com as famílias e as fonoaudiólogas previstas na v7.

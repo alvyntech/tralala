@@ -20,6 +20,7 @@ import Svg, { Path } from 'react-native-svg';
 import { estiloDaCategoria } from '@/design-system/categorias';
 import { Texto } from '@/design-system/components';
 import { borda, duracao, raio, superficie } from '@/design-system/tokens';
+import { conceitoDoDesenho } from '@/domain/catalogo';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useMovimentoReduzido } from '@/lib/movimento';
 import { textoDaFrase, useFrase } from '@/stores/frase.store';
@@ -141,7 +142,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
                 <View style={{ width: medida.desenho, height: medida.desenho }}>
                   <Ilustracao
                     arte={cartao.arte}
-                    conceito={cartao.conceito}
+                    conceito={conceitoDoDesenho(cartao)}
                     categoria={cartao.categoria}
                     rotulo={cartao.rotulo}
                     comCirculo={false}

@@ -11,6 +11,7 @@ import { db } from '../db/client';
 import { cartoes, estadoDoApp, perfis, pranchas } from '../db/schema';
 import { paraPerfil } from '../mapeadores';
 import { apagarMidia, uriDaMidia } from '../midia';
+import { apagarMarcaDeEntrega } from './palavras-novas.repo';
 import { ehCaminhoDeMidia, paraCaminhoRelativo } from '@/domain/midia';
 import { novoId } from '@/lib/id';
 import type { Perfil } from '@/domain/tipos';
@@ -58,7 +59,10 @@ export function apagarPerfil(id: string): void {
     .flatMap(({ foto, voz }) => [foto, voz]);
   const perfil = db.select().from(perfis).where(eq(perfis.id, id)).get();
 
-  db.delete(perfis).where(eq(perfis.id, id)).run();
+  db.transaction((tx) => {
+    tx.delete(perfis).where(eq(perfis.id, id)).run();
+    apagarMarcaDeEntrega(tx, id);
+  });
 
   // Só o que está nas pastas de mídia do app. O avatar pode ser um conceito, e
   // endereço desconhecido não é nosso para apagar.

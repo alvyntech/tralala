@@ -5,6 +5,7 @@
  * duas colunas. Do lado de fora é só `arte: { tipo, ... }`.
  */
 
+import { conceitoDoDesenho } from '@/domain/catalogo';
 import { FORMATOS_DISPONIVEIS } from '@/domain/grade';
 import { VELOCIDADE_PADRAO } from '@/domain/voz';
 import type {
@@ -40,7 +41,7 @@ function paraArte(linha: CartaoLinha): FonteDaArte {
     const uri = uriSeExistir(linha.arteUri);
     if (uri) return { tipo: 'foto', uri };
   }
-  return { tipo: 'ilustracao', conceito: linha.conceito };
+  return { tipo: 'ilustracao', conceito: conceitoDoDesenho(linha) };
 }
 
 function paraVoz(linha: CartaoLinha): Voz {

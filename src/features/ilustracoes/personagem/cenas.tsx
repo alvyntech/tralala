@@ -1,5 +1,5 @@
 /**
- * As 24 cenas do brief §4.
+ * As 24 cenas do brief §4 e as três palavras do PRD v7 §10.
  *
  * Cada entrada descreve a MESMA figura em uma pose diferente: o que muda são
  * olhos, sobrancelha, boca, braços e no máximo um objeto (AC3). O que vem
@@ -549,6 +549,111 @@ export const CENAS: Record<Conceito, Cena> = {
       </G>
     ),
     frente: <Palma x={218} y={142} />,
+  },
+
+  /*
+   * As três palavras do PRD v7 §10. Desenhos provisórios, até as fonoaudiólogas
+   * avaliarem: docs/drafts/revisao-vocabulario.md.
+   */
+
+  /** Antebraços cruzados em X na frente do peito. É firme, sem cara de bravo. */
+  nao: {
+    boca: 'reta',
+    bracos: (
+      <G>
+        <Braco d="M124,206 Q92,232 112,254" />
+        <Braco d="M196,206 Q228,232 208,254" />
+      </G>
+    ),
+    frente: (
+      <G>
+        <Braco d="M208,254 L132,202" />
+        <Mao x={128} y={199} r={16} />
+        {/* A sombra em volta do braço da frente é o que deixa ver o X. */}
+        <Traco d="M116,251 L188,202" cor={personagem.peleSombra} largura={27} />
+        <Braco d="M112,254 L188,202" />
+        <Circle
+          cx={193}
+          cy={198}
+          r={16}
+          fill={personagem.pele}
+          stroke={personagem.peleSombra}
+          strokeWidth={3}
+        />
+      </G>
+    ),
+  },
+
+  /**
+   * As mãos em T, o sinal de "tempo". Duas palmas abertas, como no protótipo,
+   * ficavam iguais às de NÃO QUERO em tamanho pequeno.
+   */
+  pausa: {
+    olhos: 'fechado',
+    boca: 'reta',
+    bracos: (
+      <G>
+        <Braco d="M124,210 Q82,236 96,204" />
+        <Braco d="M196,206 Q226,250 172,262" />
+      </G>
+    ),
+    frente: (
+      <G>
+        <Rect
+          x={148}
+          y={208}
+          width={24}
+          height={60}
+          rx={12}
+          fill={personagem.pele}
+          stroke={personagem.peleSombra}
+          strokeWidth={3}
+        />
+        <Rect
+          x={100}
+          y={190}
+          width={112}
+          height={24}
+          rx={12}
+          fill={personagem.pele}
+          stroke={personagem.peleSombra}
+          strokeWidth={3}
+        />
+        <Traco d="M184,198 H204" cor={personagem.peleSombra} largura={2} />
+        <Traco d="M184,206 H204" cor={personagem.peleSombra} largura={2} />
+      </G>
+    ),
+  },
+
+  /** Polegar para cima, sorriso largo. */
+  gostei: {
+    olhos: 'feliz',
+    boca: 'sorrisao',
+    bracos: (
+      <G>
+        <Braco d="M196,208 Q232,244 246,212" />
+        <BracoEsquerdoCaido />
+      </G>
+    ),
+    frente: (
+      <G>
+        <Traco d="M238,190 L234,150" cor={personagem.peleSombra} largura={23} />
+        <Traco d="M238,190 L234,150" cor={personagem.pele} largura={17} />
+        <Rect
+          x={224}
+          y={174}
+          width={50}
+          height={44}
+          rx={15}
+          fill={personagem.pele}
+          stroke={personagem.peleSombra}
+          strokeWidth={3}
+        />
+        <Traco d="M252,186 H266" cor={personagem.peleSombra} largura={3} />
+        <Traco d="M252,196 H266" cor={personagem.peleSombra} largura={3} />
+        <Traco d="M252,206 H266" cor={personagem.peleSombra} largura={3} />
+      </G>
+    ),
   },
 };
 

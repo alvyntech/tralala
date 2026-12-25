@@ -33,4 +33,7 @@ export const AUDIO_POR_CONCEITO: Readonly<Record<Conceito, number>> = {
   mais: require('../../../assets/voz/mais.mp3'),
   acabou: require('../../../assets/voz/acabou.mp3'),
   ola: require('../../../assets/voz/ola.mp3'),
+  nao: require('../../../assets/voz/nao.mp3'),
+  pausa: require('../../../assets/voz/pausa.mp3'),
+  gostei: require('../../../assets/voz/gostei.mp3'),
 };

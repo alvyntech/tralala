@@ -1,135 +1,168 @@
 /**
- * A tira de frase — RF03 e RF04.
+ * A tira de frase — PRD v7, RF01.
  *
- * "EU" + "QUERO" + "ÁGUA". O ▶ fala a frase inteira, o ⌫ apaga o último e o
- * toque longo no ⌫ limpa tudo.
+ * "EU" + "QUERO" + "ÁGUA". Tocar na frase ou no ▶ fala tudo, o ⌫ apaga o último
+ * e a lixeira limpa a frase.
  *
- * Toque longo aqui não fere a regra do §8 ("nenhum gesto complexo para função
- * essencial no modo criança"): limpar a tira inteira não é função essencial —
- * apagar um a um chega no mesmo lugar, e é o caminho que a criança usa.
+ * Tudo aqui é um toque só. Segurar o dedo sem querer é comum, e não pode fazer
+ * nada diferente de tocar: não use `onLongPress`, porque sem ele o `Pressable`
+ * dispara o mesmo `onPress` ao soltar, por mais que o dedo demore.
+ *
+ * A lixeira fica na outra ponta da tira, com a frase no meio: quem mira o ⌫ ou
+ * o ▶ e erra por pouco não perde a frase inteira.
  */
 
-import { memo, useCallback } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { memo, useState, type ReactNode } from 'react';
+import { Pressable, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 
 import { estiloDaCategoria } from '@/design-system/categorias';
 import { Texto } from '@/design-system/components';
-import { duracao, raio, superficie, toque } from '@/design-system/tokens';
+import { borda, duracao, raio, superficie } from '@/design-system/tokens';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useMovimentoReduzido } from '@/lib/movimento';
-import { useFrase } from '@/stores/frase.store';
+import { textoDaFrase, useFrase } from '@/stores/frase.store';
+import { ESPACO_NA_FRASE, cartaoDaFrase } from './medidas';
 
 export interface TiraDeFraseProps {
   readonly aoFalarFrase: () => void;
 }
 
 function Controle({
-  simbolo,
+  children,
   rotulo,
   onPress,
-  onLongPress,
+  largura = 'w-toque-confortavel',
   destaque = false,
-  desabilitado = false,
+  desabilitado,
 }: {
-  simbolo: string;
+  children: ReactNode;
   rotulo: string;
   onPress: () => void;
-  onLongPress?: () => void;
+  largura?: 'w-toque' | 'w-toque-confortavel';
   destaque?: boolean;
-  desabilitado?: boolean;
+  desabilitado: boolean;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      onLongPress={onLongPress}
       disabled={desabilitado}
       accessibilityRole="button"
       accessibilityLabel={rotulo}
-      className={`h-toque-confortavel w-toque-confortavel items-center justify-center rounded-controle ${
+      className={`my-2 h-toque-confortavel ${largura} items-center justify-center rounded-controle ${
         destaque ? 'bg-nucleo' : 'bg-muted'
       } ${desabilitado ? 'opacity-35' : ''}`}
     >
-      {({ pressed }) => (
-        <Texto
-          className={`text-2xl ${destaque ? 'text-white' : 'text-tinta'} ${pressed ? 'opacity-60' : ''}`}
-        >
-          {simbolo}
-        </Texto>
-      )}
+      {({ pressed }) => <View className={pressed ? 'opacity-60' : ''}>{children}</View>}
     </Pressable>
+  );
+}
+
+/** Desenhada, e não "✕": o ⌫ já tem um x dentro, e os dois se confundiriam. */
+function Lixeira() {
+  return (
+    <Svg width={26} height={26} viewBox="0 0 24 24">
+      <Path
+        d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"
+        stroke={superficie.tinta}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        fill="none"
+      />
+    </Svg>
   );
 }
 
 function TiraDeFraseBase({ aoFalarFrase }: TiraDeFraseProps) {
   const cartoes = useFrase((estado) => estado.cartoes);
+  const limite = useFrase((estado) => estado.limite);
   const apagarUltimo = useFrase((estado) => estado.apagarUltimo);
   const limpar = useFrase((estado) => estado.limpar);
   const semMovimento = useMovimentoReduzido();
+  const [larguraLivre, setLarguraLivre] = useState(0);
 
   const vazia = cartoes.length === 0;
-
-  const aoApagar = useCallback(() => apagarUltimo(), [apagarUltimo]);
-  const aoLimpar = useCallback(() => limpar(), [limpar]);
+  const medida = cartaoDaFrase(limite, larguraLivre);
 
   return (
-    <View className="flex-row items-stretch gap-2 border-b-2 border-linha bg-card p-2">
-      <View className="flex-1 justify-center">
+    // Sem espaço em cima e embaixo aqui: quem o traz são os botões, para as duas
+    // linhas de cartões poderem usar a altura toda.
+    <View className="flex-row items-stretch gap-2 border-b-2 border-linha bg-card px-2">
+      <Controle
+        rotulo="Limpar a frase inteira"
+        onPress={limpar}
+        largura="w-toque"
+        desabilitado={vazia}
+      >
+        <Lixeira />
+      </Controle>
+
+      <View
+        className="flex-1 justify-center"
+        onLayout={(evento) => setLarguraLivre(evento.nativeEvent.layout.width)}
+      >
         {vazia ? (
-          <Texto tom="apoio" cor="tenue" className="pl-2">
-            Toque nos cartões para montar uma frase
+          // Duas linhas no máximo: com a letra do sistema grande, uma terceira faria
+          // a tira crescer, e a prancha andaria no primeiro toque.
+          <Texto tom="apoio" cor="tenue" numberOfLines={2}>
+            Toque para montar a frase
           </Texto>
         ) : (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-2 items-center pr-2"
+          <Pressable
+            onPress={aoFalarFrase}
+            accessibilityRole="button"
+            accessibilityLabel={`Frase: ${textoDaFrase(cartoes)}`}
+            accessibilityHint="Toque para ouvir"
+            className="flex-1 flex-row flex-wrap content-center items-center"
+            style={{ gap: ESPACO_NA_FRASE }}
           >
             {cartoes.map((cartao, indice) => (
               <Animated.View
                 key={`${cartao.id}-${indice}`}
                 entering={semMovimento ? undefined : FadeIn.duration(duracao.entrada)}
                 exiting={semMovimento ? undefined : FadeOut.duration(duracao.toque)}
-                layout={semMovimento ? undefined : LinearTransition.duration(duracao.transicao)}
                 // Componente animado recebe só `style` — ver CartaoDeFala.
                 style={{
-                  height: toque.confortavel,
-                  width: 64,
+                  height: medida.altura,
+                  width: medida.largura,
                   alignItems: 'center',
                   justifyContent: 'center',
                   overflow: 'hidden',
                   backgroundColor: superficie.cartao,
                   borderRadius: raio.campo,
-                  borderWidth: 3,
+                  borderWidth: borda.controle,
                   borderColor: estiloDaCategoria(cartao.categoria).forte,
                 }}
               >
-                <Ilustracao
-                  arte={cartao.arte}
-                  categoria={cartao.categoria}
-                  rotulo={cartao.rotulo}
-                  comCirculo={false}
-                />
+                {/* Quadrado, porque a foto ocupa a largura toda e seria cortada
+                    no cartão mais largo que alto. */}
+                <View style={{ width: medida.desenho, height: medida.desenho }}>
+                  <Ilustracao
+                    arte={cartao.arte}
+                    categoria={cartao.categoria}
+                    rotulo={cartao.rotulo}
+                    comCirculo={false}
+                  />
+                </View>
               </Animated.View>
             ))}
-          </ScrollView>
+          </Pressable>
         )}
       </View>
 
+      <Controle rotulo="Apagar o último cartão" onPress={apagarUltimo} desabilitado={vazia}>
+        <Texto className="text-2xl">⌫</Texto>
+      </Controle>
       <Controle
-        simbolo="⌫"
-        rotulo="Apagar o último cartão. Toque e segure para limpar a frase."
-        onPress={aoApagar}
-        onLongPress={aoLimpar}
-        desabilitado={vazia}
-      />
-      <Controle
-        simbolo="▶"
         rotulo="Falar a frase inteira"
         onPress={aoFalarFrase}
         destaque
         desabilitado={vazia}
-      />
+      >
+        <Texto className="text-2xl text-white">▶</Texto>
+      </Controle>
     </View>
   );
 }

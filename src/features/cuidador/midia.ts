@@ -7,20 +7,14 @@
  * ficaria sem imagem sozinho. Nada aqui sobe para lugar nenhum.
  */
 
-import { Directory, File, Paths } from 'expo-file-system';
+import { File } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
-import { apagarMidia } from '@/data/midia';
+import { apagarMidia, garantirPasta } from '@/data/midia';
 import { enquadrarFoto } from '@/domain/foto';
 import { PASTA_DE_AUDIOS, PASTA_DE_FOTOS } from '@/domain/midia';
 import { novoId } from '@/lib/id';
-
-function garantirPasta(caminho: string): Directory {
-  const pasta = new Directory(Paths.document, caminho);
-  if (!pasta.exists) pasta.create({ intermediates: true, idempotent: true });
-  return pasta;
-}
 
 /** Copia um arquivo temporário para dentro do app e devolve a uri definitiva. */
 function guardar(uriTemporaria: string, pasta: string, extensaoPadrao: string): string {

@@ -28,7 +28,7 @@ const CATEGORIAS_VALIDAS: readonly Categoria[] = [
   'personalizados',
 ];
 
-function paraCategoria(valor: string): Categoria {
+export function paraCategoria(valor: string): Categoria {
   return CATEGORIAS_VALIDAS.includes(valor as Categoria) ? (valor as Categoria) : 'personalizados';
 }
 

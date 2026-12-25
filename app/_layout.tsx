@@ -18,6 +18,7 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import '../global.css';
 import { GluestackUIProvider } from '@ui/gluestack-ui-provider';
 import migrations from '../drizzle/migrations';
+import { limparCopiasTemporarias } from '@/data/copia';
 import { db } from '@/data/db/client';
 import { sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
 import { Texto } from '@/design-system/components';
@@ -61,6 +62,8 @@ export default function LayoutRaiz() {
       iniciar();
       void sincronizarEstadoDoPin().then(() => useApp.getState().recarregarAjustes());
       void prepararFala();
+      // A cópia compartilhada no Android só pode sair depois que outro app a leu.
+      limparCopiasTemporarias();
     } catch (erro) {
       setErroDeAbertura(erro instanceof Error ? erro.message : String(erro));
     }

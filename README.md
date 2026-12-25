@@ -132,7 +132,8 @@ e não passa por essa tabela.
 ## Antes de publicar a v1
 
 - **Áudio e transferência local.** Ouvir e aprovar as 27 vozes embarcadas
-  e integrar a restauração por arquivo. Conta, login e nuvem ficam para uma etapa posterior.
+  e testar a cópia completa entre dois aparelhos, inclusive de Android para iPhone.
+  Conta, login e nuvem ficam para uma etapa posterior.
 - **Privacidade e validação.** Concluir a página pública e as verificações em
   aparelho, com as famílias e as fonoaudiólogas previstas na v7.
 

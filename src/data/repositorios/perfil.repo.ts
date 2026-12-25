@@ -80,8 +80,9 @@ export function perfilAtivoId(): string | null {
   return linha?.valor ?? null;
 }
 
-export function definirPerfilAtivo(id: string): void {
-  db.insert(estadoDoApp)
+export function definirPerfilAtivo(id: string, conexao: Pick<typeof db, 'insert'> = db): void {
+  conexao
+    .insert(estadoDoApp)
     .values({ chave: CHAVE_PERFIL_ATIVO, valor: id })
     .onConflictDoUpdate({ target: estadoDoApp.chave, set: { valor: id } })
     .run();

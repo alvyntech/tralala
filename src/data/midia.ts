@@ -5,7 +5,7 @@
  * circula uri absoluta, que é o que a imagem e o reprodutor de áudio entendem.
  */
 
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 
 import { ehCaminhoDeMidia, paraUriAbsoluta } from '@/domain/midia';
 
@@ -26,6 +26,13 @@ export function uriSeExistir(guardado: string): string | null {
     // Endereço que o sistema nem reconhece vale o mesmo que arquivo ausente.
     return null;
   }
+}
+
+/** A pasta dentro dos documentos do app, criada se ainda não existir. */
+export function garantirPasta(caminho: string): Directory {
+  const pasta = new Directory(Paths.document, caminho);
+  if (!pasta.exists) pasta.create({ intermediates: true, idempotent: true });
+  return pasta;
 }
 
 /** Apaga um arquivo de mídia do cartão. Silencioso se já não existir. */

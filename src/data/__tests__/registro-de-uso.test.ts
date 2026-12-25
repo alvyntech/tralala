@@ -10,6 +10,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { db, esvaziarBanco } from '@/data/__tests__/banco-em-memoria';
 import { cartoes } from '@/data/db/schema';
 import { anotarPalavraQueFaltou } from '@/data/repositorios/faltou.repo';
+import { trocarDeLugar } from '@/data/repositorios/prancha.repo';
 import {
   apagarRegistro,
   palavrasNoRegistro,
@@ -52,6 +53,19 @@ it('as telas recebem palavras e dias na ordem das pranchas, sem contagem', () =>
     { conceito: 'pausa', rotulo: 'PAUSA', dias: ['2026-08-11'] },
     { conceito: 'antigo', rotulo: 'antigo', dias: ['2026-08-11'] },
   ]);
+});
+
+it('a ordem é a da prancha, e acompanha o cartão que o adulto mudou de lugar', () => {
+  const conceitos = () => palavrasNoRegistro(perfilId()).map(({ conceito }) => conceito);
+  // FOME vem antes de ÁGUA na prancha, e depois dela na ordem alfabética.
+  tocar('fome', '2026-08-11');
+  expect(conceitos()).toEqual(['fome', 'agua', 'feliz', 'pausa', 'antigo']);
+
+  const prancha = useApp.getState().pranchas[0]!;
+  const idDe = (conceito: string) =>
+    prancha.cartoes.find((cartao) => cartao.conceito === conceito)!.id;
+  trocarDeLugar(prancha.id, idDe('fome'), idDe('agua'));
+  expect(conceitos()).toEqual(['agua', 'fome', 'feliz', 'pausa', 'antigo']);
 });
 
 it('cartão oculto continua no registro, no lugar dele', () => {

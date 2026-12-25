@@ -137,8 +137,9 @@ Em "Parecer", escreva **ok** ou o que mudar. As palavras e o nome são exemplos.
 | Resumos | Palavras de cada dia | | |
 | Uso por cartão | Os dias em que cada palavra apareceu, na ordem das pranchas. | | |
 | Uso por cartão | Último dia: 11/08/2026 | | |
+| Uso por cartão, com mais de um dia | Ver dias / Fechar | | |
 | Uso por cartão, sem uso | O registro está em branco. As palavras usadas aparecem aqui, com os dias. | | |
-| Uso por cartão | A quantidade de toques por dia fica no arquivo CSV, na tela Registro. | | |
+| Uso por cartão, "Histórico completo" | A quantidade de toques por dia fica no arquivo CSV, na tela Registro. | | |
 | Registro | O arquivo CSV traz o histórico completo: os toques de cada cartão por dia, as frases montadas e as palavras que faltaram. As contagens só aparecem nele. Abre no Excel e no Google Planilhas. | | |
 | Registro, ao apagar | Apagar remove todo o histórico de uso | | |
 | Registro, ao confirmar | Isto apaga os dias de uso e as contagens de toques e frases. Os cartões continuam falando. Não dá para desfazer. | | |

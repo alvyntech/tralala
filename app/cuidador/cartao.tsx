@@ -298,6 +298,7 @@ export default function TelaDeCartao() {
       />
       {fotoNova ? (
         <View className="mt-3 gap-3">
+          <Texto tom="secao">Prancha</Texto>
           {seletorDePrancha}
           {botaoDeSalvar}
         </View>

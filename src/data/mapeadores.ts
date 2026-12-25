@@ -6,6 +6,7 @@
  */
 
 import { FORMATOS_DISPONIVEIS } from '@/domain/grade';
+import { VELOCIDADE_PADRAO } from '@/domain/voz';
 import type {
   Ajustes,
   Cartao,
@@ -31,8 +32,8 @@ function paraCategoria(valor: string): Categoria {
 }
 
 /**
- * Foto ou gravação cujo arquivo sumiu vira o desenho do conceito e a voz do
- * aparelho: o cartão nunca fica mudo. A referência continua no banco.
+ * Foto ou gravação cujo arquivo sumiu vira o desenho do conceito e a voz que o
+ * cartão tem sem gravação: ele nunca fica mudo. A referência continua no banco.
  */
 function paraArte(linha: CartaoLinha): FonteDaArte {
   if (linha.arteTipo === 'foto' && linha.arteUri) {
@@ -92,7 +93,7 @@ export function paraAjustes(linha: AjustesLinha, pinDefinido: boolean): Ajustes 
 
 export const AJUSTES_PADRAO: Ajustes = {
   grade: 'auto',
-  velocidadeVoz: 0.95,
+  velocidadeVoz: VELOCIDADE_PADRAO,
   tomVoz: 1,
   tamanhoDaFrase: 4,
   reduzirMovimento: false,

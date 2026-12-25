@@ -26,9 +26,9 @@ export type FonteDaArte =
   /** Foto tirada pela família (RF07). Caminho local, nunca sai do aparelho. */
   | { readonly tipo: 'foto'; readonly uri: string };
 
-/** Como o cartão fala. */
+/** A escolha guardada no cartão. Quem decide o som que toca é `voz.ts`. */
 export type Voz =
-  /** Motor de voz do aparelho, offline (RF10). */
+  /** Sem gravação: usa o áudio embarcado ou o motor de voz do aparelho, offline. */
   | { readonly tipo: 'sintetizada' }
   /** Áudio gravado pela família (RF09). */
   | { readonly tipo: 'gravada'; readonly uri: string };
@@ -84,7 +84,7 @@ export interface Ajustes {
   readonly grade: PreferenciaGrade;
   /** Velocidade da fala, entre 0.5 e 1.4. */
   readonly velocidadeVoz: number;
-  /** Tom da voz, entre 0.8 e 1.2. */
+  /** Tom da voz do aparelho, entre 0.8 e 1.2. Não muda áudio pronto. */
   readonly tomVoz: number;
   /** PIN do modo cuidador guardado como hash (RF12). */
   readonly pinDefinido: boolean;

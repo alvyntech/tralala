@@ -18,7 +18,7 @@ tar -cz -C site --exclude=./README.md . |
     --command "sudo -u site /usr/local/bin/publish-site tralala $SHA"
 
 URL=https://tralala.alvyntech.com
-for caminho in / /privacidade/; do
+for caminho in / /privacidade/ /politica-de-privacidade/; do
   resposta=$(curl -fsS -i "$URL$caminho")
   grep -qi "^content-security-policy: default-src 'none'" <<<"$resposta" || { echo "$caminho sem a CSP." >&2; exit 1; }
   if grep -qiE '<script|^set-cookie:' <<<"$resposta"; then

@@ -42,8 +42,8 @@ export const estado = {
 
 /**
  * Alvos de toque. PRD v7 §5: cartão de pelo menos 2 × 2 cm, com espaçamento, e
- * os outros controles com pelo menos 48 dp. `confortavel` é o padrão dos controles do modo criança, onde a
- * motricidade fina é variável.
+ * os outros controles com pelo menos 48 dp. `confortavel` é o padrão dos
+ * controles do modo criança, onde a motricidade fina é variável.
  */
 export const toque = {
   minimo: 48,

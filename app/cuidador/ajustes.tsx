@@ -96,10 +96,11 @@ export default function TelaDeAjustes() {
   ];
 
   // O automático e o tamanho já em uso ficam na lista mesmo sem caber: aí o
-  // adulto precisa saber que o cartão está menor que o recomendado.
+  // adulto precisa saber que o cartão pode ficar menor que o recomendado. "Pode"
+  // porque, na tela pequena, isso depende de a prancha ter mais de uma página.
   const descreverOpcao = (opcao: PreferenciaGrade): string => {
     const cabe = formatosDoAparelho.includes(resolverGrade(opcao, ladoMenorDaTela).formato);
-    const aviso = cabe ? '' : '. Neste aparelho, o cartão fica com menos de 2 cm.';
+    const aviso = cabe ? '' : '. Neste aparelho, o cartão pode ficar com menos de 2 cm.';
     return `${descreverFormato(opcao)}${aviso}`;
   };
 
@@ -184,7 +185,7 @@ export default function TelaDeAjustes() {
     <Pagina>
       <Secao
         titulo="Grade de cartões"
-        descricao="Quantos cartões aparecem por vez. A lista mostra os tamanhos que deixam o cartão com pelo menos 2 cm neste aparelho."
+        descricao="Quantos cartões aparecem por vez. A lista mostra os tamanhos que cabem neste aparelho com cartões de pelo menos 2 cm. Com o celular deitado, eles ficam menores."
       >
         <View className="gap-2">
           {opcoesDeGrade.map((formato) => (

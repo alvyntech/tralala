@@ -7,35 +7,44 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Texto } from '@/design-system/components';
 import { superficie } from '@/design-system/tokens';
-import { resolverGrade } from '@/domain/grade';
+import { limitarPagina, paginasDaPrancha } from '@/domain/grade';
 import { BarreiraParental } from '@/features/cuidador/BarreiraParental';
 import { TiraDeFrase } from '@/features/frase/TiraDeFrase';
+import { BarraDePaginas } from '@/features/prancha/components/BarraDePaginas';
 import { GradeDeCartoes } from '@/features/prancha/components/GradeDeCartoes';
 import { SeletorDePranchas } from '@/features/prancha/components/SeletorDePranchas';
+import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { falarFraseInteira, useToqueNoCartao } from '@/features/prancha/useToqueNoCartao';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
 
+/** Onde a criança está. A página vale só para a prancha em que foi aberta. */
+interface Lugar {
+  readonly pranchaId: string;
+  readonly pagina: number;
+  /** Chegou virando a página, e não trocando de prancha. */
+  readonly virouPagina: boolean;
+}
+
 export default function TelaDaPrancha() {
   const router = useRouter();
-  const { width, height } = useWindowDimensions();
+  const grade = useGradeAtual();
 
   const pronto = useApp((estado) => estado.pronto);
   const pranchas = useApp((estado) => estado.pranchas);
-  const preferenciaDeGrade = useApp((estado) => estado.ajustes.grade);
   const tamanhoDaFrase = useApp((estado) => estado.ajustes.tamanhoDaFrase);
 
   const definirLimiteDaFrase = useFrase((estado) => estado.definirLimite);
   const limparFrase = useFrase((estado) => estado.limpar);
 
   const { aoTocarCartao } = useToqueNoCartao();
-  const [pranchaAtivaId, setPranchaAtivaId] = useState<string | null>(null);
+  const [lugar, setLugar] = useState<Lugar | null>(null);
   const [barreiraAberta, setBarreiraAberta] = useState(false);
 
   useEffect(() => {
@@ -46,19 +55,22 @@ export default function TelaDaPrancha() {
   // apagou), volta para a primeira em vez de ficar com a tela vazia.
   const pranchaAtiva = useMemo(() => {
     if (pranchas.length === 0) return null;
-    return pranchas.find((prancha) => prancha.id === pranchaAtivaId) ?? pranchas[0]!;
-  }, [pranchas, pranchaAtivaId]);
+    return pranchas.find((prancha) => prancha.id === lugar?.pranchaId) ?? pranchas[0]!;
+  }, [pranchas, lugar?.pranchaId]);
 
-  const grade = useMemo(
-    () => resolverGrade(preferenciaDeGrade, width, width > height),
-    [preferenciaDeGrade, width, height],
+  const paginas = useMemo(
+    () => paginasDaPrancha(pranchaAtiva?.cartoes ?? [], grade.capacidade),
+    [pranchaAtiva, grade.capacidade],
   );
 
-  // Cartão oculto não aparece no modo criança (RF08), mas continua no banco.
-  const cartoesVisiveis = useMemo(() => {
-    if (!pranchaAtiva) return [];
-    return pranchaAtiva.cartoes.filter((cartao) => !cartao.oculto).slice(0, grade.capacidade);
-  }, [pranchaAtiva, grade.capacidade]);
+  const lugarNaPrancha = lugar?.pranchaId === pranchaAtiva?.id ? lugar : null;
+  const pagina = limitarPagina(lugarNaPrancha?.pagina ?? 0, paginas.length);
+  const cartoesDaPagina = paginas[pagina] ?? [];
+
+  const trocarPrancha = useCallback(
+    (pranchaId: string) => setLugar({ pranchaId, pagina: 0, virouPagina: false }),
+    [],
+  );
 
   const abrirCuidador = useCallback(() => {
     limparFrase();
@@ -85,7 +97,17 @@ export default function TelaDaPrancha() {
     >
       <TiraDeFrase aoFalarFrase={falarFraseInteira} />
 
-      {cartoesVisiveis.length === 0 ? (
+      {paginas.length > 1 ? (
+        <BarraDePaginas
+          pagina={pagina}
+          total={paginas.length}
+          aoIrPara={(destino) =>
+            setLugar({ pranchaId: pranchaAtiva.id, pagina: destino, virouPagina: true })
+          }
+        />
+      ) : null}
+
+      {cartoesDaPagina.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8">
           <Texto tom="corpo" cor="fraca" centralizado>
             Esta prancha está sem cartões visíveis.
@@ -96,17 +118,18 @@ export default function TelaDaPrancha() {
         </View>
       ) : (
         <GradeDeCartoes
-          cartoes={cartoesVisiveis}
+          cartoes={cartoesDaPagina}
           grade={grade}
           aoTocar={aoTocarCartao}
           chaveDaPrancha={pranchaAtiva.id}
+          comEntrada={!lugarNaPrancha?.virouPagina}
         />
       )}
 
       <SeletorDePranchas
         pranchas={pranchas}
         pranchaAtivaId={pranchaAtiva.id}
-        aoTrocarPrancha={setPranchaAtivaId}
+        aoTrocarPrancha={trocarPrancha}
         aoAbrirCuidador={abrirCuidador}
       />
 

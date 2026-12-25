@@ -6,7 +6,7 @@
  * dele vence sempre — posição estável vale mais que aproveitamento de tela.
  */
 
-import type { FormatoGrade, PreferenciaGrade } from './tipos';
+import type { Cartao, FormatoGrade, PreferenciaGrade } from './tipos';
 
 export interface Grade {
   readonly colunas: number;
@@ -67,4 +67,41 @@ export function paginar<T>(itens: readonly T[], capacidade: number): T[][] {
     paginas.push(itens.slice(i, i + capacidade));
   }
   return paginas.length > 0 ? paginas : [[]];
+}
+
+/**
+ * As páginas que a criança vê. Cartão oculto não entra (RF08), mas continua no
+ * banco. A tela da prancha e o aviso ao cuidador partem daqui, para nunca
+ * discordarem sobre onde um cartão está.
+ */
+export function paginasDaPrancha(cartoes: readonly Cartao[], capacidade: number): Cartao[][] {
+  return paginar(
+    cartoes.filter((cartao) => !cartao.oculto),
+    capacidade,
+  );
+}
+
+/**
+ * A página pedida, ou a última que existe. Ocultar cartões ou mudar a grade
+ * pode acabar com a página aberta, e a criança não pode cair numa tela vazia.
+ */
+export function limitarPagina(pagina: number, total: number): number {
+  return Math.max(0, Math.min(pagina, total - 1));
+}
+
+export interface LugarDoCartao {
+  /** Como o adulto conta: a primeira página é a 1. */
+  readonly pagina: number;
+  readonly total: number;
+}
+
+/** Em que página o cartão está. `null` quando a criança não o vê. */
+export function lugarDoCartao(
+  cartoes: readonly Cartao[],
+  cartaoId: string,
+  capacidade: number,
+): LugarDoCartao | null {
+  const paginas = paginasDaPrancha(cartoes, capacidade);
+  const indice = paginas.findIndex((pagina) => pagina.some((cartao) => cartao.id === cartaoId));
+  return indice === -1 ? null : { pagina: indice + 1, total: paginas.length };
 }

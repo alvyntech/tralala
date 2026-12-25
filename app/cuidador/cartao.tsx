@@ -23,12 +23,14 @@ import {
 import { estiloDaCategoria } from '@/design-system/categorias';
 import { borda, raio } from '@/design-system/tokens';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
+import { lugarDoCartao } from '@/domain/grade';
 import type { Cartao, FonteDaArte, Voz } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { apagarMidia, escolherFoto } from '@/features/cuidador/midia';
 import { useGravacaoDeVoz } from '@/features/cuidador/useGravacaoDeVoz';
 import { falar, reproduzirGravacao } from '@/features/fala/servico-de-fala';
+import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { conceitoUnico, paraConceito } from '@/lib/id';
 import { useApp } from '@/stores/app.store';
 
@@ -39,6 +41,7 @@ export default function TelaDeCartao() {
   const pranchas = useApp((estado) => estado.pranchas);
   const ajustes = useApp((estado) => estado.ajustes);
   const recarregarPranchas = useApp((estado) => estado.recarregarPranchas);
+  const { capacidade } = useGradeAtual();
 
   const cartaoExistente: Cartao | null = useMemo(
     () => (id ? pranchaRepo.buscarCartao(id) : null),
@@ -114,8 +117,9 @@ export default function TelaDeCartao() {
       if (gravacaoSalva && (voz.tipo !== 'gravada' || voz.uri !== gravacaoSalva)) {
         apagarMidia(gravacaoSalva);
       }
+      recarregarPranchas();
     } else {
-      pranchaRepo.criarCartao({
+      const novoId = pranchaRepo.criarCartao({
         pranchaId: prancha.id,
         conceito: conceitoUnico(paraConceito(texto), conceitosEmUso),
         rotulo: texto,
@@ -124,9 +128,20 @@ export default function TelaDeCartao() {
         voz,
         personalizado: true,
       });
+      recarregarPranchas();
+
+      // O cartão novo vai para o fim e pode cair numa página que não é a que
+      // abre. Sem o aviso, o adulto acha que ele não foi salvo.
+      const atual = useApp.getState().pranchas.find((p) => p.id === prancha.id);
+      const lugar = lugarDoCartao(atual?.cartoes ?? [], novoId, capacidade);
+      Alert.alert(
+        'Cartão criado',
+        lugar && lugar.pagina > 1
+          ? `Ele está na página ${lugar.pagina} da prancha ${prancha.nome}. Para chegar lá, toque na seta → no alto da prancha.`
+          : `Ele já aparece na prancha ${prancha.nome}, na página 1.`,
+      );
     }
 
-    recarregarPranchas();
     router.back();
   }, [
     rotulo,
@@ -136,6 +151,7 @@ export default function TelaDeCartao() {
     voz,
     gravacaoSalva,
     conceitosEmUso,
+    capacidade,
     recarregarPranchas,
     router,
   ]);

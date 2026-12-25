@@ -1,0 +1,89 @@
+/**
+ * Página anterior e próxima, no alto da prancha.
+ *
+ * Virar a página é toque simples, nunca arrasto: a motricidade fina varia, e
+ * gesto complexo não pode ficar entre a criança e uma palavra (PRD v7 §5).
+ *
+ * Os botões não saem do lugar. Na primeira e na última página o que não leva a
+ * lugar nenhum fica apagado, e a lista não dá a volta: ir sempre para a frente e
+ * cair no começo desmancharia o mapa que ela guarda de cabeça.
+ */
+
+import { memo } from 'react';
+import { AccessibilityInfo, Pressable, View } from 'react-native';
+
+import { Texto } from '@/design-system/components';
+
+export interface BarraDePaginasProps {
+  /** Página atual, a partir de zero. */
+  readonly pagina: number;
+  readonly total: number;
+  readonly aoIrPara: (pagina: number) => void;
+}
+
+function BotaoDePagina({
+  // Seta, e não ▶: esse símbolo já quer dizer "falar a frase" logo acima.
+  simbolo,
+  rotulo,
+  desabilitado,
+  onPress,
+}: {
+  simbolo: string;
+  rotulo: string;
+  desabilitado: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={desabilitado}
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      accessibilityState={{ disabled: desabilitado }}
+      className={`h-toque-confortavel flex-1 items-center justify-center rounded-controle bg-muted ${
+        desabilitado ? 'opacity-35' : ''
+      }`}
+    >
+      {({ pressed }) => (
+        <Texto className={`text-2xl font-extrabold ${pressed ? 'opacity-60' : ''}`}>
+          {simbolo}
+        </Texto>
+      )}
+    </Pressable>
+  );
+}
+
+function BarraDePaginasBase({ pagina, total, aoIrPara }: BarraDePaginasProps) {
+  const irPara = (destino: number) => {
+    aoIrPara(destino);
+    // O foco do leitor de tela continua no botão, que não muda: sem o anúncio,
+    // quem não enxerga a tela não saberia que os cartões trocaram.
+    AccessibilityInfo.announceForAccessibility(`Página ${destino + 1} de ${total}`);
+  };
+
+  return (
+    <View className="flex-row items-center gap-2 px-2 pt-2">
+      <BotaoDePagina
+        simbolo="←"
+        rotulo="Página anterior"
+        desabilitado={pagina === 0}
+        onPress={() => irPara(pagina - 1)}
+      />
+      <Texto
+        centralizado
+        accessibilityLabel={`Página ${pagina + 1} de ${total}`}
+        className="min-w-[72px] text-xl font-extrabold tabular-nums"
+      >
+        {`${pagina + 1} / ${total}`}
+      </Texto>
+      <BotaoDePagina
+        simbolo="→"
+        rotulo="Próxima página"
+        desabilitado={pagina === total - 1}
+        onPress={() => irPara(pagina + 1)}
+      />
+    </View>
+  );
+}
+
+export const BarraDePaginas = memo(BarraDePaginasBase);

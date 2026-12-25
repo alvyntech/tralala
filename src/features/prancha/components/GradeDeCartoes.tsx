@@ -9,7 +9,8 @@
  *
  * A entrada em cascata dura no máximo 140 ms no total e só acontece ao trocar
  * de prancha — o suficiente para o olho perceber que a tela mudou, curto o
- * bastante para a criança não esperar por nada.
+ * bastante para a criança não esperar por nada. Virar a página troca os cartões
+ * na hora, sem cascata.
  */
 
 import { memo } from 'react';
@@ -23,20 +24,14 @@ import { useMovimentoReduzido } from '@/lib/movimento';
 import { CartaoDeFala } from './CartaoDeFala';
 
 export interface GradeDeCartoesProps {
+  /** Os cartões de uma página, na ordem do banco. */
   readonly cartoes: readonly Cartao[];
   readonly grade: Grade;
   readonly aoTocar: (cartao: Cartao) => void;
   /** Muda quando a prancha troca, para a cascata reiniciar. */
   readonly chaveDaPrancha: string;
-}
-
-/** Quebra a lista em linhas do tamanho da grade. */
-function emLinhas<T>(itens: readonly T[], colunas: number): T[][] {
-  const linhas: T[][] = [];
-  for (let i = 0; i < itens.length; i += colunas) {
-    linhas.push(itens.slice(i, i + colunas));
-  }
-  return linhas;
+  /** Falso ao virar a página. */
+  readonly comEntrada: boolean;
 }
 
 function GradeDeCartoesBase({
@@ -44,23 +39,28 @@ function GradeDeCartoesBase({
   grade,
   aoTocar,
   chaveDaPrancha,
+  comEntrada,
 }: GradeDeCartoesProps) {
   const semMovimento = useMovimentoReduzido();
-  const linhas = emLinhas(cartoes, grade.colunas);
   const rotuloCompacto = grade.colunas >= 3;
 
   return (
     <View className="flex-1 gap-2 p-2">
-      {linhas.map((linha, indiceDaLinha) => (
-        <View key={`${chaveDaPrancha}-${indiceDaLinha}`} className="flex-1 flex-row gap-2">
-          {linha.map((cartao, indiceNaLinha) => {
-            const posicao = indiceDaLinha * grade.colunas + indiceNaLinha;
+      {/* Todas as linhas e colunas, mesmo sem cartão: numa página com um cartão
+          só, ele tem o tamanho e o lugar que teria em qualquer outra. */}
+      {Array.from({ length: grade.linhas }, (_, linha) => (
+        <View key={`${chaveDaPrancha}-${linha}`} className="flex-1 flex-row gap-2">
+          {Array.from({ length: grade.colunas }, (_, coluna) => {
+            const posicao = linha * grade.colunas + coluna;
+            const cartao = cartoes[posicao];
+            if (!cartao) return <View key={`vazio-${coluna}`} className="flex-1" />;
+
             return (
               <Animated.View
                 key={cartao.id}
                 style={{ flex: 1 }}
                 entering={
-                  semMovimento
+                  semMovimento || !comEntrada
                     ? undefined
                     : FadeIn.duration(duracao.entrada).delay(Math.min(posicao * 18, 140))
                 }
@@ -73,13 +73,6 @@ function GradeDeCartoesBase({
               </Animated.View>
             );
           })}
-
-          {/* Preenche a linha incompleta para os cartões não esticarem. */}
-          {linha.length < grade.colunas
-            ? Array.from({ length: grade.colunas - linha.length }, (_, i) => (
-                <View key={`vazio-${i}`} className="flex-1" />
-              ))
-            : null}
         </View>
       ))}
     </View>

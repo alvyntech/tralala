@@ -22,13 +22,16 @@ import {
 } from '@/design-system/components';
 import { estiloDaCategoria } from '@/design-system/categorias';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
+import { lugarDoCartao, type LugarDoCartao } from '@/domain/grade';
 import type { Cartao, Prancha } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { Pagina } from '@/features/cuidador/components/Pagina';
+import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
 
 function LinhaDeCartao({
   cartao,
+  lugar,
   primeira,
   ultima,
   aoSubir,
@@ -37,6 +40,7 @@ function LinhaDeCartao({
   aoEditar,
 }: {
   cartao: Cartao;
+  lugar: LugarDoCartao | null;
   primeira: boolean;
   ultima: boolean;
   aoSubir: () => void;
@@ -73,6 +77,12 @@ function LinhaDeCartao({
         <Texto tom="legenda" cor="fraca" numberOfLines={1}>
           {cartao.oculto ? 'Oculto no modo criança' : comoFala}
         </Texto>
+        {/* Com uma página só, o número não ajuda a achar nada. */}
+        {lugar && lugar.total > 1 ? (
+          <Texto tom="legenda" cor="fraca">
+            Página {lugar.pagina}
+          </Texto>
+        ) : null}
       </Pressable>
 
       <View className="flex-row items-center gap-1">
@@ -113,6 +123,7 @@ export default function TelaDeCartoes() {
   const router = useRouter();
   const pranchas = useApp((estado) => estado.pranchas);
   const recarregarPranchas = useApp((estado) => estado.recarregarPranchas);
+  const { capacidade } = useGradeAtual();
   const [, forcar] = useState(0);
 
   useFocusEffect(
@@ -165,6 +176,7 @@ export default function TelaDeCartoes() {
               <LinhaDeCartao
                 key={cartao.id}
                 cartao={cartao}
+                lugar={lugarDoCartao(prancha.cartoes, cartao.id, capacidade)}
                 primeira={indice === 0}
                 ultima={indice === prancha.cartoes.length - 1}
                 aoSubir={() => mover(prancha, indice, indice - 1)}

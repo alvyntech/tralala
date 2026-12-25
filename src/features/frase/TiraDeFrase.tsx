@@ -115,8 +115,8 @@ function TiraDeFraseBase({ aoFalarFrase }: TiraDeFraseProps) {
             accessibilityRole="button"
             accessibilityLabel={`Frase: ${textoDaFrase(cartoes)}`}
             accessibilityHint="Toque para ouvir"
-            className="flex-1 flex-row flex-wrap content-center items-center"
-            style={{ gap: ESPACO_NA_FRASE }}
+            className="flex-1 flex-row flex-wrap content-start"
+            style={{ gap: ESPACO_NA_FRASE, paddingTop: medida.topo }}
           >
             {cartoes.map((cartao, indice) => (
               <Animated.View

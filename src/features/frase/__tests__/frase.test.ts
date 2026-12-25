@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { espaco, toque } from '@/design-system/tokens';
 import type { Cartao } from '@/domain/tipos';
 import { useFrase } from '@/stores/frase.store';
-import { ESPACO_NA_FRASE, cartaoDaFrase } from '../medidas';
+import { ALTURA_DA_FRASE, ESPACO_NA_FRASE, cartaoDaFrase } from '../medidas';
 
 /** O que sobra para os cartões: bordas da tira, três botões e três espaços. */
 const larguraLivre = (tela: number) =>
@@ -30,12 +30,12 @@ describe('cartaoDaFrase', () => {
   it.each([320, 360, 390, 430, 768, 1180])('em %i dp, todos cabem sem arrastar', (tela) => {
     const livre = larguraLivre(tela);
     for (const limite of LIMITES) {
-      const { colunas, largura, altura } = cartaoDaFrase(limite, livre);
+      const { colunas, largura, altura, topo } = cartaoDaFrase(limite, livre);
       const linhas = Math.ceil(limite / colunas);
       expect(colunas * largura + (colunas - 1) * ESPACO_NA_FRASE).toBeLessThanOrEqual(livre);
-      expect(linhas * altura + (linhas - 1) * ESPACO_NA_FRASE).toBeLessThanOrEqual(
-        toque.confortavel + 2 * espaco.sm,
-      );
+      // Com a frase cheia, sobra o mesmo em cima e embaixo, e nada fica cortado.
+      expect(topo).toBeGreaterThan(0);
+      expect(2 * topo + linhas * altura + (linhas - 1) * ESPACO_NA_FRASE).toBe(ALTURA_DA_FRASE);
     }
   });
 

@@ -9,11 +9,11 @@
 export const PASTA_DE_FOTOS = 'cartoes/fotos';
 export const PASTA_DE_AUDIOS = 'cartoes/audios';
 
-const PASTAS = [PASTA_DE_FOTOS, PASTA_DE_AUDIOS];
+export const PASTAS_DE_MIDIA = [PASTA_DE_FOTOS, PASTA_DE_AUDIOS];
 
 /** Se o valor é um caminho relativo de mídia do app, do jeito que o banco guarda. */
 export function ehCaminhoDeMidia(valor: string): boolean {
-  return PASTAS.some((pasta) => valor.startsWith(`${pasta}/`));
+  return PASTAS_DE_MIDIA.some((pasta) => valor.startsWith(`${pasta}/`));
 }
 
 /**
@@ -21,7 +21,7 @@ export function ehCaminhoDeMidia(valor: string): boolean {
  * é mídia do app, volta igual. A migration 0002 faz o mesmo corte em SQL.
  */
 export function paraCaminhoRelativo(valor: string): string {
-  for (const pasta of PASTAS) {
+  for (const pasta of PASTAS_DE_MIDIA) {
     const inicio = valor.indexOf(`/${pasta}/`);
     if (inicio >= 0) return valor.slice(inicio + 1);
   }

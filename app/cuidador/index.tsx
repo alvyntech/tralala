@@ -170,6 +170,11 @@ export default function TelaDoCuidador() {
             apoio={perfil?.nome?.trim() || 'Sem nome ainda'}
             onPress={() => router.push('/cuidador/perfil')}
           />
+          <LinhaDeLista
+            titulo="Guardar e restaurar"
+            apoio="Levar tudo para outro aparelho em um arquivo"
+            onPress={() => router.push('/cuidador/copia')}
+          />
         </Superficie>
       </Secao>
     </Pagina>

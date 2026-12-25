@@ -22,7 +22,10 @@ import {
   LARGURA_DO_WORDMARK,
 } from '../abertura';
 
-vi.mock('@/lib/movimento', () => ({ useMovimentoReduzidoDoSistema: () => false }));
+const sistema = vi.hoisted(() => ({ movimentoReduzido: false }));
+vi.mock('@/lib/movimento', () => ({
+  useMovimentoReduzidoDoSistema: () => sistema.movimentoReduzido,
+}));
 
 vi.mock('react-native-svg', () => {
   const G = ({ transform, ...resto }: { transform?: Record<string, number>[] }) => {
@@ -101,6 +104,16 @@ it('a do Android traz só as duas peças do meio, no mesmo lugar', async () => {
   await expect(imagem(LADO_NO_ANDROID, 2 * METADE_DO_MEIO)).toMatchFileSnapshot(
     '../../../assets/brand/abertura-android.svg',
   );
+});
+
+it('com movimento reduzido as peças ficam onde a abertura nativa as deixou', () => {
+  const animada = imagem(LARGURA_DAS_PECAS);
+  sistema.movimentoReduzido = true;
+  try {
+    expect(imagem(LARGURA_DAS_PECAS)).toBe(animada);
+  } finally {
+    sistema.movimentoReduzido = false;
+  }
 });
 
 it('o app.json mostra as imagens no tamanho e no fundo da cortina', () => {

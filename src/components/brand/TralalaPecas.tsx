@@ -365,9 +365,9 @@ const CAMADAS_DA_SOMBRA = [
 /* ── Configuração das peças ──────────────────────────────────────────────── */
 
 /**
- * `translateX(0)` é o estado SEPARADO e `translateX(dx)` é o ENCAIXADO — as
- * peças nascem a 150 unidades uma da outra e se juntam a 100, que é a largura
- * do corpo.
+ * `translateX(0)` é o estado SEPARADO, e o deslocamento do meio do ciclo é o
+ * ENCAIXADO — as peças nascem a 150 unidades uma da outra e se juntam a 100, que
+ * é a largura do corpo.
  *
  * A cascata de encaixe está nas porcentagens: coral e amarelo chegam juntos
  * (11→22%), o azul depois (18→28%) e o rosa por último (26→35%). O desencaixe
@@ -375,7 +375,6 @@ const CAMADAS_DA_SOMBRA = [
  */
 interface ConfigDaPeca {
   readonly x: number;
-  readonly dx: number;
   readonly corClara: string;
   readonly corEscura: string;
   readonly mascaraClara: string;
@@ -402,7 +401,6 @@ function quadrosDeSquash(chegada: number, eixo: 'x' | 'y'): readonly Quadro[] {
 
 const PECA_AZUL: ConfigDaPeca = {
   x: 40,
-  dx: 90,
   corClara: '#A8CDEB',
   corEscura: '#7FA9CC',
   mascaraClara: 'M1',
@@ -431,7 +429,6 @@ const PECA_AZUL: ConfigDaPeca = {
 
 const PECA_AMARELA: ConfigDaPeca = {
   x: 190,
-  dx: 40,
   corClara: '#EFC75E',
   corEscura: '#C79E3C',
   mascaraClara: 'M2',
@@ -460,7 +457,6 @@ const PECA_AMARELA: ConfigDaPeca = {
 
 const PECA_CORAL: ConfigDaPeca = {
   x: 340,
-  dx: -10,
   corClara: '#E0574C',
   corEscura: '#B33C36',
   mascaraClara: 'M3',
@@ -488,7 +484,6 @@ const PECA_CORAL: ConfigDaPeca = {
 
 const PECA_ROSA: ConfigDaPeca = {
   x: 490,
-  dx: -60,
   corClara: '#EFA6C0',
   corEscura: '#C97E9A',
   mascaraClara: 'M4',
@@ -526,7 +521,9 @@ interface PecaProps {
 }
 
 function Peca({ config, prefixo, ativo, children }: PecaProps) {
-  const deslocamento = useValorEmQuadros(config.deslocamento, DESLIZE, ativo, config.dx);
+  // Paradas, as peças ficam separadas, como na abertura nativa. Se ficassem
+  // encaixadas, saltariam de lugar justamente para quem pediu menos movimento.
+  const deslocamento = useValorEmQuadros(config.deslocamento, DESLIZE, ativo, 0);
   const escalaX = useValorEmQuadros(config.escalaX, ELASTICO, ativo, 1);
   const escalaY = useValorEmQuadros(config.escalaY, ELASTICO, ativo, 1);
   const flutuacao = useValorEmQuadros(config.flutuacao, SUAVE, ativo, 0);
@@ -854,8 +851,8 @@ export interface TralalaPecasProps {
   readonly width: number;
   readonly style?: StyleProp<ViewStyle>;
   /**
-   * Força as peças paradas e encaixadas. Por padrão a animação já respeita a
-   * preferência de "reduzir movimento" do sistema.
+   * Força as peças paradas, no primeiro quadro do ciclo. Por padrão a animação
+   * já respeita a preferência de "reduzir movimento" do sistema.
    */
   readonly parado?: boolean;
 }

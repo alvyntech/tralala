@@ -59,6 +59,16 @@ export default function TelaDeCartao() {
   const [voz, setVoz] = useState<Voz>(cartaoExistente?.voz ?? { tipo: 'sintetizada' });
   const gravacao = useGravacaoDeVoz();
 
+  // A gravação que o cartão da criança usa agora só é apagada depois de salvar.
+  // Apagar antes deixaria o cartão mudo se o cuidador saísse sem salvar.
+  const gravacaoSalva = cartaoExistente?.voz.tipo === 'gravada' ? cartaoExistente.voz.uri : null;
+  const descartarGravacao = useCallback(
+    (anterior: Voz) => {
+      if (anterior.tipo === 'gravada' && anterior.uri !== gravacaoSalva) apagarMidia(anterior.uri);
+    },
+    [gravacaoSalva],
+  );
+
   const categoria = cartaoExistente?.categoria ?? prancha?.categoria ?? 'personalizados';
   const editandoDoCatalogo = Boolean(cartaoExistente && !cartaoExistente.personalizado);
 
@@ -86,14 +96,14 @@ export default function TelaDeCartao() {
       const uri = await gravacao.parar();
       if (uri) {
         setVoz((atual) => {
-          if (atual.tipo === 'gravada') apagarMidia(atual.uri);
+          descartarGravacao(atual);
           return { tipo: 'gravada', uri };
         });
       }
       return;
     }
     await gravacao.comecar();
-  }, [gravacao]);
+  }, [gravacao, descartarGravacao]);
 
   const salvar = useCallback(() => {
     const texto = rotulo.trim();
@@ -101,6 +111,9 @@ export default function TelaDeCartao() {
 
     if (cartaoExistente) {
       pranchaRepo.editarCartao(cartaoExistente.id, { rotulo: texto, arte, voz });
+      if (gravacaoSalva && (voz.tipo !== 'gravada' || voz.uri !== gravacaoSalva)) {
+        apagarMidia(gravacaoSalva);
+      }
     } else {
       pranchaRepo.criarCartao({
         pranchaId: prancha.id,
@@ -115,7 +128,17 @@ export default function TelaDeCartao() {
 
     recarregarPranchas();
     router.back();
-  }, [rotulo, prancha, cartaoExistente, arte, voz, conceitosEmUso, recarregarPranchas, router]);
+  }, [
+    rotulo,
+    prancha,
+    cartaoExistente,
+    arte,
+    voz,
+    gravacaoSalva,
+    conceitosEmUso,
+    recarregarPranchas,
+    router,
+  ]);
 
   const apagar = useCallback(() => {
     if (!cartaoExistente) return;
@@ -249,7 +272,7 @@ export default function TelaDeCartao() {
               <BotaoAcao
                 intencao="fantasma"
                 onPress={() => {
-                  apagarMidia(voz.uri);
+                  descartarGravacao(voz);
                   setVoz({ tipo: 'sintetizada' });
                 }}
               >
@@ -283,7 +306,8 @@ export default function TelaDeCartao() {
           intencao="principal"
           largura="cheia"
           onPress={salvar}
-          desabilitado={rotulo.trim().length === 0}
+          // Salvar no meio da gravação perderia o áudio sem avisar.
+          desabilitado={rotulo.trim().length === 0 || gravacao.gravando}
         >
           {cartaoExistente ? 'Salvar alterações' : 'Criar cartão'}
         </BotaoAcao>

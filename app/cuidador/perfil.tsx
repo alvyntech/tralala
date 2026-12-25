@@ -36,6 +36,14 @@ export default function TelaDePerfil() {
   const [nome, setNome] = useState(perfil?.nome ?? '');
   const [nomeNovo, setNomeNovo] = useState('');
 
+  // Trocou o perfil em uso, o campo acompanha. Sem isto, "Salvar nome" daria a
+  // uma criança o nome da outra.
+  const [perfilDoCampo, setPerfilDoCampo] = useState(perfilId);
+  if (perfilDoCampo !== perfilId) {
+    setPerfilDoCampo(perfilId);
+    setNome(perfil?.nome ?? '');
+  }
+
   const salvarNome = useCallback(() => {
     perfilRepo.renomearPerfil(perfilId, nome.trim());
     recarregarPerfis();

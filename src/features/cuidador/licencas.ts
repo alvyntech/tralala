@@ -56,7 +56,7 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "Copyright (c) 2017 React Navigation Contributors"
       },
       {
-        "nome": "@react-navigation/core 7.21.12",
+        "nome": "@react-navigation/core 7.25.3",
         "autoria": "Copyright (c) 2017 React Navigation Contributors"
       },
       {
@@ -72,7 +72,7 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "Copyright (c) 2017 React Navigation Contributors"
       },
       {
-        "nome": "@react-navigation/routers 7.6.4",
+        "nome": "@react-navigation/routers 7.6.6",
         "autoria": "Copyright (c) 2017 React Navigation Contributors"
       },
       {
@@ -124,11 +124,11 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "Copyright (c) 2015 Toru Nagashima"
       },
       {
-        "nome": "expo 54.0.36",
+        "nome": "expo 54.0.38",
         "autoria": "Expo"
       },
       {
-        "nome": "expo-asset 12.0.13",
+        "nome": "expo-asset 12.0.14",
         "autoria": "650 Industries, Inc."
       },
       {
@@ -140,7 +140,7 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "650 Industries, Inc."
       },
       {
-        "nome": "expo-constants 18.0.13",
+        "nome": "expo-constants 18.0.14",
         "autoria": "650 Industries, Inc."
       },
       {
@@ -148,7 +148,7 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "650 Industries, Inc."
       },
       {
-        "nome": "expo-file-system 19.0.23",
+        "nome": "expo-file-system 19.0.24",
         "autoria": "650 Industries, Inc."
       },
       {
@@ -228,7 +228,7 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "Copyright (c) 2019 Alexander Reardon"
       },
       {
-        "nome": "nanoid 3.3.18",
+        "nome": "nanoid 3.3.20",
         "autoria": "Copyright 2017 Andrey Sitnik"
       },
       {
@@ -264,7 +264,7 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "Copyright (c) 2021 Software Mansion"
       },
       {
-        "nome": "react-is 19.2.8",
+        "nome": "react-is 19.3.1",
         "autoria": "Copyright (c) Meta Platforms, Inc. and affiliates."
       },
       {
@@ -378,7 +378,7 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "Copyright (c) 2021, Andrea Giammarchi, @WebReflection"
       },
       {
-        "nome": "semver 7.8.5",
+        "nome": "semver 7.8.6",
         "autoria": "Copyright (c) Isaac Z. Schlueter and Contributors"
       }
     ],
@@ -424,7 +424,7 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "Copyright 2019 Adobe"
       },
       {
-        "nome": "drizzle-orm 0.44.7",
+        "nome": "drizzle-orm 0.45.4",
         "autoria": "Drizzle Team"
       },
       {

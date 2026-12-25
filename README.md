@@ -49,6 +49,9 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 > nada avisa, e por isso o teste de som está sempre no painel. Roteiro para testar em
 > aparelho: [validação de som](docs/drafts/validacao-de-som.md).
 
+Cada pull request roda tipos, lint, testes e bundle em separado, no GitHub Actions
+([verificar.yml](.github/workflows/verificar.yml)).
+
 ---
 
 ## Stack

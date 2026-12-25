@@ -1,0 +1,94 @@
+# Tralalá — notas para quem for mexer no código
+
+App de CAA para crianças não falantes. Antes de mudar qualquer coisa, leia
+`docs/prd-tralala-v6.md` — a maioria das decisões estranhas do código é
+requisito, não gosto. A §1 diz para quem o app existe; ela é o critério de
+decisão de tudo o que vem depois.
+
+## Stack fixada
+
+Expo SDK 54 · React Native 0.81 · Expo Router 6 · gluestack-ui v5 + NativeWind v5
++ Tailwind v4 · expo-sqlite + Drizzle · Zustand · Reanimated 4 · react-native-svg.
+
+**Não subir o SDK sem pedir.** gluestack-ui v5 depende de NativeWind v5 preview,
+que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
+`@expo/metro-config >= 54`.
+
+## Regras que não podem ser quebradas
+
+1. **Fala antes de gravar.** Em `useToqueNoCartao.ts`, `falar()` roda antes de
+   qualquer escrita no banco. Meta do PRD §9: começar a voz em < 150 ms.
+2. **Posição do cartão é sagrada.** A ordem vem do banco. Nenhum componente
+   reordena, filtra por relevância ou "melhora" a disposição.
+3. **Registro por dia, nunca só total.** A regra do vocabulário conquistado
+   (§7.2) conta dias distintos. `uso_diario` tem PK `(perfil, conceito, dia)`.
+   **Conceito é chave**: nunca renomeie nem apague um conceito — isso apaga
+   palavras que a criança já conquistou (PRD §14.5).
+4. **Nenhuma tela de venda no modo criança** (MO7). Assinatura só existe dentro
+   de `app/cuidador/`, atrás da barreira parental.
+5. **Nada sai do aparelho sozinho** (RF24). Sem analytics, sem SDK de marketing.
+   Export só pela folha de compartilhamento, acionada pelo cuidador.
+6. **Animação curta ou nenhuma.** Nada passa de 240 ms; no modo criança, 140 ms.
+   `lib/movimento.ts` desliga tudo quando o sistema ou o cuidador pedem.
+
+## Convenções
+
+- **`className` só funciona em componente importado de `'react-native'`.** O
+  plugin Babel do `react-native-css` reescreve apenas esses imports para as
+  versões com interop. Em qualquer outro componente — `SafeAreaView`,
+  `Animated.*`, `Image` do expo-image — o `className` é **descartado em
+  silêncio**, sem erro, sem aviso. Já custou uma tela inteira colapsada.
+  Nesses casos, use `style`.
+
+  Isso vale mesmo para propriedade de layout crítica: `<Animated.View style>`
+  por fora, `<Pressable className>` por dentro. Os componentes do gluestack em
+  `components/ui/` aceitam `className` normalmente — internamente eles importam
+  de `'react-native'`, então o interop chega neles.
+- **Tela não importa de `react-native` nem de `@ui/*`.** Importa de
+  `@/design-system/components`. Exceção: `View`, `Pressable` e `ScrollView`, que
+  são estrutura, não estilo.
+- **`src/domain/` é puro.** Sem React, sem Expo, sem banco, sem `new Date()`
+  implícito — toda data entra por parâmetro. É o que torna as regras comerciais
+  testáveis sem simulador.
+- **Nomes de domínio em português, estrutura em inglês.** `Prancha`, `Cartao`,
+  `Conceito` de um lado; `src/features`, `src/data`, `components` do outro.
+- **Aliases:** `@/*` → `src/*`, `@ui/*` → `components/ui/*`.
+
+## Design system
+
+`src/design-system/tokens.ts` tem os valores crus (SVG e APIs nativas não aceitam
+classe). `global.css` espelha os mesmos valores como utilities do Tailwind v4.
+**Mudou num, mude no outro.**
+
+O app é claro-único de propósito: modo escuro mudaria o contraste do cartão a
+cada troca de sistema, e a criança navega por cor.
+
+## Banco
+
+Schema em `src/data/db/schema.ts`. Depois de mexer:
+
+```bash
+npm run db:generate    # gera a migration em drizzle/
+```
+
+O `schema.ts` não pode importar aliases `@/` — o `drizzle-kit` lê ele em Node,
+fora do Metro.
+
+Consultas do Drizzle aqui são **síncronas** (`.all()`, `.get()`, `.run()`), porque
+o driver `expo-sqlite` roda em modo sync. É de propósito: o toque no cartão não
+pode esperar promise.
+
+## Ilustrações
+
+O personagem é montado a partir das peças de
+`src/features/ilustracoes/personagem/pecas.tsx`. As 24 cenas ficam em `cenas.tsx`.
+A prancha referencia o **conceito**, nunca um arquivo — trocar um desenho não
+toca em nenhuma prancha.
+
+## Verificar antes de dar por pronto
+
+```bash
+npm run typecheck && npm run lint && npx expo export --platform ios --output-dir /tmp/tralala-check
+```
+
+Bundle que compila não prova que a voz sai: TTS não funciona no simulador do iOS.

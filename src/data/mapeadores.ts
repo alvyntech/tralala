@@ -50,7 +50,7 @@ export function paraCartao(linha: CartaoLinha): Cartao {
     categoria: paraCategoria(linha.categoria),
     arte: paraArte(linha),
     voz: paraVoz(linha),
-    ordem: linha.ordem,
+    posicao: linha.posicao,
     oculto: linha.oculto,
     basico: linha.basico,
     personalizado: linha.personalizado,

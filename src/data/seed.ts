@@ -39,7 +39,7 @@ export function semearCatalogo(perfilId: string): void {
             categoria: prancha.categoria,
             arteTipo: 'ilustracao',
             vozTipo: 'sintetizada',
-            ordem: indiceDoCartao,
+            posicao: indiceDoCartao,
             oculto: false,
             basico: cartao.basico ?? false,
             personalizado: false,

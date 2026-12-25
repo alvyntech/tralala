@@ -8,6 +8,13 @@
       "when": 1786500594752,
       "tag": "0000_lumpy_korath",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798182328161,
+      "tag": "0001_posicao_do_cartao",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,8 @@
  * Cada controle testa o efeito na hora: mudar a velocidade da voz fala uma
  * frase, mudar a grade mostra o resultado. Ajuste que só faz efeito depois de
  * sair da tela é ajuste que ninguém encosta.
+ *
+ * A exceção é a grade: ela muda os cartões de lugar, então pergunta antes.
  */
 
 import { useCallback, useState } from 'react';
@@ -17,10 +19,11 @@ import {
   Texto,
 } from '@/design-system/components';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
-import { FORMATOS_DISPONIVEIS, descreverFormato } from '@/domain/grade';
+import { FORMATOS_DISPONIVEIS, descreverFormato, resolverGrade } from '@/domain/grade';
 import type { PreferenciaGrade } from '@/domain/tipos';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { falar } from '@/features/fala/servico-de-fala';
+import { useGradeAtual, useLadoMenorDaTela } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
 import { Switch } from '@ui/switch';
 
@@ -67,6 +70,8 @@ export default function TelaDeAjustes() {
   const perfilId = useApp((estado) => estado.perfilId);
   const ajustes = useApp((estado) => estado.ajustes);
   const recarregarAjustes = useApp((estado) => estado.recarregarAjustes);
+  const gradeAtual = useGradeAtual();
+  const ladoMenorDaTela = useLadoMenorDaTela();
   const [pinNovo, setPinNovo] = useState('');
 
   const aplicar = useCallback(
@@ -75,6 +80,30 @@ export default function TelaDeAjustes() {
       recarregarAjustes();
     },
     [recarregarAjustes],
+  );
+
+  const mudarGrade = useCallback(
+    (preferencia: PreferenciaGrade) => {
+      const definir = () => aplicar(() => ajustesRepo.definirGrade(perfilId, preferencia));
+      const nova = resolverGrade(preferencia, ladoMenorDaTela);
+
+      // "Automático" e o formato que ele já usa dão a mesma prancha: ninguém sai
+      // do lugar, e não há o que confirmar.
+      if (nova.formato === gradeAtual.formato) {
+        definir();
+        return;
+      }
+
+      Alert.alert(
+        'Mudar a grade?',
+        `Cada página passa a ter ${nova.capacidade} lugares, em ${nova.colunas} colunas e ${nova.linhas} linhas. Os cartões mudam de lugar em todas as pranchas, e a criança vai precisar reaprender onde eles ficam.`,
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          { text: 'Mudar', onPress: definir },
+        ],
+      );
+    },
+    [aplicar, perfilId, ladoMenorDaTela, gradeAtual.formato],
   );
 
   const mudarVelocidade = useCallback(
@@ -130,7 +159,7 @@ export default function TelaDeAjustes() {
               titulo={formato === 'auto' ? 'Automático' : formato}
               descricao={descreverFormato(formato)}
               selecionada={ajustes.grade === formato}
-              onPress={() => aplicar(() => ajustesRepo.definirGrade(perfilId, formato))}
+              onPress={() => mudarGrade(formato)}
             />
           ))}
         </View>

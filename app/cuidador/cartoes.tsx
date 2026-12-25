@@ -5,13 +5,16 @@
  * cuidador não tem com a criança no colo, e o §8 já proíbe gesto complexo para
  * função essencial — aqui a regra vale por coerência, não por obrigação.
  *
- * Ocultar não apaga: o cartão some da prancha da criança e o histórico de uso
- * dele continua guardado.
+ * Mover troca dois vizinhos de lugar, depois de o adulto confirmar: a criança
+ * aprendeu onde cada um fica.
+ *
+ * Ocultar não apaga: o cartão some da prancha da criança, mas o lugar e o
+ * histórico de uso dele continuam guardados.
  */
 
 import { useCallback, useMemo, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import {
   BotaoAcao,
@@ -139,14 +142,24 @@ export default function TelaDeCartoes() {
 
   const mover = useCallback(
     (prancha: Prancha, de: number, para: number) => {
-      const ids = prancha.cartoes.map((cartao) => cartao.id);
-      const movido = ids[de];
-      if (movido === undefined || para < 0 || para >= ids.length) return;
+      const cartao = prancha.cartoes[de];
+      const vizinho = prancha.cartoes[para];
+      if (!cartao || !vizinho) return;
 
-      ids.splice(de, 1);
-      ids.splice(para, 0, movido);
-      pranchaRepo.reordenarCartoes(prancha.id, ids);
-      atualizar();
+      Alert.alert(
+        'Trocar de lugar?',
+        `${cartao.rotulo} e ${vizinho.rotulo} trocam de lugar na prancha ${prancha.nome}. A criança vai precisar reaprender onde eles ficam. Os outros não mudam.`,
+        [
+          { text: 'Cancelar', style: 'cancel' },
+          {
+            text: 'Trocar',
+            onPress: () => {
+              pranchaRepo.trocarDeLugar(prancha.id, cartao.id, vizinho.id);
+              atualizar();
+            },
+          },
+        ],
+      );
     },
     [atualizar],
   );
@@ -160,7 +173,7 @@ export default function TelaDeCartoes() {
     <Pagina>
       <Texto tom="apoio">
         {total} cartões em {pranchas.length} pranchas. Desmarcar o ☑ oculta o cartão
-        no modo criança sem apagar o histórico de uso dele.
+        no modo criança. O lugar dele fica vazio e o histórico de uso continua guardado.
       </Texto>
 
       {pranchas.map((prancha) => (

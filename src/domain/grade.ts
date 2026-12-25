@@ -1,9 +1,9 @@
 /**
  * Grade de cartões — RF02 e as restrições de acessibilidade do §8.
  *
- * A grade é configurável, mas o padrão é decidido pela largura da tela: celular
- * abre em 2×3, tablet em 3×3. O cuidador pode fixar um formato, e aí a escolha
- * dele vence sempre — posição estável vale mais que aproveitamento de tela.
+ * A grade é configurável, mas o padrão é decidido pelo tamanho do aparelho:
+ * celular abre em 2×3, tablet em 3×3. O cuidador pode fixar um formato, e aí a
+ * escolha dele vence sempre — posição estável vale mais que aproveitamento de tela.
  */
 
 import type { Cartao, FormatoGrade, PreferenciaGrade } from './tipos';
@@ -22,17 +22,19 @@ const FORMATOS: Record<FormatoGrade, { colunas: number; linhas: number }> = {
 };
 
 /** A partir daqui a tela comporta 3 colunas sem encolher o alvo de toque. */
-const LARGURA_DE_TABLET = 700;
+const LADO_DE_TABLET = 700;
 
-export function resolverGrade(
-  preferencia: PreferenciaGrade,
-  larguraDaTela: number,
-  paisagem: boolean,
-): Grade {
+/** A largura do aparelho em pé, em dp. É o mesmo número com ele deitado. */
+export function ladoMenor(tela: { readonly width: number; readonly height: number }): number {
+  return Math.min(tela.width, tela.height);
+}
+
+/** Decide pelo lado menor da tela: girar não o muda, então não muda a grade. */
+export function resolverGrade(preferencia: PreferenciaGrade, ladoMenorDaTela: number): Grade {
   const formato: FormatoGrade =
     preferencia !== 'auto'
       ? preferencia
-      : larguraDaTela >= LARGURA_DE_TABLET || paisagem
+      : ladoMenorDaTela >= LADO_DE_TABLET
         ? '3x3'
         : '2x3';
 
@@ -55,30 +57,56 @@ export function descreverFormato(formato: PreferenciaGrade): string {
   }
 }
 
+/** Os lugares de uma página, na ordem da grade. `null` é um espaço vazio. */
+export type PaginaDaPrancha = readonly (Cartao | null)[];
+
 /**
- * Divide os cartões em páginas do tamanho da grade. Página é sempre a mesma
- * para o mesmo conjunto de cartões: a criança navega por posição, e uma carta
- * que troca de página sozinha é uma palavra que sumiu.
+ * As páginas que a criança vê. Cada cartão fica no lugar guardado no banco:
+ * oculto (RF08) ou apagado, deixa o espaço vazio e ninguém é puxado para lá.
+ *
+ * Uma página vazia no meio continua contando, porque tirá-la mudaria quantas
+ * vezes a criança toca na seta para chegar às seguintes. No fim não: ali não há
+ * nada para encontrar.
+ *
+ * A tela da prancha e o aviso ao cuidador partem daqui, para nunca discordarem
+ * sobre onde um cartão está.
  */
-export function paginar<T>(itens: readonly T[], capacidade: number): T[][] {
-  if (capacidade <= 0) return [itens.slice()];
-  const paginas: T[][] = [];
-  for (let i = 0; i < itens.length; i += capacidade) {
-    paginas.push(itens.slice(i, i + capacidade));
-  }
-  return paginas.length > 0 ? paginas : [[]];
+export function paginasDaPrancha(
+  cartoes: readonly Cartao[],
+  capacidade: number,
+): PaginaDaPrancha[] {
+  const visiveis = cartoes.filter((cartao) => !cartao.oculto);
+  const lugares = 1 + Math.max(-1, ...visiveis.map((cartao) => cartao.posicao));
+  const paginas = Array.from({ length: Math.max(1, Math.ceil(lugares / capacidade)) }, () =>
+    Array<Cartao | null>(capacidade).fill(null),
+  );
+  visiveis.forEach((cartao) => {
+    paginas[Math.floor(cartao.posicao / capacidade)]![cartao.posicao % capacidade] = cartao;
+  });
+  return paginas;
+}
+
+/** O lugar de um cartão novo: depois de todos, inclusive dos ocultos. */
+export function proximaPosicao(cartoes: readonly Cartao[]): number {
+  return 1 + Math.max(-1, ...cartoes.map((cartao) => cartao.posicao));
 }
 
 /**
- * As páginas que a criança vê. Cartão oculto não entra (RF08), mas continua no
- * banco. A tela da prancha e o aviso ao cuidador partem daqui, para nunca
- * discordarem sobre onde um cartão está.
+ * Dois cartões no mesmo lugar é defeito, e um esconderia o outro. O primeiro
+ * fica; o repetido vai para depois do último, sem mover mais ninguém.
  */
-export function paginasDaPrancha(cartoes: readonly Cartao[], capacidade: number): Cartao[][] {
-  return paginar(
-    cartoes.filter((cartao) => !cartao.oculto),
-    capacidade,
-  );
+export function separarPosicoes(cartoes: readonly Cartao[]): Cartao[] {
+  const ocupadas = new Set<number>();
+  let livre = proximaPosicao(cartoes);
+  return cartoes
+    .map((cartao) => {
+      if (cartao.posicao < 0 || ocupadas.has(cartao.posicao)) {
+        return { ...cartao, posicao: livre++ };
+      }
+      ocupadas.add(cartao.posicao);
+      return cartao;
+    })
+    .sort((a, b) => a.posicao - b.posicao);
 }
 
 /**
@@ -102,6 +130,6 @@ export function lugarDoCartao(
   capacidade: number,
 ): LugarDoCartao | null {
   const paginas = paginasDaPrancha(cartoes, capacidade);
-  const indice = paginas.findIndex((pagina) => pagina.some((cartao) => cartao.id === cartaoId));
+  const indice = paginas.findIndex((pagina) => pagina.some((cartao) => cartao?.id === cartaoId));
   return indice === -1 ? null : { pagina: indice + 1, total: paginas.length };
 }

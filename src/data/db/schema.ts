@@ -53,14 +53,23 @@ export const cartoes = sqliteTable(
     /** 'sintetizada' (motor do aparelho) ou 'gravada' (áudio da família). */
     vozTipo: text('voz_tipo').notNull().default('sintetizada'),
     vozUri: text('voz_uri'),
+    /**
+     * Sobra da primeira versão, quando o lugar saía da ordem dos visíveis. Não é
+     * lida nem escrita: quem manda é `posicao`. Fica para guardar o dado antigo.
+     */
     ordem: integer('ordem').notNull().default(0),
+    /**
+     * Lugar do cartão na prancha, a partir de 0. É do cartão mesmo oculto, e pode
+     * haver buraco entre dois. A página é `posicao / capacidade` da grade.
+     */
+    posicao: integer('posicao').notNull().default(0),
     oculto: integer('oculto', { mode: 'boolean' }).notNull().default(false),
     /** Necessidade básica. Herdada da v6; não decide se o cartão fala. */
     basico: integer('basico', { mode: 'boolean' }).notNull().default(false),
     /** Criado pela família (RF07). */
     personalizado: integer('personalizado', { mode: 'boolean' }).notNull().default(false),
   },
-  (tabela) => [index('idx_cartoes_prancha').on(tabela.pranchaId, tabela.ordem)],
+  (tabela) => [index('idx_cartoes_prancha').on(tabela.pranchaId, tabela.posicao)],
 );
 
 /**

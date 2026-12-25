@@ -32,9 +32,19 @@ export interface CartaoDeFalaProps {
   readonly aoTocar: (cartao: Cartao) => void;
   /** Tamanho do rótulo. Cai um degrau quando a grade é 3×3. */
   readonly rotuloCompacto?: boolean;
+  /**
+   * Rótulo ao lado do desenho, para o cartão largo e baixo do celular deitado.
+   * Embaixo, ele tomaria quase toda a altura e o desenho sumiria.
+   */
+  readonly rotuloAoLado?: boolean;
 }
 
-function CartaoDeFalaBase({ cartao, aoTocar, rotuloCompacto = false }: CartaoDeFalaProps) {
+function CartaoDeFalaBase({
+  cartao,
+  aoTocar,
+  rotuloCompacto = false,
+  rotuloAoLado = false,
+}: CartaoDeFalaProps) {
   const estilo = estiloDaCategoria(cartao.categoria);
   const semMovimento = useMovimentoReduzido();
   const escala = useSharedValue(1);
@@ -68,12 +78,18 @@ function CartaoDeFalaBase({ cartao, aoTocar, rotuloCompacto = false }: CartaoDeF
           borderWidth: borda.cartao,
           borderColor: estilo.forte,
         }}
-        className="items-center justify-end overflow-hidden bg-card p-1"
+        className={`items-center overflow-hidden bg-card p-1 ${
+          rotuloAoLado ? 'flex-row' : 'justify-end'
+        }`}
         accessibilityRole="button"
         accessibilityLabel={cartao.rotulo}
         accessibilityHint="Toque para falar"
       >
-        <View className="w-full flex-1 items-center justify-center">
+        <View
+          className={`items-center justify-center ${
+            rotuloAoLado ? 'aspect-square h-full' : 'w-full flex-1'
+          }`}
+        >
           <Ilustracao
             arte={cartao.arte}
             categoria={cartao.categoria}
@@ -86,7 +102,9 @@ function CartaoDeFalaBase({ cartao, aoTocar, rotuloCompacto = false }: CartaoDeF
           numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.75}
-          className={`px-1 pb-1 ${rotuloCompacto ? 'text-rotulo-p' : 'text-rotulo'}`}
+          className={`px-1 ${rotuloAoLado ? 'flex-1' : 'pb-1'} ${
+            rotuloCompacto ? 'text-rotulo-p' : 'text-rotulo'
+          }`}
         >
           {cartao.rotulo}
         </Texto>

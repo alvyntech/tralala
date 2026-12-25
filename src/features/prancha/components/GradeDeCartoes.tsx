@@ -2,8 +2,8 @@
  * A grade.
  *
  * Duas regras do §8 mandam neste arquivo:
- * - "Posição estável: um cartão nunca muda de lugar sozinho." A ordem vem do
- *   banco e não é reordenada aqui, em hipótese alguma.
+ * - "Posição estável: um cartão nunca muda de lugar sozinho." O lugar vem do
+ *   banco. Espaço vazio é desenhado vazio, nunca preenchido pelo cartão seguinte.
  * - "Área de toque mínima 48×48 dp, com espaçamento entre cartões." O
  *   espaçamento é fixo em 8; quem encolhe é o cartão, nunca o respiro.
  *
@@ -19,27 +19,29 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { duracao } from '@/design-system/tokens';
 import type { Cartao } from '@/domain/tipos';
-import type { Grade } from '@/domain/grade';
+import type { Grade, PaginaDaPrancha } from '@/domain/grade';
 import { useMovimentoReduzido } from '@/lib/movimento';
 import { CartaoDeFala } from './CartaoDeFala';
 
 export interface GradeDeCartoesProps {
-  /** Os cartões de uma página, na ordem do banco. */
-  readonly cartoes: readonly Cartao[];
+  readonly pagina: PaginaDaPrancha;
   readonly grade: Grade;
   readonly aoTocar: (cartao: Cartao) => void;
   /** Muda quando a prancha troca, para a cascata reiniciar. */
   readonly chaveDaPrancha: string;
   /** Falso ao virar a página. */
   readonly comEntrada: boolean;
+  /** Pouca altura: o cartão põe o rótulo ao lado do desenho. */
+  readonly telaBaixa: boolean;
 }
 
 function GradeDeCartoesBase({
-  cartoes,
+  pagina,
   grade,
   aoTocar,
   chaveDaPrancha,
   comEntrada,
+  telaBaixa,
 }: GradeDeCartoesProps) {
   const semMovimento = useMovimentoReduzido();
   const rotuloCompacto = grade.colunas >= 3;
@@ -52,7 +54,7 @@ function GradeDeCartoesBase({
         <View key={`${chaveDaPrancha}-${linha}`} className="flex-1 flex-row gap-2">
           {Array.from({ length: grade.colunas }, (_, coluna) => {
             const posicao = linha * grade.colunas + coluna;
-            const cartao = cartoes[posicao];
+            const cartao = pagina[posicao];
             if (!cartao) return <View key={`vazio-${coluna}`} className="flex-1" />;
 
             return (
@@ -69,6 +71,7 @@ function GradeDeCartoesBase({
                   cartao={cartao}
                   aoTocar={aoTocar}
                   rotuloCompacto={rotuloCompacto}
+                  rotuloAoLado={telaBaixa}
                 />
               </Animated.View>
             );

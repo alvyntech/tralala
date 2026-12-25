@@ -41,9 +41,12 @@ export interface Cartao {
   readonly categoria: Categoria;
   readonly arte: FonteDaArte;
   readonly voz: Voz;
-  /** Posição fixa dentro da prancha. Um cartão nunca muda de lugar sozinho. */
-  readonly ordem: number;
-  /** Cartão oculto continua existindo, só não aparece no modo criança (RF08). */
+  /**
+   * Lugar fixo dentro da prancha, a partir de 0. Um cartão nunca muda de lugar
+   * sozinho, e dois cartões da mesma prancha nunca dividem um lugar.
+   */
+  readonly posicao: number;
+  /** Cartão oculto continua existindo e guarda o lugar; só não aparece (RF08). */
   readonly oculto: boolean;
   /**
    * Necessidade básica: comer, beber, banheiro, dor, dormir, ajuda.

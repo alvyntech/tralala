@@ -161,7 +161,7 @@ export default function TelaDeCartao() {
 
     Alert.alert(
       'Apagar este cartão?',
-      'O histórico de uso dele continua no registro, mas o cartão some das pranchas.',
+      'O histórico de uso dele continua no registro, mas o cartão some da prancha. O lugar dele fica vazio e os outros não mudam.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {

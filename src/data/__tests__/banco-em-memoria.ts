@@ -30,7 +30,7 @@ for (const migration of readMigrationFiles({ migrationsFolder: PASTA_DAS_MIGRATI
 }
 
 /** Só o pedaço do `expo-sqlite` que o driver do Drizzle chama. */
-const conexao = {
+export const paraExpo = (sqlite: DatabaseSync) => ({
   prepareSync(comando: string) {
     return {
       executeSync(valores: SQLInputValue[]) {
@@ -64,9 +64,9 @@ const conexao = {
       },
     };
   },
-} as unknown as SQLiteDatabase;
+}) as unknown as SQLiteDatabase;
 
-export const db = drizzle(conexao, { schema });
+export const db = drizzle(paraExpo(sqlite), { schema });
 
 /** Volta ao aparelho recém-instalado: tabelas criadas e nenhuma linha. */
 export function esvaziarBanco(): void {

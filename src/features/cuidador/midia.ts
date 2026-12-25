@@ -102,7 +102,14 @@ export async function escolherFoto(origem: OrigemDaFoto): Promise<ResultadoDaFot
   }
 }
 
-/** Guarda o áudio recém-gravado dentro do app. */
+/**
+ * Guarda o áudio recém-gravado dentro do app. O original do gravador sai do cache,
+ * mesmo se a cópia falhar: a voz da família não pode sobrar onde ninguém a apaga.
+ */
 export function guardarAudio(uriTemporaria: string): string {
-  return guardar(uriTemporaria, PASTA_DE_AUDIOS, 'm4a');
+  try {
+    return guardar(uriTemporaria, PASTA_DE_AUDIOS, 'm4a');
+  } finally {
+    apagarMidia(uriTemporaria);
+  }
 }

@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -22,29 +22,44 @@ import { limparCopiasTemporarias } from '@/data/copia';
 import { db } from '@/data/db/client';
 import { sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
 import { Texto } from '@/design-system/components';
+import { EMAIL_DE_CONTATO } from '@/domain/sobre';
 import { prepararFala } from '@/features/fala/servico-de-fala';
+import { FUNDO_DA_ABERTURA } from '@/screens/abertura';
 import { CortinaDeAbertura } from '@/screens/CortinaDeAbertura';
 import { useApp } from '@/stores/app.store';
 
 void SplashNativa.preventAutoHideAsync();
 
-/** O azul da marca. A splash nativa usa o mesmo, para a troca não piscar. */
-const FUNDO_DA_ABERTURA = '#1C2A4A';
-
 function FalhaAoAbrir({ mensagem }: { mensagem: string }) {
   return (
-    <View className="flex-1 items-center justify-center gap-3 bg-papel px-8">
+    // Rola porque o erro do banco pode trazer a consulta inteira. Centralizado e sem
+    // rolagem, ele empurraria para fora da tela o aviso de não desinstalar.
+    <ScrollView
+      className="flex-1 bg-papel"
+      contentContainerStyle={{
+        flexGrow: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+        paddingHorizontal: 32,
+        paddingVertical: 48,
+      }}
+    >
       <Texto tom="titulo" centralizado>
         Não deu para abrir o Tralalá
       </Texto>
+      {/* Daqui não se chega a "Guardar uma cópia": quem desinstalasse perderia tudo. */}
+      <Texto tom="corpo" centralizado>
+        Libere espaço no aparelho, feche e abra o app de novo. Não desinstale: isso
+        apaga os cartões, as fotos e as gravações.
+      </Texto>
       <Texto tom="apoio" centralizado>
-        {mensagem}
+        Se continuar, escreva para {EMAIL_DE_CONTATO}.
       </Texto>
       <Texto tom="legenda" centralizado>
-        Feche e abra o app de novo. Se continuar, reinstale — o registro de uso
-        fica salvo enquanto o app não for desinstalado.
+        {mensagem}
       </Texto>
-    </View>
+    </ScrollView>
   );
 }
 
@@ -71,7 +86,7 @@ export default function LayoutRaiz() {
 
   // A splash nativa sai já no primeiro render: quem cobre a abertura daqui em
   // diante é a cortina da marca, que é animada e sabe quando o banco ficou
-  // pronto. Como as duas têm o mesmo fundo, a troca não aparece.
+  // pronto. As duas têm o mesmo fundo e as peças no mesmo lugar: a troca não aparece.
   useEffect(() => {
     void SplashNativa.hideAsync();
   }, []);

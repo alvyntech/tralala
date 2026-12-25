@@ -16,6 +16,7 @@ import { descreverAusentes, explicarRecusa } from '@/domain/copia/previa';
 import { pararFala } from '@/features/fala/servico-de-fala';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
+import { useSom } from '@/stores/som.store';
 
 export type { CopiaConferida } from '@/data/copia';
 
@@ -81,8 +82,9 @@ export const descartarCopia = copia.limparCopiasTemporarias;
 export async function restaurarCopia(conferida: copia.CopiaConferida): Promise<boolean> {
   pararFala();
   await copia.restaurarCopia(conferida);
-  // Os cartões da frase eram do banco antigo.
+  // Os cartões da frase e o do aviso de som eram do banco antigo.
   useFrase.getState().limpar();
+  useSom.getState().dispensarCartaoMudo();
   // O mesmo caminho da abertura: escolhe o perfil e entrega as palavras que uma
   // cópia antiga ainda não tinha.
   try {

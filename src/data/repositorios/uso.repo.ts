@@ -9,13 +9,13 @@
  * escrita, sem leitura antes.
  */
 
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { asc, desc, eq, sql } from 'drizzle-orm';
 
 import { db } from '../db/client';
 import { cartoes, frasesDiarias, pranchas, usoDiario } from '../db/schema';
-import { hoje, ultimosDias } from '@/lib/datas';
-import type { Conceito, DataISO, UsoDoCartao } from '@/domain/tipos';
-import type { ToquesAgregados } from '@/domain/resumo';
+import { DEFINICAO_POR_CONCEITO } from '@/domain/catalogo';
+import { hoje } from '@/lib/datas';
+import type { Conceito, DataISO, PalavraNoRegistro, UsoDoCartao } from '@/domain/tipos';
 import type { LinhaDeUsoDiario, LinhaDeUsoTotal } from '@/domain/csv';
 
 export function registrarToque(
@@ -42,82 +42,65 @@ export function registrarFraseMontada(perfilId: string, data: DataISO = hoje()):
     .run();
 }
 
-/** Rótulo atual de cada conceito, para os resumos não mostrarem slug cru. */
+/**
+ * Rótulo atual de cada conceito, para os resumos não mostrarem slug cru. As chaves
+ * saem na ordem das pranchas.
+ */
 function rotulosPorConceito(perfilId: string): Map<Conceito, string> {
   const linhas = db
     .select({ conceito: cartoes.conceito, rotulo: cartoes.rotulo })
     .from(cartoes)
     .innerJoin(pranchas, eq(cartoes.pranchaId, pranchas.id))
     .where(eq(pranchas.perfilId, perfilId))
+    .orderBy(asc(pranchas.ordem), asc(cartoes.posicao))
     .all();
 
   return new Map(linhas.map((linha) => [linha.conceito, linha.rotulo]));
 }
 
-/** Toques somados no período, do mais usado para o menos. */
-export function toquesNoPeriodo(
-  perfilId: string,
-  datas: readonly DataISO[],
-): ToquesAgregados[] {
-  if (datas.length === 0) return [];
+/**
+ * Põe na ordem das pranchas, nunca na de mais usado (PRD v7 §8.2). Palavra de
+ * cartão apagado vai para o fim.
+ */
+function naOrdemDasPranchas<T extends { readonly conceito: Conceito }>(
+  linhas: readonly T[],
+  rotulos: ReadonlyMap<Conceito, string>,
+): T[] {
+  const lugares = new Map([...rotulos.keys()].map((conceito, lugar) => [conceito, lugar]));
+  const lugarDe = ({ conceito }: T) => lugares.get(conceito) ?? lugares.size;
+  return [...linhas].sort((a, b) => lugarDe(a) - lugarDe(b));
+}
 
+/** Cada palavra já usada e os dias em que apareceu. É o que as telas mostram. */
+export function palavrasNoRegistro(perfilId: string): PalavraNoRegistro[] {
   const rotulos = rotulosPorConceito(perfilId);
+  const dias = new Map<Conceito, DataISO[]>();
 
-  return db
-    .select({
-      conceito: usoDiario.conceito,
-      toques: sql<number>`sum(${usoDiario.toques})`,
-    })
+  db.select({ conceito: usoDiario.conceito, data: usoDiario.data })
     .from(usoDiario)
-    .where(and(eq(usoDiario.perfilId, perfilId), inArray(usoDiario.data, [...datas])))
-    .groupBy(usoDiario.conceito)
-    .orderBy(desc(sql`sum(${usoDiario.toques})`))
+    .where(eq(usoDiario.perfilId, perfilId))
+    .orderBy(asc(usoDiario.conceito), desc(usoDiario.data))
     .all()
-    .map((linha) => ({
-      conceito: linha.conceito,
-      rotulo: rotulos.get(linha.conceito) ?? linha.conceito,
-      toques: Number(linha.toques),
-    }));
+    .forEach(({ conceito, data }) => {
+      const doConceito = dias.get(conceito);
+      if (doConceito) doConceito.push(data);
+      else dias.set(conceito, [data]);
+    });
+
+  const palavras = [...dias].map(([conceito, datas]) => ({
+    conceito,
+    // Sem o cartão, vale o texto do catálogo: a palavra não vira um código na tela.
+    rotulo: rotulos.get(conceito) ?? DEFINICAO_POR_CONCEITO.get(conceito)?.rotulo ?? conceito,
+    dias: datas,
+  }));
+  return naOrdemDasPranchas(palavras, rotulos);
 }
 
-export function frasesNoPeriodo(perfilId: string, datas: readonly DataISO[]): number {
-  if (datas.length === 0) return 0;
-
-  const linha = db
-    .select({ total: sql<number>`coalesce(sum(${frasesDiarias.frases}), 0)` })
-    .from(frasesDiarias)
-    .where(and(eq(frasesDiarias.perfilId, perfilId), inArray(frasesDiarias.data, [...datas])))
-    .get();
-
-  return Number(linha?.total ?? 0);
-}
-
-/** Total de toques por dia nos últimos `n` dias, do mais recente ao mais antigo. */
-export function toquesPorDia(
-  perfilId: string,
-  n = 7,
-): { data: DataISO; toques: number }[] {
-  const datas = ultimosDias(n);
-
-  const linhas = db
-    .select({
-      data: usoDiario.data,
-      toques: sql<number>`sum(${usoDiario.toques})`,
-    })
-    .from(usoDiario)
-    .where(and(eq(usoDiario.perfilId, perfilId), inArray(usoDiario.data, datas)))
-    .groupBy(usoDiario.data)
-    .all();
-
-  const porData = new Map(linhas.map((linha) => [linha.data, Number(linha.toques)]));
-  return datas.map((data) => ({ data, toques: porData.get(data) ?? 0 }));
-}
-
-/** Consolidado por cartão desde o início — a tabela "Uso por cartão". */
+/** Consolidado por cartão desde o início, com as contagens. Só o CSV usa. */
 export function usoPorCartao(perfilId: string): UsoDoCartao[] {
   const rotulos = rotulosPorConceito(perfilId);
 
-  return db
+  const linhas = db
     .select({
       conceito: usoDiario.conceito,
       toques: sql<number>`sum(${usoDiario.toques})`,
@@ -126,14 +109,15 @@ export function usoPorCartao(perfilId: string): UsoDoCartao[] {
     .from(usoDiario)
     .where(eq(usoDiario.perfilId, perfilId))
     .groupBy(usoDiario.conceito)
-    .orderBy(desc(sql`sum(${usoDiario.toques})`))
-    .all()
-    .map((linha) => ({
-      conceito: linha.conceito,
-      rotulo: rotulos.get(linha.conceito) ?? linha.conceito,
-      toques: Number(linha.toques),
-      diasDistintos: Number(linha.dias),
-    }));
+    .orderBy(asc(usoDiario.conceito))
+    .all();
+
+  return naOrdemDasPranchas(linhas, rotulos).map((linha) => ({
+    conceito: linha.conceito,
+    rotulo: rotulos.get(linha.conceito) ?? linha.conceito,
+    toques: Number(linha.toques),
+    diasDistintos: Number(linha.dias),
+  }));
 }
 
 /** Linhas cruas para o CSV (RF23). */

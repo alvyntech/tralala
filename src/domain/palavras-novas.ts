@@ -5,17 +5,12 @@
  */
 
 import { lugarDoCartao } from './grade';
+import { juntar } from './texto';
 import type { Cartao, Conceito, Prancha } from './tipos';
 
 export interface AvisoDePalavras {
   readonly titulo: string;
   readonly texto: string;
-}
-
-function juntar(rotulos: readonly string[]): string {
-  return rotulos.length > 1
-    ? `${rotulos.slice(0, -1).join(', ')} e ${rotulos.at(-1)}`
-    : (rotulos[0] ?? '');
 }
 
 /**

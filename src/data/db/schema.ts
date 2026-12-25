@@ -136,7 +136,16 @@ export const ajustes = sqliteTable('ajustes', {
   velocidadeVoz: integer('velocidade_voz').notNull().default(95),
   tomVoz: integer('tom_voz').notNull().default(100),
   tamanhoDaFrase: integer('tamanho_da_frase').notNull().default(4),
+  /**
+   * Perfil novo grava ligado (`criarAjustes`). O padrão da coluna continua
+   * desligado: ele fala por quem já usava o app, e esse não muda sozinho.
+   */
   reduzirMovimento: integer('reduzir_movimento', { mode: 'boolean' }).notNull().default(false),
+  /** Desligada, o cartão só fala pela frase. */
+  vozAoTocar: integer('voz_ao_tocar', { mode: 'boolean' }).notNull().default(true),
+  altoContraste: integer('alto_contraste', { mode: 'boolean' }).notNull().default(false),
+  /** Um `TamanhoDoTexto` de `domain/tipos.ts`. Só o rótulo do cartão muda. */
+  tamanhoDoTexto: text('tamanho_do_texto').notNull().default('normal'),
 });
 
 /**

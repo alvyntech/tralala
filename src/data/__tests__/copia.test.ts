@@ -28,7 +28,7 @@ import { definirAvatar } from '@/data/repositorios/perfil.repo';
 import { criarCartao, editarCartao, mudarGrade } from '@/data/repositorios/prancha.repo';
 import { registrarFraseMontada, registrarToque } from '@/data/repositorios/uso.repo';
 import { criarPerfilComCatalogo } from '@/data/seed';
-import { descreverGradesFixadas } from '@/domain/copia/previa';
+import { descreverGradesApertadas, descreverGradesFixadas } from '@/domain/copia/previa';
 import {
   abrirCopia,
   compartilharCopia,
@@ -40,6 +40,7 @@ import {
 import { cabecalhoLocal, diretorioCentral, lerDiretorio, lerFim, somar } from '@/lib/zip';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
+import { useSom } from '@/stores/som.store';
 
 const nativo = vi.hoisted(() => ({
   Platform: { OS: 'android' },
@@ -152,7 +153,10 @@ function montarAndroid(): void {
   bento = criarPerfilComCatalogo('Bento');
   mudarGrade(bento, '3x4', CELULAR);
   ajustesRepo.definirVelocidadeVoz(bento, 0.7);
-  ajustesRepo.definirReduzirMovimento(bento, true);
+  ajustesRepo.definirReduzirMovimento(bento, false);
+  ajustesRepo.definirVozAoTocar(bento, false);
+  ajustesRepo.definirAltoContraste(bento, true);
+  ajustesRepo.definirTamanhoDoTexto(bento, 'maior');
   definirAvatar(bento, midia('cartoes/fotos/bento.png', new Uint8Array([4, 5])));
   useApp.getState().trocarPerfil(bento);
 }
@@ -219,10 +223,40 @@ describe('de um Android para um iPhone', () => {
     expect(useApp.getState()).toMatchObject({
       perfilId: bento,
       perfil: { nome: 'Bento' },
-      ajustes: { grade: '3x4', velocidadeVoz: 0.7, reduzirMovimento: true },
+      ajustes: {
+        grade: '3x4',
+        velocidadeVoz: 0.7,
+        reduzirMovimento: false,
+        vozAoTocar: false,
+        altoContraste: true,
+        tamanhoDoTexto: 'maior',
+      },
     });
     expect(useFrase.getState().cartoes).toEqual([]);
     expect(nativo.pararFala).toHaveBeenCalled();
+  });
+
+  it('a cópia feita antes dos ajustes sensoriais restaura com o padrão deles', async () => {
+    pacote = comManifesto(await exportar(), (m) =>
+      m.tabelas.ajustes.forEach((ajustes: Solto) => {
+        delete ajustes.vozAoTocar;
+        delete ajustes.altoContraste;
+        delete ajustes.tamanhoDoTexto;
+      }),
+    );
+    montarIphone();
+    await restaurarCopia(await abrirCopia(receber(pacote), CELULAR));
+
+    expect(useApp.getState()).toMatchObject({
+      perfilId: bento,
+      ajustes: {
+        velocidadeVoz: 0.7,
+        reduzirMovimento: false,
+        vozAoTocar: true,
+        altoContraste: false,
+        tamanhoDoTexto: 'normal',
+      },
+    });
   });
 
   it('guardar não muda o aparelho', async () => {
@@ -310,6 +344,37 @@ describe('grade automática', () => {
     await restaurarCopia(conferida);
     expect(gradeDe('')).toBe('auto');
   });
+
+  it('avisa da grade de tablet que aperta os cartões no celular, e a mantém', async () => {
+    mudarGrade(bento, '6x4', TABLET);
+    pacote = await exportar(TABLET);
+    montarIphone();
+    const conferida = await abrirCopia(receber(pacote), CELULAR);
+
+    // Bento escolheu 24. O outro, automático, traz os 9 do tablet.
+    const aviso = descreverGradesApertadas(conferida, ['2x2', '2x3', '2x4']);
+    expect(aviso).toContain('Bento: 24 por vez');
+    expect(aviso).toContain('Sem nome: 9 por vez');
+    expect(descreverGradesApertadas(conferida, ['3x3', '6x4'])).toBeNull();
+    await restaurarCopia(conferida);
+    expect(gradeDe('Bento')).toBe('6x4');
+  });
+
+  it('o automático que continua automático não gera aviso', async () => {
+    pacote = await exportar(CELULAR);
+    montarIphone();
+    const conferida = await abrirCopia(receber(pacote), CELULAR);
+    // Num celular pequeno, nem o padrão chega a 2 cm. Não foi a cópia que mudou isso.
+    expect(descreverGradesApertadas(conferida, ['2x2'])).not.toContain('Sem nome');
+  });
+});
+
+it('o aviso de cartão mudo do aparelho antigo não sobrevive à restauração', async () => {
+  pacote = await exportar(CELULAR);
+  montarIphone();
+  useSom.getState().contarFala(primeiraPrancha().cartoes[0]!, null);
+  await restaurarCopia(await abrirCopia(receber(pacote), CELULAR));
+  expect(useSom.getState().cartaoMudo).toBeNull();
 });
 
 /* ── Recusas ─────────────────────────────────────────────────────────────── */
@@ -608,6 +673,9 @@ it('toda coluna do banco está na cópia', () => {
       'tomVoz',
       'tamanhoDaFrase',
       'reduzirMovimento',
+      'vozAoTocar',
+      'altoContraste',
+      'tamanhoDoTexto',
     ],
     usoDiario: ['perfilId', 'conceito', 'data', 'toques'],
     frasesDiarias: ['perfilId', 'data', 'frases'],

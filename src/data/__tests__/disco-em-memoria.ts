@@ -71,6 +71,10 @@ export class File {
     return arquivos.has(this.uri);
   }
 
+  get name(): string {
+    return this.uri.slice(this.uri.lastIndexOf('/') + 1);
+  }
+
   get size(): number {
     return arquivos.get(this.uri)?.length ?? 0;
   }
@@ -84,6 +88,10 @@ export class File {
 
   delete(): void {
     if (!arquivos.delete(this.uri)) throw new Error(`Não existe: ${this.uri}`);
+  }
+
+  write(conteudo: string): void {
+    arquivos.set(this.uri, new TextEncoder().encode(conteudo));
   }
 
   open() {

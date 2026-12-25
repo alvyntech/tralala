@@ -7,15 +7,20 @@
  *
  * No celular deitado vai para a coluna do lado, de duas em duas, para devolver a
  * altura aos cartões. O ⚙ continua no canto de baixo.
+ *
+ * Quando um cartão fica mudo, o ⚙ ganha um ponto parado. É só um recado para o
+ * adulto: a criança não vê alerta nem texto de erro, e a orientação fica no painel.
  */
 
 import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { estiloDaCategoria } from '@/design-system/categorias';
+import { coresDaCategoria } from '@/design-system/categorias';
 import { Texto } from '@/design-system/components';
 import { borda, raio } from '@/design-system/tokens';
 import type { Prancha } from '@/domain/tipos';
+import { useAltoContraste } from '@/lib/contraste';
+import { useSom } from '@/stores/som.store';
 
 export interface SeletorDePranchasProps {
   readonly pranchas: readonly Prancha[];
@@ -33,15 +38,19 @@ function SeletorDePranchasBase({
   aoAbrirCuidador,
   naLateral = false,
 }: SeletorDePranchasProps) {
+  const algumCartaoMudo = useSom((estado) => estado.cartaoMudo !== null);
+  const altoContraste = useAltoContraste();
+  const linha = altoContraste ? 'border-linha-contraste' : 'border-linha';
+
   return (
     <View
       className={`flex-row gap-1.5 bg-card px-2 pb-2.5 pt-1.5 ${
-        naLateral ? 'flex-wrap justify-end' : 'border-t-2 border-linha'
+        naLateral ? 'flex-wrap justify-end' : `border-t-2 ${linha}`
       }`}
     >
       {pranchas.map((prancha) => {
         const ativa = prancha.id === pranchaAtivaId;
-        const estilo = estiloDaCategoria(prancha.categoria);
+        const cores = coresDaCategoria(prancha.categoria, altoContraste);
 
         return (
           <Pressable
@@ -56,14 +65,16 @@ function SeletorDePranchasBase({
             style={{
               borderRadius: raio.controle,
               borderWidth: borda.destaque,
-              borderColor: estilo.forte,
-              backgroundColor: ativa ? estilo.forte : '#FFFFFF',
+              borderColor: cores.forte,
+              backgroundColor: ativa ? cores.forte : '#FFFFFF',
             }}
           >
             <Texto
               numberOfLines={2}
               centralizado
-              className={`text-[13px] font-extrabold ${ativa ? 'text-white' : 'text-tinta'}`}
+              cor={altoContraste ? 'contraste' : 'padrao'}
+              className="text-[13px] font-extrabold"
+              style={ativa ? { color: cores.sobreForte } : undefined}
             >
               {prancha.nome}
             </Texto>
@@ -74,10 +85,19 @@ function SeletorDePranchasBase({
       <Pressable
         onPress={aoAbrirCuidador}
         accessibilityRole="button"
-        accessibilityLabel="Modo cuidador"
-        className="min-h-toque w-[52px] items-center justify-center rounded-controle border-[3px] border-linha bg-muted"
+        accessibilityLabel={
+          algumCartaoMudo
+            ? 'Modo cuidador. Um cartão não falou. Entre para conferir o som.'
+            : 'Modo cuidador'
+        }
+        className={`min-h-toque w-[52px] items-center justify-center rounded-controle border-[3px] bg-muted ${linha}`}
       >
-        <Texto className="text-xl text-tinta-tenue">⚙</Texto>
+        <Texto cor={altoContraste ? 'fracaContraste' : 'tenue'} className="text-xl">
+          ⚙
+        </Texto>
+        {algumCartaoMudo ? (
+          <View className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-atencao" />
+        ) : null}
       </Pressable>
     </View>
   );

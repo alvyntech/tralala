@@ -3,6 +3,9 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
+/* A página pública tem o próprio CSS. As classes dela não entram no app. */
+@source not "./site";
+
 /* ═══════════════════════════════════════════════════════════════════════════
    TRALALÁ — tokens de cor
    Fonte de verdade em src/design-system/tokens.ts (valores crus para SVG e
@@ -71,6 +74,17 @@
   --color-personalizados: #b5546f;
   --color-personalizados-suave: #f8e8ed;
 
+  /* ── Alto contraste: o mesmo matiz, mais escuro ───────────────────────── */
+  --color-necessidades-contraste: #a6511a;
+  --color-emocoes-contraste: #325a8f;
+  --color-diaadia-contraste: #21653f;
+  --color-nucleo-contraste: #5f5184;
+  --color-personalizados-contraste: #8f3e54;
+  --color-papel-contraste: #ffffff;
+  --color-tinta-contraste: #07090e;
+  --color-tinta-fraca-contraste: #2b363c;
+  --color-linha-contraste: #3d4b53;
+
   /* ── Superfícies e texto ──────────────────────────────────────────────── */
   --color-papel: #f7f9fa;
   --color-tinta: #22303a;
@@ -104,11 +118,14 @@
   --spacing-toque-confortavel: 56px;
   --spacing-toque-cartao: 126px;
 
-  /* ── Tipografia do rótulo (IL6: mínimo 22px, caixa alta, bold) ────────── */
+  /* ── Tipografia do rótulo (IL6: mínimo 22px, caixa alta, bold) ──────────
+     A prancha usa os números de `letraDoRotulo`; aqui fica o espelho. */
   --text-rotulo: 22px;
   --text-rotulo--line-height: 1.1;
   --text-rotulo-g: 26px;
   --text-rotulo-g--line-height: 1.1;
+  --text-rotulo-gg: 30px;
+  --text-rotulo-gg--line-height: 1.1;
   --text-rotulo-p: 15px;
   --text-rotulo-p--line-height: 1.1;
 }

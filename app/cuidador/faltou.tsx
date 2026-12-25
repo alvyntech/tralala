@@ -2,8 +2,8 @@
  * Palavra que faltou — RF22.
  *
  * Um campo, um botão, sem categoria e sem confirmação. Se der trabalho, o
- * cuidador não anota — e esta é a lista que define o vocabulário da próxima
- * versão.
+ * cuidador não anota, e a palavra se perde antes de virar cartão. A lista fica no
+ * aparelho: ninguém do Tralalá a recebe, e a tela não pode sugerir o contrário.
  */
 
 import { useCallback, useState } from 'react';
@@ -22,6 +22,7 @@ import {
 import * as faltouRepo from '@/data/repositorios/faltou.repo';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { paraDataBR } from '@/lib/datas';
+import { EMAIL_DE_CONTATO } from '@/domain/sobre';
 import type { PalavraQueFaltou } from '@/domain/tipos';
 import { useApp } from '@/stores/app.store';
 
@@ -47,7 +48,7 @@ export default function TelaDePalavrasQueFaltaram() {
     <Pagina>
       <Secao
         titulo="Anotar agora"
-        descricao="Anote na hora, com a palavra que ela tentou pedir. É o dado que decide quais cartões entram na próxima versão."
+        descricao="Anote na hora, com a palavra que ela quis dizer. Serve para você criar o cartão depois."
       >
         <Campo
           rotulo="O que ela quis pedir?"
@@ -67,7 +68,7 @@ export default function TelaDePalavrasQueFaltaram() {
         </BotaoAcao>
       </Secao>
 
-      <Secao titulo={`Anotadas (${lista.length})`}>
+      <Secao titulo="Anotadas">
         {lista.length === 0 ? (
           <EstadoVazio
             titulo="Nada anotado ainda"
@@ -102,7 +103,8 @@ export default function TelaDePalavrasQueFaltaram() {
       </Secao>
 
       <Texto tom="apoio">
-        Estas anotações ficam no aparelho e entram no CSV do registro.
+        Estas anotações ficam no aparelho e entram no CSV do registro. Elas não chegam
+        até nós. Para sugerir uma palavra para o app, escreva para {EMAIL_DE_CONTATO}.
       </Texto>
     </Pagina>
   );

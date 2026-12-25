@@ -78,16 +78,25 @@ export interface MedidasDaPrancha {
   readonly espaco: number;
 }
 
-/** O menor lado de um cartão, em dp, com as barras empilhadas acima e abaixo. */
-export function ladoDoCartao(
+/** O tamanho de um cartão, em dp, com as barras empilhadas acima e abaixo. */
+export function tamanhoDoCartao(
   formato: FormatoGrade,
   tela: Tela,
   { bordas, barras, espaco }: MedidasDaPrancha,
-): number {
+): Tela {
   const { colunas, linhas } = FORMATOS[formato];
   const largura = tela.width - bordas.left - bordas.right - espaco * (colunas + 1);
   const altura = tela.height - bordas.top - bordas.bottom - barras - espaco * (linhas + 1);
-  return Math.min(largura / colunas, altura / linhas);
+  return { width: largura / colunas, height: altura / linhas };
+}
+
+/** O menor lado de um cartão. */
+export function ladoDoCartao(
+  formato: FormatoGrade,
+  tela: Tela,
+  medidas: MedidasDaPrancha,
+): number {
+  return ladoMenor(tamanhoDoCartao(formato, tela, medidas));
 }
 
 /** Lado menor a partir do qual o aparelho é um tablet, mesmo pequeno. */

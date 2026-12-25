@@ -3,7 +3,7 @@
  * quando o aparelho novo tem outro tamanho.
  */
 
-import type { DataISO } from '../tipos';
+import type { DataISO, FormatoGrade } from '../tipos';
 import { resolverGrade } from '../grade';
 import type { Contagens, Manifesto, MotivoDaRecusa } from './manifesto';
 
@@ -63,6 +63,26 @@ export function descreverGradesFixadas({ fixadas }: GradesPreservadas): string |
   if (fixadas.length === 0) return null;
   const quem = fixadas.map(({ nome, porPagina }) => `${nome}: ${porPagina}`).join(', ');
   return `Este aparelho mostraria outra quantidade de cartões por vez. Vamos manter a do aparelho antigo (${quem}), para nenhuma palavra mudar de lugar. Você pode trocar em Ajustes.`;
+}
+
+/**
+ * O tablet oferece grades que o celular não oferece. A cópia mantém a grade, para
+ * nenhuma palavra mudar de lugar, mas o adulto precisa saber do tamanho antes de
+ * trocar tudo. O automático fica de fora: é a grade que este aparelho já usaria.
+ */
+export function descreverGradesApertadas(
+  { manifesto }: GradesPreservadas,
+  formatosDoAparelho: readonly FormatoGrade[],
+): string | null {
+  const { perfis, ajustes } = manifesto.tabelas;
+  const quem = ajustes
+    .filter(({ grade }) => grade !== 'auto' && !formatosDoAparelho.includes(grade))
+    .map(({ perfilId, grade }) => {
+      const nome = nomeParaLer(perfis.find(({ id }) => id === perfilId)?.nome ?? '');
+      return `${nome}: ${resolverGrade(grade, 0).capacidade} por vez`;
+    });
+  if (quem.length === 0) return null;
+  return `Neste aparelho, os cartões podem ficar com menos de 2 cm, difíceis de acertar (${quem.join(', ')}). Para ter cartões maiores, escolha outra grade em Ajustes.`;
 }
 
 /** `null` quando não faltou nada. */

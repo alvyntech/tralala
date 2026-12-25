@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Android 13 ou mais novo, ícones com tema: o sistema pinta a forma com a cor da pessoa. -->
+  <g transform="translate(512 512) scale(4.4) translate(-51.5 -54)" fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13,21 V87" stroke="#FFFFFF"/>
+    <g transform="translate(31 0)" stroke="#FFFFFF">
+      <path d="M13,64 A23,23 0 1,0 59,64 A23,23 0 1,0 13,64"/>
+      <path d="M59,41 V87"/>
+    </g>
+  </g>
+</svg>

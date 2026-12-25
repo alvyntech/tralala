@@ -7,7 +7,16 @@
  */
 
 import { borda, espaco, toque } from '@/design-system/tokens';
-import { TABLET, formatosQueCabem, ladoMenor, type Bordas, type Tela } from '@/domain/grade';
+import {
+  TABLET,
+  formatosQueCabem,
+  ladoMenor,
+  tamanhoDoCartao,
+  type Bordas,
+  type MedidasDaPrancha,
+  type Tela,
+} from '@/domain/grade';
+import type { EspacoDoRotulo } from '@/domain/rotulo';
 import type { FormatoGrade } from '@/domain/tipos';
 
 /** `TiraDeFrase`: my-2 do controle, o controle e a linha. */
@@ -18,6 +27,33 @@ const PAGINAS = espaco.sm + toque.confortavel;
 const PRANCHAS = borda.controle + 6 + 10 + toque.minimo;
 
 export const ALTURA_DAS_BARRAS = FRASE + PAGINAS + PRANCHAS;
+
+/** A coluna do lado, com páginas e pranchas, no celular deitado. */
+export const LARGURA_DA_COLUNA = 216;
+
+const ALTURA_BAIXA = 500;
+/** Todo celular deitado passa disto. Com menos, a coluna espremeria os cartões. */
+const LARGURA_PARA_A_COLUNA = 500;
+
+/**
+ * Como as barras ficam em volta da grade. A grade não muda: são sempre as mesmas
+ * linhas e colunas.
+ *
+ * - `empilhado`: frase, páginas e pranchas acima e abaixo dos cartões.
+ * - `com-coluna`: celular deitado. Sobra largura e falta altura, e três linhas de
+ *   cartão teriam uns 44 dp cada num celular comum, menos que o mínimo de toque.
+ *   Páginas e pranchas vão para uma coluna do lado.
+ * - `janela-pequena`: o app em meia tela de um celular pequeno. É mais larga que
+ *   alta, mas a coluna tomaria mais da metade dela, e sumiriam os desenhos e a frase.
+ *   As barras ficam empilhadas, menos a das páginas, que vai em pé ao lado da grade:
+ *   por cima, deixaria os cartões com menos de 20 dp de altura.
+ */
+export type ArranjoDaTela = 'empilhado' | 'com-coluna' | 'janela-pequena';
+
+export function arranjoDaTela({ width, height }: Tela): ArranjoDaTela {
+  if (width <= height || height >= ALTURA_BAIXA) return 'empilhado';
+  return width >= LARGURA_PARA_A_COLUNA ? 'com-coluna' : 'janela-pequena';
+}
 
 /** O maior indicador de início do iPhone. */
 const RODAPE_DO_CELULAR = 34;
@@ -38,10 +74,39 @@ function bordasEmPe(tela: Tela, bordas: Bordas): Bordas {
   };
 }
 
+const medidasEmPe = (tela: Tela, bordas: Bordas): MedidasDaPrancha => ({
+  bordas: bordasEmPe(tela, bordas),
+  barras: ALTURA_DAS_BARRAS,
+  espaco: espaco.sm,
+});
+
 export function formatosDoAparelho(tela: Tela, bordas: Bordas): FormatoGrade[] {
-  return formatosQueCabem(
-    tela,
-    { bordas: bordasEmPe(tela, bordas), barras: ALTURA_DAS_BARRAS, espaco: espaco.sm },
-    toque.cartao,
-  );
+  return formatosQueCabem(tela, medidasEmPe(tela, bordas), toque.cartao);
+}
+
+/** O tamanho do cartão com o aparelho em pé, para a amostra dos ajustes. */
+export function cartaoEmPe(formato: FormatoGrade, tela: Tela, bordas: Bordas): Tela {
+  const emPe = { width: ladoMenor(tela), height: Math.max(tela.width, tela.height) };
+  return tamanhoDoCartao(formato, emPe, medidasEmPe(tela, bordas));
+}
+
+/** `CartaoDeFala`: p-1 em volta do desenho e do rótulo. */
+const RESPIRO_DO_CARTAO = espaco.xs;
+/** `CartaoDeFala`: a largura mínima do rótulo ao lado do desenho. */
+export const LARGURA_MINIMA_AO_LADO = 80;
+
+/** Duas linhas com os 22 px que o PRD pede. */
+const DUAS_LINHAS = 50;
+
+/**
+ * Onde o rótulo pode ficar dentro do cartão. Embaixo, ele fica com até metade da
+ * altura: o desenho é o que a criança lê, e a letra maior não pode expulsá-lo. No
+ * cartão baixo do celular pequeno, passa um pouco da metade para chegar aos 22 px.
+ */
+export function espacoDoRotulo(cartao: Tela, espessura: number, aoLado: boolean): EspacoDoRotulo {
+  const largura = cartao.width - 2 * (espessura + RESPIRO_DO_CARTAO);
+  const altura = cartao.height - 2 * (espessura + RESPIRO_DO_CARTAO);
+  return aoLado
+    ? { largura: Math.max(LARGURA_MINIMA_AO_LADO, largura - altura), altura }
+    : { largura, altura: Math.max(altura / 2, Math.min(DUAS_LINHAS, altura * 0.6)) };
 }

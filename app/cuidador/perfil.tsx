@@ -1,9 +1,8 @@
 /**
  * Perfis das crianças que usam este aparelho. Qualquer família cria mais de um.
  *
- * O nome não é enfeite: ele entra nos resumos. "Pediu água 40 vezes" vira
- * "O Bento pediu água 40 vezes", e é assim que o cuidador manda para a
- * fonoaudióloga.
+ * O nome não é enfeite: ele entra nos resumos. "A criança, hoje: pediu água" vira
+ * "Bento, hoje: pediu água", e é assim que o cuidador manda para a fonoaudióloga.
  *
  * Cada perfil tem o próprio registro de uso e o próprio conjunto de cartões.
  * Apagar um leva tudo isso junto.
@@ -23,6 +22,7 @@ import {
 } from '@/design-system/components';
 import * as perfilRepo from '@/data/repositorios/perfil.repo';
 import { criarPerfilComCatalogo } from '@/data/seed';
+import { BACKUP_DO_APARELHO } from '@/domain/sobre';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { pararFala } from '@/features/fala/servico-de-fala';
 import { useApp } from '@/stores/app.store';
@@ -38,6 +38,7 @@ export default function TelaDePerfil() {
   const perfilId = useApp((estado) => estado.perfilId);
   const perfis = useApp((estado) => estado.perfis);
   const recarregarPerfis = useApp((estado) => estado.recarregarPerfis);
+  const apagarPerfil = useApp((estado) => estado.apagarPerfil);
 
   const [nome, setNome] = useState(perfil?.nome ?? '');
   const [nomeNovo, setNomeNovo] = useState('');
@@ -73,16 +74,12 @@ export default function TelaDePerfil() {
           {
             text: 'Apagar',
             style: 'destructive',
-            onPress: () => {
-              perfilRepo.apagarPerfil(id);
-              const restantes = perfilRepo.listarPerfis();
-              if (restantes[0]) trocarPerfil(restantes[0].id);
-            },
+            onPress: () => apagarPerfil(id),
           },
         ],
       );
     },
-    [],
+    [apagarPerfil],
   );
 
   return (
@@ -95,7 +92,7 @@ export default function TelaDePerfil() {
           exemplo="Bento"
           maximoDeCaracteres={40}
           aoEnviar={salvarNome}
-          dica="Fica só neste aparelho. Não vai para lugar nenhum sem conta e consentimento."
+          dica="Aparece nos resumos, no CSV e na cópia que você guardar. O Tralalá não envia para ninguém."
         />
         <BotaoAcao
           intencao="principal"
@@ -159,8 +156,7 @@ export default function TelaDePerfil() {
 
       <Superficie destaque="resumo">
         <Texto tom="apoio">
-          O Tralalá não usa nenhum rastreamento de terceiros e não manda dado de criança
-          para lugar nenhum. Fotos, áudios e registro ficam no aparelho.
+          O Tralalá não rastreia ninguém e não envia nada para nós. {BACKUP_DO_APARELHO}
         </Texto>
       </Superficie>
     </Pagina>

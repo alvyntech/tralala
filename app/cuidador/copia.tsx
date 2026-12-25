@@ -14,6 +14,7 @@ import { BotaoAcao, Secao, Superficie, Texto } from '@/design-system/components'
 import {
   descreverAusentes,
   descreverContagens,
+  descreverGradesApertadas,
   descreverGradesFixadas,
   nomeParaLer,
 } from '@/domain/copia/previa';
@@ -29,7 +30,7 @@ import {
   type CopiaConferida,
 } from '@/features/cuidador/copia';
 import { Pagina } from '@/features/cuidador/components/Pagina';
-import { useLadoMenorDaTela } from '@/features/prancha/useGradeAtual';
+import { useFormatosDoAparelho, useLadoMenorDaTela } from '@/features/prancha/useGradeAtual';
 import { paraDataBR, paraDataISO } from '@/lib/datas';
 
 type Fase = 'parada' | 'guardando' | 'escolhendo' | 'conferindo' | 'restaurando';
@@ -194,6 +195,7 @@ function Previa({ conferida }: { conferida: CopiaConferida }) {
   const [atual] = useState(contarAparelho);
   const ausentes = descreverAusentes(manifesto.midiasAusentes);
   const grades = descreverGradesFixadas(conferida);
+  const apertadas = descreverGradesApertadas(conferida, useFormatosDoAparelho());
 
   return (
     <>
@@ -216,6 +218,11 @@ function Previa({ conferida }: { conferida: CopiaConferida }) {
           {grades ? (
             <Texto tom="apoio" className="mt-3">
               {grades}
+            </Texto>
+          ) : null}
+          {apertadas ? (
+            <Texto tom="apoio" cor="atencao" className="mt-3">
+              {apertadas}
             </Texto>
           ) : null}
         </Superficie>

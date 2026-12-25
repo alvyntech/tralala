@@ -110,3 +110,43 @@ Em branco até cada profissional preencher.
 | Parecer: aprovado, aprovado com ajustes ou nova rodada | |
 | O que precisa mudar | |
 | Palavras que faltam | |
+
+## Textos do histórico no modo cuidador
+
+**Status: Proposed.** Estes textos já estão no app e nenhuma fonoaudióloga os avaliou. A [issue #28](https://github.com/alvyntech/tralala/issues/28) pede a validação.
+
+O histórico diz quais palavras apareceram e em que dias. As telas não mostram quantidade de toques, não comparam dias e não ordenam as palavras pelo uso. As contagens continuam guardadas e saem só no arquivo CSV.
+
+O que avaliar em cada texto:
+
+1. Ele descreve o que aconteceu, sem parecer nota, meta ou cobrança?
+2. A família entende sem explicação?
+3. Ele afirma mais do que o toque no cartão permite saber?
+
+Em "Parecer", escreva **ok** ou o que mudar. As palavras e o nome são exemplos.
+
+| Onde aparece | Texto | Parecer 1 | Parecer 2 |
+|---|---|---|---|
+| Painel, com uso no dia | Hoje apareceram QUERO ÁGUA e PAUSA. | | |
+| Painel, com uma palavra | Hoje apareceu PAUSA. | | |
+| Painel e Resumos, sem uso no dia | O registro de hoje está em branco. A criança pode ter se comunicado de outros jeitos. | | |
+| Painel, linha "Uso por cartão" | Os dias em que cada palavra apareceu | | |
+| Resumos e CSV, hoje | Bento, hoje: pediu água, disse NÃO e pediu PAUSA. | | |
+| Resumos e CSV, semana | Bento, nos últimos 7 dias: pediu água e disse que estava feliz. | | |
+| Resumos e CSV, semana sem uso | O registro dos últimos 7 dias está em branco. A criança pode ter se comunicado de outros jeitos. | | |
+| Resumos | Palavras de cada dia | | |
+| Uso por cartão | Os dias em que cada palavra apareceu, na ordem das pranchas. | | |
+| Uso por cartão | Último dia: 11/08/2026 | | |
+| Uso por cartão, com mais de um dia | Ver dias / Fechar | | |
+| Uso por cartão, sem uso | O registro está em branco. As palavras usadas aparecem aqui, com os dias. | | |
+| Uso por cartão, "Histórico completo" | A quantidade de toques por dia fica no arquivo CSV, na tela Registro. | | |
+| Registro | O arquivo CSV traz o histórico completo: os toques de cada cartão por dia, as frases montadas e as palavras que faltaram. As contagens só aparecem nele. Abre no Excel e no Google Planilhas. | | |
+| Registro, ao apagar | Apagar remove todo o histórico de uso | | |
+| Registro, ao confirmar | Isto apaga os dias de uso e as contagens de toques e frases. Os cartões continuam falando. Não dá para desfazer. | | |
+| Palavra que faltou | Anote na hora, com a palavra que ela quis dizer. | | |
+
+Perguntas:
+
+- "Pediu", "disse que estava" e "falou de" vêm do cartão tocado. Uma criança que está explorando também toca. É melhor dizer só "apareceu"?
+- Em um dia sem uso, a frase sobre outros jeitos de se comunicar acolhe ou parece justificativa?
+- O profissional precisa ver as contagens no app, ou o CSV basta?

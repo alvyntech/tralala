@@ -16,6 +16,7 @@ import {
   Texto,
 } from '@/design-system/components';
 import * as usoRepo from '@/data/repositorios/uso.repo';
+import { BACKUP_DO_APARELHO } from '@/domain/sobre';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { exportarCsv, montarCsvDoPerfil } from '@/features/cuidador/exportar';
 import { useResumos } from '@/features/cuidador/useResumos';
@@ -45,7 +46,7 @@ export default function TelaDeRegistro() {
   const apagar = useCallback(() => {
     Alert.alert(
       'Apagar todo o registro?',
-      'Isto apaga a contagem de toques, dias e frases. Os cartões continuam falando. Não dá para desfazer.',
+      'Isto apaga os dias de uso e as contagens de toques e frases. Os cartões continuam falando. Não dá para desfazer.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -65,7 +66,7 @@ export default function TelaDeRegistro() {
     <Pagina>
       <Secao
         titulo="Exportar"
-        descricao="Sai um CSV com o uso por cartão por dia, os totais, as frases montadas e as palavras que faltaram. Abre no Excel e no Google Planilhas."
+        descricao="O arquivo CSV traz o histórico completo: os toques de cada cartão por dia, as frases montadas e as palavras que faltaram. As contagens só aparecem nele. Abre no Excel e no Google Planilhas."
       >
         <View className="gap-2">
           <BotaoAcao
@@ -91,9 +92,8 @@ export default function TelaDeRegistro() {
       <Secao titulo="Privacidade">
         <Superficie destaque="resumo">
           <Texto tom="apoio">
-            O registro fica só neste aparelho. Ele sai daqui quando você exporta e escolhe
-            para onde mandar — nunca sozinho. O Tralalá não usa nenhum rastreamento de
-            terceiros.
+            O Tralalá não envia o registro para ninguém: quem copia, exporta e escolhe
+            para onde mandar é você. {BACKUP_DO_APARELHO}
           </Texto>
         </Superficie>
       </Secao>
@@ -101,7 +101,7 @@ export default function TelaDeRegistro() {
       <Secao titulo="Apagar">
         <Superficie destaque="perigo">
           <Texto tom="corpo" className="font-bold">
-            Apagar zera toques, dias e frases
+            Apagar remove todo o histórico de uso
           </Texto>
           <Texto tom="apoio" className="mt-1">
             Os cartões continuam iguais e falando. Exporte antes, se quiser guardar o

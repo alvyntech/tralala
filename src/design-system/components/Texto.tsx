@@ -25,8 +25,6 @@ const estiloDoTexto = tva({
       corpo: 'text-base leading-6',
       /** Texto de apoio, explicação, dica. */
       apoio: 'text-sm leading-5 text-tinta-fraca',
-      /** Número em destaque nos totais. */
-      numero: 'text-2xl font-extrabold tabular-nums',
       /** Legenda mínima. */
       legenda: 'text-xs text-tinta-tenue',
     },
@@ -38,6 +36,9 @@ const estiloDoTexto = tva({
       atencao: 'text-atencao',
       perigo: 'text-perigo',
       inverso: 'text-white',
+      /** Na prancha, com o alto contraste ligado. */
+      contraste: 'text-tinta-contraste',
+      fracaContraste: 'text-tinta-fraca-contraste',
     },
     centralizado: {
       true: 'text-center',

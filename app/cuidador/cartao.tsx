@@ -38,10 +38,11 @@ import type { OrigemDaFoto } from '@/features/cuidador/midia';
 import { criarRascunhoDeMidia, edicaoDoCartao } from '@/features/cuidador/rascunho-de-midia';
 import { useEscolhaDeFoto } from '@/features/cuidador/useEscolhaDeFoto';
 import { useGravacaoDeVoz } from '@/features/cuidador/useGravacaoDeVoz';
-import { falarCartao, reproduzirGravacao } from '@/features/fala/servico-de-fala';
+import { falarCartao, pararFala, reproduzirGravacao } from '@/features/fala/servico-de-fala';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { conceitoUnico, paraConceito } from '@/lib/id';
 import { useApp } from '@/stores/app.store';
+import { useSom } from '@/stores/som.store';
 
 export default function TelaDeCartao() {
   const router = useRouter();
@@ -193,6 +194,9 @@ export default function TelaDeCartao() {
             pranchaRepo.apagarCartao(cartaoExistente.id);
             if (cartaoExistente.arte.tipo === 'foto') apagarMidia(cartaoExistente.arte.uri);
             if (cartaoExistente.voz.tipo === 'gravada') apagarMidia(cartaoExistente.voz.uri);
+            // Nesta ordem: calar a voz pode acusar o cartão que ainda tentava falar.
+            pararFala();
+            useSom.getState().esquecerCartao(cartaoExistente);
             recarregarPranchas();
             router.back();
           },
@@ -312,6 +316,7 @@ export default function TelaDeCartao() {
         onPress={() =>
           falarCartao(
             {
+              id: cartaoExistente?.id,
               conceito: cartaoExistente?.conceito ?? '',
               rotulo: rotulo.trim(),
               personalizado: cartaoExistente?.personalizado ?? true,

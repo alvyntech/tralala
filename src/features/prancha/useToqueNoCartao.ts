@@ -4,13 +4,20 @@
  * Ordem obrigatória, e o motivo de cada passo:
  * 1. debounce de 300 ms no MESMO cartão (§8) — criança pequena toca repetido;
  * 2. falar imediatamente — a meta é começar a voz em menos de 150 ms;
- * 3. registrar o uso — escrita síncrona no SQLite, depois da voz;
- * 4. acrescentar à tira de frase.
+ * 3. vibrar e acrescentar à tira de frase — com a voz ao tocar desligada, é por ela
+ *    que a criança fala;
+ * 4. registrar o uso — escrita síncrona no SQLite, por último e sem poder falhar
+ *    para fora.
  *
- * Trocar 2 e 3 de lugar coloca uma escrita em disco entre o dedo e o som.
+ * Gravar antes de 2 coloca uma escrita em disco entre o dedo e o som. Gravar antes
+ * de 3 deixa um aparelho sem espaço decidir se a criança consegue falar.
  *
  * Todo cartão fala sempre (PRD v7, RF05). Este caminho não consulta plano, data
  * de instalação nem histórico de uso — e não deve voltar a consultar.
+ *
+ * A única exceção é o adulto desligar a voz ao tocar, para uma criança que se
+ * incomoda com o som (RF06). O resto do toque acontece igual, e o cartão continua
+ * falando pela frase, quando ela quiser.
  */
 
 import { useState } from 'react';
@@ -25,6 +32,20 @@ import { useFrase } from '@/stores/frase.store';
 export interface ResultadoDoToque {
   readonly aoTocarCartao: (cartao: Cartao) => void;
   readonly falarSomente: (cartao: Cartao) => void;
+}
+
+/**
+ * O registro só informa o adulto. Com o aparelho cheio, ou depois de uma restauração
+ * que pede para reabrir o app, a escrita falha, e perder essa contagem é melhor do
+ * que perder o toque. O erro não vai para a tela: a criança não tem o que fazer com
+ * ele, e ela já foi atendida.
+ */
+function registrarSemAtrapalhar(registrar: () => void): void {
+  try {
+    registrar();
+  } catch {
+    // Ver acima: a contagem deste toque se perde, de propósito.
+  }
 }
 
 function falarSomente(cartao: Cartao): void {
@@ -51,13 +72,16 @@ export function criarToqueNoCartao(): (cartao: Cartao) => void {
     if (id === cartao.id && agora - instante < tokensDeToque.debounceMs) return;
     ultimoToque = { id: cartao.id, instante: agora };
 
-    falarSomente(cartao);
+    const { vozAoTocar } = useApp.getState().ajustes;
+    if (vozAoTocar) falarSomente(cartao);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
-    useApp.getState().contabilizarToque(cartao.conceito);
-
-    const { cartoes, limite, acrescentar } = useFrase.getState();
+    const { cartoes, limite, acrescentar, avisarCheia } = useFrase.getState();
     if (cartoes.length < limite) acrescentar(cartao);
+    // Sem voz e sem lugar na frase, o toque pareceria não ter funcionado.
+    else if (!vozAoTocar) avisarCheia();
+
+    registrarSemAtrapalhar(() => useApp.getState().contabilizarToque(cartao.conceito));
   };
 }
 
@@ -80,7 +104,9 @@ export function falarFraseInteira(): void {
   falarFrase(cartoes, { velocidade: velocidadeVoz, tom: tomVoz });
 
   // Uma frase de um cartão só é o mesmo que tocar o cartão — não conta.
-  if (cartoes.length > 1) useApp.getState().contabilizarFrase();
+  if (cartoes.length > 1) {
+    registrarSemAtrapalhar(() => useApp.getState().contabilizarFrase());
+  }
 }
 
 /** Limpa a tira e cala a frase: o que saiu da tela não pode continuar falando. */

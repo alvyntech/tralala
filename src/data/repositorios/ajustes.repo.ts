@@ -13,7 +13,7 @@ import * as SecureStore from 'expo-secure-store';
 import { db } from '../db/client';
 import { ajustes } from '../db/schema';
 import { AJUSTES_PADRAO, paraAjustes } from '../mapeadores';
-import type { Ajustes } from '@/domain/tipos';
+import type { Ajustes, TamanhoDoTexto } from '@/domain/tipos';
 
 const CHAVE_PIN = 'tralala.cuidador.pin';
 const CHAVE_SAL = 'tralala.cuidador.sal';
@@ -24,6 +24,15 @@ export function lerAjustes(perfilId: string): Ajustes {
   return paraAjustes(linha, temPinSincrono());
 }
 
+/**
+ * Os ajustes de um perfil que acaba de nascer. Ele começa sem animação, a opção
+ * mais calma (PRD v7 §5).
+ */
+export function criarAjustes(perfilId: string): void {
+  db.insert(ajustes).values({ perfilId, reduzirMovimento: true }).run();
+}
+
+/** Para um perfil que já existia e ficou sem linha. Não muda o que ele via. */
 export function garantirAjustes(perfilId: string): void {
   db.insert(ajustes).values({ perfilId }).onConflictDoNothing().run();
 }
@@ -58,6 +67,18 @@ export function definirReduzirMovimento(perfilId: string, reduzir: boolean): voi
     .set({ reduzirMovimento: reduzir })
     .where(eq(ajustes.perfilId, perfilId))
     .run();
+}
+
+export function definirVozAoTocar(perfilId: string, vozAoTocar: boolean): void {
+  db.update(ajustes).set({ vozAoTocar }).where(eq(ajustes.perfilId, perfilId)).run();
+}
+
+export function definirAltoContraste(perfilId: string, altoContraste: boolean): void {
+  db.update(ajustes).set({ altoContraste }).where(eq(ajustes.perfilId, perfilId)).run();
+}
+
+export function definirTamanhoDoTexto(perfilId: string, tamanhoDoTexto: TamanhoDoTexto): void {
+  db.update(ajustes).set({ tamanhoDoTexto }).where(eq(ajustes.perfilId, perfilId)).run();
 }
 
 /* ── PIN do modo cuidador (RF12) ─────────────────────────────────────────── */

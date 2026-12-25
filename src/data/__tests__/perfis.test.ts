@@ -8,12 +8,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { db, esvaziarBanco } from '@/data/__tests__/banco-em-memoria';
 import { plano } from '@/data/db/schema';
-import { apagarPerfil } from '@/data/repositorios/perfil.repo';
+import { apagarPerfil, perfilAtivoId } from '@/data/repositorios/perfil.repo';
 import { editarCartao, listarPranchas } from '@/data/repositorios/prancha.repo';
 import { usoPorCartao } from '@/data/repositorios/uso.repo';
 import { criarPerfilComCatalogo } from '@/data/seed';
 import { CATALOGO } from '@/domain/catalogo';
 import { useApp } from '@/stores/app.store';
+import { useSom } from '@/stores/som.store';
 
 vi.mock('@/data/db/client', () => import('@/data/__tests__/banco-em-memoria'));
 vi.mock('expo-crypto', async () => ({ randomUUID: (await import('node:crypto')).randomUUID }));
@@ -78,6 +79,65 @@ describe('segundo perfil', () => {
     expect(cartoesDe(segundo)).toEqual([]);
     expect(usoPorCartao(segundo)).toEqual([]);
     expect(cartoesDe(primeiro)).toHaveLength(conceitosDoCatalogo.length);
+  });
+});
+
+describe('apagar pela tela, com três crianças', () => {
+  const criarTres = () => {
+    const bento = useApp.getState().perfilId;
+    const caio = criarPerfilComCatalogo('Caio');
+    const davi = criarPerfilComCatalogo('Davi');
+    useApp.getState().trocarPerfil(davi);
+    return { bento, caio, davi };
+  };
+
+  it('quem está em uso continua, com os próprios toques', () => {
+    const { bento, caio, davi } = criarTres();
+    useApp.getState().apagarPerfil(caio);
+    useApp.getState().contabilizarToque('agua');
+
+    expect([useApp.getState().perfilId, perfilAtivoId()]).toEqual([davi, davi]);
+    expect(useApp.getState().perfis.map(({ id }) => id).sort()).toEqual([bento, davi].sort());
+    expect(usoPorCartao(davi)).toHaveLength(1);
+    expect(usoPorCartao(bento)).toEqual([]);
+  });
+
+  it('o que está em uso dá lugar a outro que existe', () => {
+    const { davi } = criarTres();
+    useApp.getState().apagarPerfil(davi);
+
+    const { perfilId, perfil, perfis } = useApp.getState();
+    expect(perfis).toHaveLength(2);
+    expect(perfis.map(({ id }) => id)).toContain(perfilId);
+    expect([perfil?.id, perfilAtivoId()]).toEqual([perfilId, perfilId]);
+  });
+});
+
+describe('o aviso de cartão mudo', () => {
+  const cartaoDe = (conceito: string) =>
+    cartoesDe(useApp.getState().perfilId).find((cartao) => cartao.conceito === conceito)!;
+  const mudo = () => useSom.getState().cartaoMudo?.conceito ?? null;
+  beforeEach(() => useSom.setState({ cartaoMudo: null }));
+
+  it('não passa para o perfil de outra criança', () => {
+    useSom.getState().contarFala(cartaoDe('agua'), null);
+    criarSegundoPerfil();
+    expect(mudo()).toBeNull();
+  });
+
+  it('continua quando o perfil apagado é o de outra criança', () => {
+    const { primeiro } = criarSegundoPerfil();
+    useSom.getState().contarFala(cartaoDe('agua'), null);
+    useApp.getState().apagarPerfil(primeiro);
+    expect(mudo()).toBe('agua');
+  });
+
+  it('some com o cartão apagado, e só com ele', () => {
+    useSom.getState().contarFala(cartaoDe('agua'), null);
+    useSom.getState().esquecerCartao(cartaoDe('fome'));
+    expect(mudo()).toBe('agua');
+    useSom.getState().esquecerCartao(cartaoDe('agua'));
+    expect(mudo()).toBeNull();
   });
 });
 

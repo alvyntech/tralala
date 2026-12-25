@@ -1,5 +1,5 @@
 /**
- * Ajustes — RF02, RF11, RF12 e as restrições de movimento do §8.
+ * Ajustes — PRD v7, RF06: grade, voz, tela e o PIN do modo cuidador.
  *
  * Cada controle testa o efeito na hora: mudar a velocidade da voz fala uma
  * frase, mudar a grade mostra o resultado. Ajuste que só faz efeito depois de
@@ -20,7 +20,6 @@ import {
 } from '@/design-system/components';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
-import { DEFINICAO_POR_CONCEITO } from '@/domain/catalogo';
 import {
   FORMATOS_DISPONIVEIS,
   descreverFormato,
@@ -29,23 +28,16 @@ import {
   resolverGrade,
 } from '@/domain/grade';
 import type { PreferenciaGrade } from '@/domain/tipos';
+import { AjustesSensoriais } from '@/features/cuidador/components/AjustesSensoriais';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { falarCartao } from '@/features/fala/servico-de-fala';
+import { CARTAO_DE_TESTE } from '@/features/fala/teste-de-som';
 import {
   useFormatosDoAparelho,
   useGradeAtual,
   useLadoMenorDaTela,
 } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
-import { Switch } from '@ui/switch';
-
-/** Um cartão original, para o teste de velocidade soar como a prancha. */
-const CARTAO_DE_TESTE = {
-  conceito: 'fome',
-  rotulo: DEFINICAO_POR_CONCEITO.get('fome')?.rotulo ?? 'ESTOU COM FOME',
-  personalizado: false,
-  voz: { tipo: 'sintetizada' },
-} as const;
 
 function Escolha({
   titulo,
@@ -209,6 +201,8 @@ export default function TelaDeAjustes() {
         </View>
       </Secao>
 
+      <AjustesSensoriais aplicar={aplicar} />
+
       <Secao
         titulo="Velocidade da voz"
         descricao="Mais devagar ajuda quem está começando a associar o som ao cartão. A sua gravação toca sempre como você gravou."
@@ -272,28 +266,6 @@ export default function TelaDeAjustes() {
             Mais
           </BotaoAcao>
         </View>
-      </Secao>
-
-      <Secao titulo="Movimento">
-        <Superficie>
-          <View className="flex-row items-center gap-4">
-            <View className="flex-1">
-              <Texto tom="corpo" className="font-bold">
-                Desligar as animações
-              </Texto>
-              <Texto tom="apoio" className="mt-1">
-                O app já anima pouquíssimo. Ligue isto se qualquer movimento distrair a
-                criança do cartão.
-              </Texto>
-            </View>
-            <Switch
-              value={ajustes.reduzirMovimento}
-              onValueChange={(valor) =>
-                aplicar(() => ajustesRepo.definirReduzirMovimento(perfilId, valor))
-              }
-            />
-          </View>
-        </Superficie>
       </Secao>
 
       <Secao

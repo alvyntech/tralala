@@ -10,18 +10,22 @@
  *
  * A lixeira fica na outra ponta da tira, com a frase no meio: quem mira o ⌫ ou
  * o ▶ e erra por pouco não perde a frase inteira.
+ *
+ * Com a voz ao tocar desligada, o toque que não coube na frase deixa a tira lilás
+ * por um instante e marca o ⌫. A cor fica parada: nada pisca e nada soa.
  */
 
-import { memo, useState, type ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { memo, useEffect, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
-import { estiloDaCategoria } from '@/design-system/categorias';
+import { coresDaCategoria } from '@/design-system/categorias';
 import { Texto } from '@/design-system/components';
-import { borda, duracao, raio, superficie } from '@/design-system/tokens';
+import { borda, contraste, duracao, raio, superficie } from '@/design-system/tokens';
 import { conceitoDoDesenho } from '@/domain/catalogo';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
+import { useAltoContraste } from '@/lib/contraste';
 import { useMovimentoReduzido } from '@/lib/movimento';
 import { textoDaFrase, useFrase } from '@/stores/frase.store';
 import { ESPACO_NA_FRASE, cartaoDaFrase } from './medidas';
@@ -31,12 +35,16 @@ export interface TiraDeFraseProps {
   readonly aoLimparFrase: () => void;
 }
 
+/** Tempo do sinal de frase cheia. É cor parada, não animação. */
+const SINAL_DE_CHEIA_MS = 1200;
+
 function Controle({
   children,
   rotulo,
   onPress,
   largura = 'w-toque-confortavel',
   destaque = false,
+  aceso = false,
   desabilitado,
 }: {
   children: ReactNode;
@@ -44,8 +52,17 @@ function Controle({
   onPress: () => void;
   largura?: 'w-toque' | 'w-toque-confortavel';
   destaque?: boolean;
+  /** O sinal de frase cheia: aponta o botão que abre lugar. */
+  aceso?: boolean;
   desabilitado: boolean;
 }) {
+  const altoContraste = useAltoContraste();
+  const bordaDoBotao = aceso
+    ? 'border-2 border-nucleo'
+    : altoContraste
+      ? 'border-2 border-linha-contraste'
+      : '';
+
   return (
     <Pressable
       onPress={onPress}
@@ -53,8 +70,8 @@ function Controle({
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       className={`my-2 h-toque-confortavel ${largura} items-center justify-center rounded-controle ${
-        destaque ? 'bg-nucleo' : 'bg-muted'
-      } ${desabilitado ? 'opacity-35' : ''}`}
+        destaque ? 'bg-nucleo' : aceso ? 'bg-card' : 'bg-muted'
+      } ${bordaDoBotao} ${desabilitado ? 'opacity-35' : ''}`}
     >
       {({ pressed }) => <View className={pressed ? 'opacity-60' : ''}>{children}</View>}
     </Pressable>
@@ -62,12 +79,12 @@ function Controle({
 }
 
 /** Desenhada, e não "✕": o ⌫ já tem um x dentro, e os dois se confundiriam. */
-function Lixeira() {
+function Lixeira({ cor }: { cor: string }) {
   return (
     <Svg width={26} height={26} viewBox="0 0 24 24">
       <Path
         d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"
-        stroke={superficie.tinta}
+        stroke={cor}
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -82,22 +99,40 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
   const limite = useFrase((estado) => estado.limite);
   const apagarUltimo = useFrase((estado) => estado.apagarUltimo);
   const semMovimento = useMovimentoReduzido();
+  const altoContraste = useAltoContraste();
+  const avisosDeCheia = useFrase((estado) => estado.avisosDeCheia);
+  const [avisosVistos, setAvisosVistos] = useState(avisosDeCheia);
   const [larguraLivre, setLarguraLivre] = useState(0);
 
   const vazia = cartoes.length === 0;
   const medida = cartaoDaFrase(limite, larguraLivre);
+  const avisandoCheia = avisosDeCheia !== avisosVistos && cartoes.length >= limite;
+
+  useEffect(() => {
+    if (avisosDeCheia === avisosVistos) return;
+    // Quem usa leitor de tela não vê a borda. Sem leitor ligado, nada soa.
+    AccessibilityInfo.announceForAccessibility('A frase está cheia');
+    const relogio = setTimeout(() => setAvisosVistos(avisosDeCheia), SINAL_DE_CHEIA_MS);
+    return () => clearTimeout(relogio);
+  }, [avisosDeCheia, avisosVistos]);
+
+  const coresDaTira = avisandoCheia
+    ? 'border-nucleo bg-nucleo-suave'
+    : altoContraste
+      ? 'border-linha-contraste bg-card'
+      : 'border-linha bg-card';
 
   return (
     // Sem espaço em cima e embaixo aqui: quem o traz são os botões, para as duas
     // linhas de cartões poderem usar a altura toda.
-    <View className="flex-row items-stretch gap-2 border-b-2 border-linha bg-card px-2">
+    <View className={`flex-row items-stretch gap-2 border-b-2 px-2 ${coresDaTira}`}>
       <Controle
         rotulo="Limpar a frase inteira"
         onPress={aoLimparFrase}
         largura="w-toque"
         desabilitado={vazia}
       >
-        <Lixeira />
+        <Lixeira cor={altoContraste ? contraste.tinta : superficie.tinta} />
       </Controle>
 
       <View
@@ -107,7 +142,11 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
         {vazia ? (
           // Duas linhas no máximo: com a letra do sistema grande, uma terceira faria
           // a tira crescer, e a prancha andaria no primeiro toque.
-          <Texto tom="apoio" cor="tenue" numberOfLines={2}>
+          <Texto
+            tom="apoio"
+            cor={altoContraste ? 'fracaContraste' : 'fraca'}
+            numberOfLines={2}
+          >
             Toque para montar a frase
           </Texto>
         ) : (
@@ -134,7 +173,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
                   backgroundColor: superficie.cartao,
                   borderRadius: raio.campo,
                   borderWidth: borda.controle,
-                  borderColor: estiloDaCategoria(cartao.categoria).forte,
+                  borderColor: coresDaCategoria(cartao.categoria, altoContraste).forte,
                 }}
               >
                 {/* Quadrado, porque a foto ocupa a largura toda e seria cortada
@@ -154,7 +193,12 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
         )}
       </View>
 
-      <Controle rotulo="Apagar o último cartão" onPress={apagarUltimo} desabilitado={vazia}>
+      <Controle
+        rotulo="Apagar o último cartão"
+        onPress={apagarUltimo}
+        aceso={avisandoCheia}
+        desabilitado={vazia}
+      >
         <Texto className="text-2xl">⌫</Texto>
       </Controle>
       <Controle

@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   criarSequencia,
   PAUSA_ENTRE_PALAVRAS_MS,
+  SILENCIO_PERCEBIDO_MS,
   type Sequencia,
   type Sinal,
 } from '../sequencia';
@@ -18,12 +19,17 @@ let tocadas: { fonte: string; avisar: (sinal: Sinal) => void }[];
 let calar: ReturnType<typeof vi.fn<() => void>>;
 let sequencia: Sequencia<string>;
 let recusadas: string[];
+/** O que a sequência contou: `item:fonte`, ou `item:mudo`. */
+let contados: string[];
 
 const tocarFonte = (fonte: string, avisar: (sinal: Sinal) => void) => {
   tocadas.push({ fonte, avisar });
   return recusadas.includes(fonte) ? null : ESPERA_MS;
 };
-const tocar = (...itens: string[][]) => sequencia.tocar(itens, tocarFonte);
+const tocar = (...itens: string[][]) =>
+  sequencia.tocar(itens, tocarFonte, (item, tocou) => {
+    contados.push(`${item}:${tocou ?? 'mudo'}`);
+  });
 const ordem = () => tocadas.map(({ fonte }) => fonte);
 const avisar = (sinal: Sinal, qual = tocadas.length - 1) => tocadas[qual]!.avisar(sinal);
 const passar = (ms: number) => vi.advanceTimersByTime(ms);
@@ -32,6 +38,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   tocadas = [];
   recusadas = [];
+  contados = [];
   calar = vi.fn<() => void>();
   sequencia = criarSequencia<string>(calar);
 });
@@ -182,5 +189,77 @@ describe('quem nunca avisa o fim não trava a frase', () => {
     }
 
     expect(ordem()).toEqual(['gravada']);
+  });
+});
+
+describe('conta quem falou e quem ficou mudo', () => {
+  it('uma vez por item, com a fonte que tocou de verdade', () => {
+    recusadas = ['gravada'];
+    tocar(['gravada', 'embarcada'], ['quero']);
+    expect(contados).toEqual([]);
+
+    avisar('tocando');
+    avisar('tocando');
+    avisar('fim');
+    passar(PAUSA_ENTRE_PALAVRAS_MS);
+    // Curto demais para avisar que começou.
+    avisar('fim');
+
+    expect(contados).toEqual(['0:embarcada', '1:quero']);
+  });
+
+  it('o item sem nenhuma fonte fica mudo, e a frase segue', () => {
+    recusadas = ['gravada', 'sistema'];
+    tocar(['gravada', 'sistema'], ['quero']);
+    avisar('tocando');
+
+    expect(contados).toEqual(['0:mudo', '1:quero']);
+  });
+
+  it('quem nunca responde só fica mudo depois da última fonte', () => {
+    tocar(['gravada', 'sistema']);
+    passar(ESPERA_MS);
+    expect(contados).toEqual([]);
+
+    passar(ESPERA_MS);
+    expect(contados).toEqual(['0:mudo']);
+  });
+
+  it.each([
+    { nome: 'um toque novo', interromper: () => tocar(['agua']) },
+    { nome: 'parar', interromper: () => sequencia.parar() },
+  ])('$nome não apaga um silêncio que já deu para perceber', ({ interromper }) => {
+    tocar(['suco']);
+    passar(SILENCIO_PERCEBIDO_MS);
+    interromper();
+
+    expect(contados).toEqual(['0:mudo']);
+  });
+
+  it('interromper antes disso, depois de tocar ou na pausa não conta como mudo', () => {
+    tocar(['suco']);
+    passar(SILENCIO_PERCEBIDO_MS - 1);
+    tocar(['agua'], ['quero']);
+    avisar('tocando');
+    passar(SILENCIO_PERCEBIDO_MS);
+    sequencia.parar();
+    tocar(['eu'], ['quero']);
+    avisar('fim');
+    sequencia.parar();
+    passar(60_000);
+    sequencia.parar();
+
+    expect(contados).toEqual(['0:agua', '0:eu']);
+  });
+
+  it('o som novo é pedido antes de contar o anterior', () => {
+    tocar(['suco']);
+    passar(SILENCIO_PERCEBIDO_MS);
+    let jaPedidas: string[] = [];
+    sequencia.tocar([['antigo']], tocarFonte, () => (jaPedidas = ordem()));
+    passar(SILENCIO_PERCEBIDO_MS);
+    tocar(['novo']);
+
+    expect(jaPedidas.at(-1)).toBe('novo');
   });
 });

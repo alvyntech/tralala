@@ -4,33 +4,11 @@
  * aparelho.
  */
 
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-import { drizzle } from 'drizzle-orm/expo-sqlite/driver';
-import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 import { expect, it } from 'vitest';
 
-import { paraExpo } from './banco-em-memoria';
-
-const PASTA = resolve(import.meta.dirname, '../../../drizzle');
-const journal = JSON.parse(readFileSync(resolve(PASTA, 'meta/_journal.json'), 'utf8')) as {
-  entries: { idx: number; when: number; tag: string; breakpoints: boolean }[];
-};
-const migrations = Object.fromEntries(
-  journal.entries.map(({ idx, tag }) => [
-    `m${String(idx).padStart(4, '0')}`,
-    readFileSync(resolve(PASTA, `${tag}.sql`), 'utf8'),
-  ]),
-);
-
-/** Aplica as migrations até a de número `ultima`, inclusive. */
-const migrarAte = (sqlite: DatabaseSync, ultima: number) =>
-  migrate(drizzle(paraExpo(sqlite)), {
-    journal: { entries: journal.entries.filter(({ idx }) => idx <= ultima) },
-    migrations,
-  });
+import { migrarAte } from './migrar-ate';
 
 /** O que a versão antiga mostrava: os visíveis, pela `ordem`, sem buraco. */
 const VISIVEIS_ANTES =

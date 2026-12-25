@@ -10,10 +10,8 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Directory, File, Paths } from 'expo-file-system';
 
+import { PASTA_DE_AUDIOS, PASTA_DE_FOTOS } from '@/domain/midia';
 import { novoId } from '@/lib/id';
-
-const PASTA_DE_FOTOS = 'cartoes/fotos';
-const PASTA_DE_AUDIOS = 'cartoes/audios';
 
 function garantirPasta(caminho: string): Directory {
   const pasta = new Directory(Paths.document, caminho);
@@ -68,15 +66,4 @@ export async function escolherFoto(origem: OrigemDaFoto): Promise<string | null>
 /** Guarda o áudio recém-gravado dentro do app. */
 export function guardarAudio(uriTemporaria: string): string {
   return guardar(uriTemporaria, PASTA_DE_AUDIOS, 'm4a');
-}
-
-/** Apaga um arquivo de mídia do cartão. Silencioso se já não existir. */
-export function apagarMidia(uri: string | null | undefined): void {
-  if (!uri) return;
-  try {
-    const arquivo = new File(uri);
-    if (arquivo.exists) arquivo.delete();
-  } catch {
-    // Arquivo já removido pelo sistema: nada a fazer.
-  }
 }

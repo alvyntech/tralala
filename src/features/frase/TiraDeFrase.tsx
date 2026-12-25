@@ -141,6 +141,7 @@ function TiraDeFraseBase({ aoFalarFrase }: TiraDeFraseProps) {
                 <View style={{ width: medida.desenho, height: medida.desenho }}>
                   <Ilustracao
                     arte={cartao.arte}
+                    conceito={cartao.conceito}
                     categoria={cartao.categoria}
                     rotulo={cartao.rotulo}
                     comCirculo={false}

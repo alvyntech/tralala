@@ -15,6 +15,13 @@
       "when": 1798182328161,
       "tag": "0001_posicao_do_cartao",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798183685293,
+      "tag": "0002_caminho_relativo_da_midia",
+      "breakpoints": true
     }
   ]
 }

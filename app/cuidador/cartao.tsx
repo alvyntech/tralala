@@ -9,7 +9,7 @@
  * real — o cuidador precisa ver o que a criança vai ver antes de salvar.
  */
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
@@ -22,12 +22,14 @@ import {
 } from '@/design-system/components';
 import { estiloDaCategoria } from '@/design-system/categorias';
 import { borda, raio } from '@/design-system/tokens';
+import { apagarMidia } from '@/data/midia';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import { lugarDoCartao } from '@/domain/grade';
 import type { Cartao, FonteDaArte, Voz } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { Pagina } from '@/features/cuidador/components/Pagina';
-import { apagarMidia, escolherFoto } from '@/features/cuidador/midia';
+import { escolherFoto } from '@/features/cuidador/midia';
+import { criarRascunhoDeMidia, edicaoDoCartao } from '@/features/cuidador/rascunho-de-midia';
 import { useGravacaoDeVoz } from '@/features/cuidador/useGravacaoDeVoz';
 import { falar, reproduzirGravacao } from '@/features/fala/servico-de-fala';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
@@ -62,15 +64,13 @@ export default function TelaDeCartao() {
   const [voz, setVoz] = useState<Voz>(cartaoExistente?.voz ?? { tipo: 'sintetizada' });
   const gravacao = useGravacaoDeVoz();
 
-  // A gravação que o cartão da criança usa agora só é apagada depois de salvar.
-  // Apagar antes deixaria o cartão mudo se o cuidador saísse sem salvar.
-  const gravacaoSalva = cartaoExistente?.voz.tipo === 'gravada' ? cartaoExistente.voz.uri : null;
-  const descartarGravacao = useCallback(
-    (anterior: Voz) => {
-      if (anterior.tipo === 'gravada' && anterior.uri !== gravacaoSalva) apagarMidia(anterior.uri);
-    },
-    [gravacaoSalva],
-  );
+  // Nenhum arquivo é apagado durante a edição: quem decide é o rascunho, ao
+  // salvar ou ao sair da tela.
+  const [rascunho] = useState(criarRascunhoDeMidia);
+  useEffect(() => {
+    rascunho.abrir();
+    return () => rascunho.fechar();
+  }, [rascunho]);
 
   const categoria = cartaoExistente?.categoria ?? prancha?.categoria ?? 'personalizados';
   const editandoDoCatalogo = Boolean(cartaoExistente && !cartaoExistente.personalizado);
@@ -87,36 +87,28 @@ export default function TelaDeCartao() {
 
   const trocarFoto = useCallback(async (origem: 'camera' | 'galeria') => {
     const uri = await escolherFoto(origem);
-    if (!uri) return;
-    setArte((atual) => {
-      if (atual.tipo === 'foto') apagarMidia(atual.uri);
-      return { tipo: 'foto', uri };
-    });
-  }, []);
+    if (uri && rascunho.acrescentar(uri)) setArte({ tipo: 'foto', uri });
+  }, [rascunho]);
 
   const gravarOuParar = useCallback(async () => {
     if (gravacao.gravando) {
       const uri = await gravacao.parar();
-      if (uri) {
-        setVoz((atual) => {
-          descartarGravacao(atual);
-          return { tipo: 'gravada', uri };
-        });
-      }
+      if (uri && rascunho.acrescentar(uri)) setVoz({ tipo: 'gravada', uri });
       return;
     }
     await gravacao.comecar();
-  }, [gravacao, descartarGravacao]);
+  }, [gravacao, rascunho]);
 
   const salvar = useCallback(() => {
     const texto = rotulo.trim();
     if (texto.length === 0 || !prancha) return;
 
     if (cartaoExistente) {
-      pranchaRepo.editarCartao(cartaoExistente.id, { rotulo: texto, arte, voz });
-      if (gravacaoSalva && (voz.tipo !== 'gravada' || voz.uri !== gravacaoSalva)) {
-        apagarMidia(gravacaoSalva);
-      }
+      pranchaRepo.editarCartao(
+        cartaoExistente.id,
+        edicaoDoCartao(cartaoExistente, { rotulo: texto, arte, voz }),
+      );
+      rascunho.aoSalvar(cartaoExistente, { arte, voz });
       recarregarPranchas();
     } else {
       const novoId = pranchaRepo.criarCartao({
@@ -128,6 +120,7 @@ export default function TelaDeCartao() {
         voz,
         personalizado: true,
       });
+      rascunho.aoSalvar(null, { arte, voz });
       recarregarPranchas();
 
       // O cartão novo vai para o fim e pode cair numa página que não é a que
@@ -149,7 +142,7 @@ export default function TelaDeCartao() {
     cartaoExistente,
     arte,
     voz,
-    gravacaoSalva,
+    rascunho,
     conceitosEmUso,
     capacidade,
     recarregarPranchas,
@@ -168,9 +161,9 @@ export default function TelaDeCartao() {
           text: 'Apagar',
           style: 'destructive',
           onPress: () => {
+            pranchaRepo.apagarCartao(cartaoExistente.id);
             if (cartaoExistente.arte.tipo === 'foto') apagarMidia(cartaoExistente.arte.uri);
             if (cartaoExistente.voz.tipo === 'gravada') apagarMidia(cartaoExistente.voz.uri);
-            pranchaRepo.apagarCartao(cartaoExistente.id);
             recarregarPranchas();
             router.back();
           },
@@ -208,6 +201,7 @@ export default function TelaDeCartao() {
             <View className="w-full flex-1 items-center justify-center">
               <Ilustracao
                 arte={artePrevia}
+                conceito={cartaoExistente?.conceito}
                 categoria={categoria}
                 rotulo={rotulo || '?'}
               />
@@ -258,10 +252,9 @@ export default function TelaDeCartao() {
           {arte.tipo === 'foto' ? (
             <BotaoAcao
               intencao="fantasma"
-              onPress={() => {
-                apagarMidia(arte.uri);
-                setArte({ tipo: 'ilustracao', conceito: cartaoExistente?.conceito ?? '' });
-              }}
+              onPress={() =>
+                setArte({ tipo: 'ilustracao', conceito: cartaoExistente?.conceito ?? '' })
+              }
             >
               Remover foto
             </BotaoAcao>
@@ -287,10 +280,7 @@ export default function TelaDeCartao() {
               </BotaoAcao>
               <BotaoAcao
                 intencao="fantasma"
-                onPress={() => {
-                  descartarGravacao(voz);
-                  setVoz({ tipo: 'sintetizada' });
-                }}
+                onPress={() => setVoz({ tipo: 'sintetizada' })}
               >
                 Usar a voz do aparelho
               </BotaoAcao>

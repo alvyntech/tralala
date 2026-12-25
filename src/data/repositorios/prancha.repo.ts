@@ -12,6 +12,7 @@ import { db } from '../db/client';
 import { ajustes, cartoes, pranchas } from '../db/schema';
 import { paraCartao, paraGrade } from '../mapeadores';
 import { proximaPosicao, remapearCartoes, resolverGrade, separarPosicoes } from '@/domain/grade';
+import { paraCaminhoRelativo } from '@/domain/midia';
 import { novoId } from '@/lib/id';
 import type {
   Cartao,
@@ -107,13 +108,13 @@ export interface NovoCartao {
 
 function colunasDeArte(arte: FonteDaArte) {
   return arte.tipo === 'foto'
-    ? { arteTipo: 'foto' as const, arteUri: arte.uri }
+    ? { arteTipo: 'foto' as const, arteUri: paraCaminhoRelativo(arte.uri) }
     : { arteTipo: 'ilustracao' as const, arteUri: null };
 }
 
 function colunasDeVoz(voz: Voz | undefined) {
   return voz?.tipo === 'gravada'
-    ? { vozTipo: 'gravada' as const, vozUri: voz.uri }
+    ? { vozTipo: 'gravada' as const, vozUri: paraCaminhoRelativo(voz.uri) }
     : { vozTipo: 'sintetizada' as const, vozUri: null };
 }
 

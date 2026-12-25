@@ -30,10 +30,9 @@ export interface ResultadoDoToque {
 function falarCartao(cartao: Cartao): void {
   const { velocidadeVoz, tomVoz } = useApp.getState().ajustes;
 
-  if (cartao.voz.tipo === 'gravada') {
-    reproduzirGravacao(cartao.voz.uri);
-    return;
-  }
+  // Arquivo que sumiu já chega aqui como voz do aparelho: a conferência é ao
+  // carregar a prancha, não no toque.
+  if (cartao.voz.tipo === 'gravada' && reproduzirGravacao(cartao.voz.uri)) return;
   falar(cartao.rotulo, { velocidade: velocidadeVoz, tom: tomVoz });
 }
 

@@ -16,6 +16,7 @@ import type {
   Voz,
 } from '@/domain/tipos';
 import type { AjustesLinha, CartaoLinha, PerfilLinha } from './db/schema';
+import { uriDaMidia, uriSeExistir } from './midia';
 
 const CATEGORIAS_VALIDAS: readonly Categoria[] = [
   'necessidades',
@@ -29,16 +30,22 @@ function paraCategoria(valor: string): Categoria {
   return CATEGORIAS_VALIDAS.includes(valor as Categoria) ? (valor as Categoria) : 'personalizados';
 }
 
+/**
+ * Foto ou gravação cujo arquivo sumiu vira o desenho do conceito e a voz do
+ * aparelho: o cartão nunca fica mudo. A referência continua no banco.
+ */
 function paraArte(linha: CartaoLinha): FonteDaArte {
   if (linha.arteTipo === 'foto' && linha.arteUri) {
-    return { tipo: 'foto', uri: linha.arteUri };
+    const uri = uriSeExistir(linha.arteUri);
+    if (uri) return { tipo: 'foto', uri };
   }
   return { tipo: 'ilustracao', conceito: linha.conceito };
 }
 
 function paraVoz(linha: CartaoLinha): Voz {
   if (linha.vozTipo === 'gravada' && linha.vozUri) {
-    return { tipo: 'gravada', uri: linha.vozUri };
+    const uri = uriSeExistir(linha.vozUri);
+    if (uri) return { tipo: 'gravada', uri };
   }
   return { tipo: 'sintetizada' };
 }
@@ -62,7 +69,7 @@ export function paraPerfil(linha: PerfilLinha): Perfil {
   return {
     id: linha.id,
     nome: linha.nome,
-    avatar: linha.avatar,
+    avatar: linha.avatar && uriDaMidia(linha.avatar),
     criadoEm: linha.criadoEm,
   };
 }

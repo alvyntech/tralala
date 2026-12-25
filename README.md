@@ -36,6 +36,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | `npm test` | Roda os testes (Vitest, em Node, sem simulador) |
 | `npm run db:generate` | Gera as migrations depois de mexer no schema |
 | `npm run licencas` | Refaz a tela de licenças depois de mudar as dependências |
+| `npm run icones` | Refaz os PNG do ícone e da abertura a partir dos SVG de `assets/brand/` |
 
 > Os 27 cartões originais falam com áudio embarcado ([origem e licença](assets/voz/README.md)).
 > Cartões novos sem gravação usam o motor nativo do aparelho. **No simulador do iOS

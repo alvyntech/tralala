@@ -1,8 +1,26 @@
 /**
- * Quando a cortina de abertura sai da frente da prancha.
+ * A abertura: as medidas da tela e quando a cortina sai da frente da prancha.
  *
- * Fica fora do componente para a regra ser testável sem simulador.
+ * Fica fora dos componentes para ser testável sem simulador.
  */
+
+/** O azul da marca. O mesmo do ícone e da abertura nativa, para a troca não piscar. */
+export const FUNDO_DA_ABERTURA = '#1C2A4A';
+
+/**
+ * As medidas da marca, em dp. A abertura nativa é uma imagem de tamanho fixo no
+ * centro da tela. Para o desenho não pular quando a cortina assume, estas medidas
+ * precisam ser as mesmas em todo aparelho: são as que cabem numa tela de 360 dp,
+ * e só diminuem em tela mais estreita que essa.
+ *
+ * Mudou uma delas ou o desenho das peças? `npm test -- -u abertura-nativa` e
+ * depois `npm run icones`.
+ */
+export const LARGURA_DAS_PECAS = 316;
+export const LARGURA_DO_WORDMARK = 187;
+
+/** Entre as peças e o wordmark. O desenho das peças já tem folga própria embaixo. */
+export const ESPACO_ENTRE_AS_MARCAS = 16;
 
 /**
  * O máximo que a criança espera pela animação. Com os 140 ms da saída, cabe no

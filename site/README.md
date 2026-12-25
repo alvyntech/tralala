@@ -9,7 +9,7 @@ A página pública, em <https://tralala.alvyntech.com>. HTML e CSS escritos à m
 | `estilo.css` | As cores repetem `src/design-system/tokens.ts` e `categorias.ts` |
 | `desenhos/` | Os desenhos dos cartões, exportados do app. Não edite à mão |
 | `marca.svg` | Cópia de `assets/brand/tralala-linha-unica.svg` |
-| `icone.svg`, `icone-180.png` | O último “a” da marca, para a aba e a tela de início |
+| `icone.svg`, `icone-180.png` | O ícone do app, para a aba e a tela de início. Saem de `npm run icones`: não edite à mão |
 | `compartilhar.png` | A imagem de quando alguém manda o link, 1200 × 630 |
 | `fontes/` | Nunito, com a licença OFL |
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Android: o desenho cabe no círculo de 66/108 que nenhuma máscara corta (raio 313). O fundo é a cor em app.json. -->
+  <g transform="translate(512 512) scale(4.4) translate(-51.5 -54)" fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13,21 V87" stroke="#8FC7E8"/>
+    <g transform="translate(31 0)" stroke="#F5C258">
+      <path d="M13,64 A23,23 0 1,0 59,64 A23,23 0 1,0 13,64"/>
+      <path d="M59,41 V87"/>
+    </g>
+  </g>
+</svg>

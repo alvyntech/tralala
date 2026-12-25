@@ -11,8 +11,32 @@ const ausentes = new Set<string>();
 /** O teste muda a `uri` para imitar o iPhone trocando a pasta do app de lugar. */
 export const Paths = { document: { uri: 'file:///app-1/Documents/' } };
 
+type Pedaco = string | { readonly uri: string };
+const juntar = (pedacos: readonly Pedaco[]): string =>
+  pedacos
+    .map((pedaco) => (typeof pedaco === 'string' ? pedaco : pedaco.uri.replace(/\/+$/, '')))
+    .join('/');
+
+export class Directory {
+  readonly exists = true;
+  readonly uri: string;
+
+  constructor(...pedacos: Pedaco[]) {
+    this.uri = juntar(pedacos);
+  }
+}
+
 export class File {
-  constructor(readonly uri: string) {}
+  readonly uri: string;
+
+  constructor(...pedacos: Pedaco[]) {
+    this.uri = juntar(pedacos);
+  }
+
+  copy(destino: File): void {
+    if (!this.exists) throw new Error(`Não existe: ${this.uri}`);
+    ausentes.delete(destino.uri);
+  }
 
   get exists(): boolean {
     return !ausentes.has(this.uri);

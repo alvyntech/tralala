@@ -2,9 +2,11 @@
  * Hub do modo cuidador.
  *
  * O resumo de hoje vem primeiro, antes de qualquer menu: é a única informação
- * que o cuidador abre o app para ver. O resto é navegação.
+ * que o cuidador abre o app para ver. Logo depois vem o cartão novo com foto, que
+ * ele costuma fazer com pressa e uma mão só. O resto é navegação.
  */
 
+import { useCallback } from 'react';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
@@ -16,6 +18,9 @@ import {
   Texto,
 } from '@/design-system/components';
 import { Pagina } from '@/features/cuidador/components/Pagina';
+import { deixarFotoNova } from '@/features/cuidador/foto-nova';
+import type { OrigemDaFoto } from '@/features/cuidador/midia';
+import { useEscolhaDeFoto } from '@/features/cuidador/useEscolhaDeFoto';
 import { useResumos } from '@/features/cuidador/useResumos';
 import { diagnosticoDeVoz } from '@/features/fala/servico-de-fala';
 import { useApp } from '@/stores/app.store';
@@ -25,6 +30,19 @@ export default function TelaDoCuidador() {
   const perfil = useApp((estado) => estado.perfil);
   const resumos = useResumos();
   const voz = diagnosticoDeVoz();
+  const { escolher, emCurso } = useEscolhaDeFoto();
+
+  // A tela do cartão só abre com a foto na mão: cancelar a câmera deixa o adulto
+  // aqui, sem nada para desfazer.
+  const novoCartao = useCallback(
+    async (origem: OrigemDaFoto) => {
+      const uri = await escolher(origem);
+      if (!uri) return;
+      deixarFotoNova(uri);
+      router.push('/cuidador/cartao');
+    },
+    [escolher, router],
+  );
 
   return (
     <Pagina>
@@ -66,6 +84,27 @@ export default function TelaDoCuidador() {
         >
           Ver resumos e últimos 7 dias
         </BotaoAcao>
+      </Secao>
+
+      <Secao titulo="Faltou uma palavra?">
+        <View className="flex-row flex-wrap gap-2">
+          <BotaoAcao
+            intencao="principal"
+            onPress={() => void novoCartao('camera')}
+            carregando={emCurso === 'camera'}
+            desabilitado={emCurso !== null}
+          >
+            Novo cartão com foto
+          </BotaoAcao>
+          <BotaoAcao
+            onPress={() => void novoCartao('galeria')}
+            carregando={emCurso === 'galeria'}
+            desabilitado={emCurso !== null}
+            rotuloAcessivel="Novo cartão com foto da galeria"
+          >
+            Da galeria
+          </BotaoAcao>
+        </View>
       </Secao>
 
       <Secao titulo="Acompanhar">

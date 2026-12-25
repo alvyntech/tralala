@@ -1,9 +1,12 @@
 # Tralalá — notas para quem for mexer no código
 
 App de CAA para crianças não falantes. Antes de mudar qualquer coisa, leia
-`docs/prd-tralala-v6.md` — a maioria das decisões estranhas do código é
+`docs/prd-tralala-v7.md` — a maioria das decisões estranhas do código é
 requisito, não gosto. A §1 diz para quem o app existe; ela é o critério de
-decisão de tudo o que vem depois.
+decisão de tudo o que vem depois. A história que deu origem ao app está na §1 da
+v6. No resto, onde as duas versões divergem, vale a v7.
+
+Antes de reabrir uma decisão que parece estranha, procure em `docs/adr/`.
 
 ## Stack fixada
 
@@ -17,19 +20,19 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
 ## Regras que não podem ser quebradas
 
 1. **Fala antes de gravar.** Em `useToqueNoCartao.ts`, `falarCartao()` roda antes
-   de qualquer escrita no banco. Meta do PRD §9: começar a voz em < 150 ms.
+   de qualquer escrita no banco. Meta do PRD v7 §5: começar a voz em < 150 ms.
 2. **Posição do cartão é sagrada.** O lugar vem da coluna `posicao`. Nenhum
    componente reordena, filtra por relevância, preenche espaço vazio ou "melhora"
    a disposição. Cartão oculto guarda o lugar, e girar a tela não muda a grade.
 3. **Registro por dia, nunca só total.** `uso_diario` tem PK
    `(perfil, conceito, dia)` e só informa o cuidador: nunca decide se um cartão
-   fala. Todo cartão fala sempre (PRD v7, RF05). Se o adulto desligar a voz ao
+   fala. Todo cartão fala sempre (PRD v7, RF05, e ADR 0001). Se o adulto desligar a voz ao
    tocar (RF06), ele fala pela frase.
    **Conceito é chave**: nunca renomeie nem apague um conceito — isso solta o
    histórico e o desenho da palavra que a criança já usa (PRD v7 §6).
-4. **Nenhuma tela de venda no modo criança** (MO7). A v1 não vende nada; oferta
+4. **Nenhuma tela de venda no modo criança** (RF05; MO7 na v6). A v1 não vende nada; oferta
    futura, só dentro de `app/cuidador/`, atrás da barreira parental.
-5. **Nada sai do aparelho sozinho** (RF24). Sem analytics, sem SDK de marketing.
+5. **Nada sai do aparelho sozinho** (PRD v7 §6; RF24 na v6). Sem analytics, sem SDK de marketing.
    Export só pela folha de compartilhamento, acionada pelo cuidador.
 6. **Animação curta ou nenhuma.** Nada passa de 240 ms; no modo criança, 140 ms.
    `lib/movimento.ts` desliga tudo quando o sistema ou o cuidador pedem.

@@ -10,6 +10,7 @@ import { CATALOGO } from '@/domain/catalogo';
 import { ladoDoCartao, type Bordas } from '@/domain/grade';
 import { letraDoRotulo } from '@/domain/rotulo';
 import type { FormatoGrade } from '@/domain/tipos';
+import { AMOSTRA } from '@/features/cuidador/amostra';
 import { ALTURA_DAS_BARRAS, cartaoEmPe, espacoDoRotulo, formatosDoAparelho } from '../medidas';
 
 const bordas = (top: number, bottom: number, lado = 0): Bordas => ({
@@ -107,6 +108,22 @@ describe('o rótulo no cartão', () => {
       expect(entrelinha).toBeLessThanOrEqual(espacoLivre.altura);
     });
     expect(espacoLivre.altura).toBeLessThanOrEqual(cartao.height / 2);
+  });
+
+  it.each<[number, number, Bordas]>([
+    [360, 640, bordas(24, 48)],
+    [390, 844, bordas(47, 34)],
+    [430, 932, bordas(59, 34)],
+    [820, 1180, bordas(24, 20)],
+  ])('em %i x %i, a letra da amostra muda a cada tamanho, em toda grade', (width, height, borda_) => {
+    const tela = { width, height };
+    formatosDoAparelho(tela, borda_).concat('2x3').forEach((formato) => {
+      const livre = espacoDoRotulo(cartaoEmPe(formato, tela, borda_), borda.cartaoGrande, false);
+      const tamanhos = [letras.normal, letras.grande, letras.maior].map(
+        (desejado) => letraDoRotulo(AMOSTRA.rotulo, desejado, livre).tamanho,
+      );
+      expect(tamanhos).toEqual([letras.normal, letras.grande, letras.maior]);
+    });
   });
 
   it('a amostra dos ajustes é a mesma com o aparelho em pé ou deitado', () => {

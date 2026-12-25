@@ -46,6 +46,10 @@ describe.each([
     expect(razao(cores.tinta, superficie.cartao)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('o convite da tira de frase vazia, também sobre branco', () => {
+    expect(razao(cores.tintaFraca, superficie.cartao)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it.each(categorias)('o nome da prancha aberta: %s', (categoria) => {
     const { forte, sobreForte } = coresDaCategoria(categoria, altoContraste);
     expect(razao(sobreForte, forte)).toBeGreaterThanOrEqual(4.5);

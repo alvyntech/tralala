@@ -60,9 +60,10 @@ function CartaoDeFalaBase({
   const espessura = altoContraste ? borda.cartaoGrande : borda.cartao;
   // A letra ampliada do sistema entra na conta aqui, e não no `Text`: assim ela
   // cresce até onde a palavra cabe, em vez de empurrar o desenho para fora.
+  // A letra reduzida do sistema não vale: o rótulo não desce dos 22 px do PRD.
   const letra = letraDoRotulo(
     cartao.rotulo,
-    letras[tamanhoDoTexto] * fontScale,
+    letras[tamanhoDoTexto] * Math.max(1, fontScale),
     espacoDoRotulo({ width: largura, height: altura }, espessura, rotuloAoLado),
   );
   const semMovimento = useMovimentoReduzido();

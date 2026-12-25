@@ -13,28 +13,14 @@ import { Pressable, View } from 'react-native';
 import { Secao, Superficie, Texto } from '@/design-system/components';
 import { contraste, superficie } from '@/design-system/tokens';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
-import { DEFINICAO_POR_CONCEITO } from '@/domain/catalogo';
 import { TAMANHOS_DO_TEXTO } from '@/domain/rotulo';
-import type { Cartao, TamanhoDoTexto } from '@/domain/tipos';
+import type { TamanhoDoTexto } from '@/domain/tipos';
 import { falarCartao, pararFala } from '@/features/fala/servico-de-fala';
 import { CartaoDeFala } from '@/features/prancha/components/CartaoDeFala';
 import { useTamanhoDoCartao } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
 import { Switch } from '@ui/switch';
-
-/** Um cartão original curto: em cartão pequeno, ainda mostra a letra crescer. */
-const AMOSTRA: Cartao = {
-  id: 'amostra',
-  conceito: 'agua',
-  rotulo: DEFINICAO_POR_CONCEITO.get('agua')?.rotulo ?? 'QUERO ÁGUA',
-  categoria: 'necessidades',
-  arte: { tipo: 'ilustracao', conceito: 'agua' },
-  voz: { tipo: 'sintetizada' },
-  posicao: 0,
-  oculto: false,
-  basico: true,
-  personalizado: false,
-};
+import { AMOSTRA } from '../amostra';
 
 const NOME_DO_TAMANHO: Record<TamanhoDoTexto, string> = {
   normal: 'Normal',

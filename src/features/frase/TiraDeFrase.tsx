@@ -144,7 +144,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
           // a tira crescer, e a prancha andaria no primeiro toque.
           <Texto
             tom="apoio"
-            cor={altoContraste ? 'fracaContraste' : 'tenue'}
+            cor={altoContraste ? 'fracaContraste' : 'fraca'}
             numberOfLines={2}
           >
             Toque para montar a frase

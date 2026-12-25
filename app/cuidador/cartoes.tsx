@@ -25,6 +25,7 @@ import {
 } from '@/design-system/components';
 import { estiloDaCategoria } from '@/design-system/categorias';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
+import { conceitoDoDesenho } from '@/domain/catalogo';
 import { lugarDoCartao, type LugarDoCartao } from '@/domain/grade';
 import type { Cartao, Prancha } from '@/domain/tipos';
 import { fontesDaVoz, type FonteDaVoz } from '@/domain/voz';
@@ -73,7 +74,7 @@ function LinhaDeCartao({
       >
         <Ilustracao
           arte={cartao.arte}
-          conceito={cartao.conceito}
+          conceito={conceitoDoDesenho(cartao)}
           categoria={cartao.categoria}
           rotulo={cartao.rotulo}
           comCirculo={false}

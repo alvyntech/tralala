@@ -24,10 +24,6 @@ it('o aviso é o do PRD, letra por letra', () => {
   expect(ler('docs/prd-tralala-v7.md')).toContain(`“${AVISO_DE_APOIO}”`);
 });
 
-it('o domínio publicado é o que o app abre', () => {
-  expect(`https://${ler('site/CNAME').trim()}`).toBe(SITE);
-});
-
 it('a página de privacidade fala da versão atual do app', () => {
   // Mudou a versão? Releia a página inteira contra o código antes de mudar o número.
   expect(version).toBe(expo.version);

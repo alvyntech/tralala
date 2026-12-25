@@ -114,11 +114,18 @@ export function conceitoDoDesenho({
   return personalizado ? '' : conceito;
 }
 
+/** Se o cartão ainda diz o que o catálogo diz. O adulto pode mudar o texto. */
+export function temRotuloOriginal(conceito: Conceito, rotulo: string): boolean {
+  return DEFINICAO_POR_CONCEITO.get(conceito)?.rotulo === rotulo.trim();
+}
+
 /**
- * Como um conceito é narrado nos resumos. Cartão personalizado não está no
- * catálogo, então cai no rótulo em caixa baixa: "pediu CHUPETA" vira
- * `usou o cartão CHUPETA`.
+ * Como um conceito é narrado nos resumos. A frase do catálogo só vale para o rótulo
+ * original: num cartão que hoje diz QUERO SUCO, "pediu água" seria uma palavra que a
+ * criança não disse. Ele e o cartão da família entram pelo rótulo: `usou o cartão
+ * CHUPETA`.
  */
 export function fraseDoConceito(conceito: Conceito, rotulo: string): string {
-  return DEFINICAO_POR_CONCEITO.get(conceito)?.frase ?? `usou o cartão ${rotulo}`;
+  const daPalavra = temRotuloOriginal(conceito, rotulo) && DEFINICAO_POR_CONCEITO.get(conceito);
+  return daPalavra ? daPalavra.frase : `usou o cartão ${rotulo.trim()}`;
 }

@@ -33,6 +33,8 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
    Export só pela folha de compartilhamento, acionada pelo cuidador.
 6. **Animação curta ou nenhuma.** Nada passa de 240 ms; no modo criança, 140 ms.
    `lib/movimento.ts` desliga tudo quando o sistema ou o cuidador pedem.
+   Única exceção, a abertura (`src/screens/`): dura até 1200 ms, sai ao toque e só
+   segue o movimento reduzido do sistema, porque roda antes de o banco abrir.
 
 ## Convenções
 

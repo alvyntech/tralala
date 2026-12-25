@@ -28,6 +28,33 @@ const PRANCHAS = borda.controle + 6 + 10 + toque.minimo;
 
 export const ALTURA_DAS_BARRAS = FRASE + PAGINAS + PRANCHAS;
 
+/** A coluna do lado, com páginas e pranchas, no celular deitado. */
+export const LARGURA_DA_COLUNA = 216;
+
+const ALTURA_BAIXA = 500;
+/** Todo celular deitado passa disto. Com menos, a coluna espremeria os cartões. */
+const LARGURA_PARA_A_COLUNA = 500;
+
+/**
+ * Como as barras ficam em volta da grade. A grade não muda: são sempre as mesmas
+ * linhas e colunas.
+ *
+ * - `empilhado`: frase, páginas e pranchas acima e abaixo dos cartões.
+ * - `com-coluna`: celular deitado. Sobra largura e falta altura, e três linhas de
+ *   cartão teriam uns 44 dp cada num celular comum, menos que o mínimo de toque.
+ *   Páginas e pranchas vão para uma coluna do lado.
+ * - `janela-pequena`: o app em meia tela de um celular pequeno. É mais larga que
+ *   alta, mas a coluna tomaria mais da metade dela, e sumiriam os desenhos e a frase.
+ *   As barras ficam empilhadas, menos a das páginas, que vai em pé ao lado da grade:
+ *   por cima, deixaria os cartões com menos de 20 dp de altura.
+ */
+export type ArranjoDaTela = 'empilhado' | 'com-coluna' | 'janela-pequena';
+
+export function arranjoDaTela({ width, height }: Tela): ArranjoDaTela {
+  if (width <= height || height >= ALTURA_BAIXA) return 'empilhado';
+  return width >= LARGURA_PARA_A_COLUNA ? 'com-coluna' : 'janela-pequena';
+}
+
 /** O maior indicador de início do iPhone. */
 const RODAPE_DO_CELULAR = 34;
 

@@ -219,6 +219,46 @@ it('com voz e a frase cheia, a fala já responde: não há aviso', () => {
   expect(useFrase.getState().avisosDeCheia).toBe(0);
 });
 
+describe('quando gravar o uso falha', () => {
+  const semEspaco = () => {
+    throw new Error('SQLITE_FULL');
+  };
+  beforeEach(() => {
+    const { ajustes } = useApp.getState();
+    useApp.setState({ ajustes: { ...ajustes, vozAoTocar: false } });
+  });
+
+  it('o cartão entra na frase, que é por onde a criança fala', () => {
+    dubles.registrarToque.mockImplementationOnce(semEspaco);
+    expect(() => criarToqueNoCartao()(cartaoDe('agua'))).not.toThrow();
+    expect(useFrase.getState().cartoes.map(({ conceito }) => conceito)).toEqual(['agua']);
+    expect(dubles.vibrar).toHaveBeenCalledTimes(1);
+  });
+
+  it('com a frase cheia, o aviso aparece', () => {
+    dubles.registrarToque.mockImplementationOnce(semEspaco);
+    useFrase.setState({ cartoes: ['eu', 'quero', 'mais', 'agua'].map(cartaoDe) });
+    expect(() => criarToqueNoCartao()(cartaoDe('dor'))).not.toThrow();
+    expect(useFrase.getState().avisosDeCheia).toBe(1);
+  });
+
+  it('a frase inteira fala, e o erro não escapa', () => {
+    dubles.registrarFraseMontada.mockImplementationOnce(semEspaco);
+    useFrase.setState({ cartoes: ['eu', 'quero'].map(cartaoDe) });
+    expect(falarFraseInteira).not.toThrow();
+    expect(dubles.ordem).toEqual(['audio:eu.mp3']);
+  });
+});
+
+it('grava o uso por último, com o cartão já na frase', () => {
+  let naFrase = 0;
+  dubles.registrarToque.mockImplementationOnce(
+    () => void (naFrase = useFrase.getState().cartoes.length),
+  );
+  criarToqueNoCartao()(cartaoDe('agua'));
+  expect(naFrase).toBe(1);
+});
+
 describe('a frase inteira', () => {
   const montar = (...conceitos: string[]) =>
     useFrase.setState({ cartoes: conceitos.map(cartaoDe) });

@@ -358,6 +358,27 @@ describe('cartão mudo', () => {
   });
 });
 
+describe('qual voz do aparelho fala', () => {
+  const rede = { language: 'pt-BR', identifier: 'pt-br-x-afs-network' };
+  const local = { language: 'pt-BR', identifier: 'pt-br-x-afs-local' };
+  const dePortugal = { language: 'pt-PT', identifier: 'pt-pt-x-jfb-local' };
+  const ingles = { language: 'en-US', identifier: 'en-us-x-tpf-local' };
+
+  it.each([
+    ['a local, mesmo depois da de rede na lista', [ingles, rede, local], local],
+    ['a do Brasil antes da de Portugal', [dePortugal, local], local],
+    ['a de Portugal, se a do Brasil depende da internet', [rede, dePortugal], dePortugal],
+    ['a de rede, na falta de outra', [ingles, rede], rede],
+  ])('%s', async (_, vozes, esperada) => {
+    som.vozes.mockResolvedValue(vozes);
+    await fala.prepararFala();
+    fala.falarCartao(doSistema, opcoes);
+
+    expect(som.avisosDoSistema).toMatchObject({ voice: esperada.identifier });
+    expect(useSom.getState().semVozEmPortugues).toBe(false);
+  });
+});
+
 describe('voz em português que falta', () => {
   const semVoz = () => useSom.getState().semVozEmPortugues;
 

@@ -84,3 +84,8 @@ export function gerarCsv(dados: DadosDoCsv): string {
 export function nomeDoArquivoCsv(geradoEm: DataISO): string {
   return `tralala-uso-${geradoEm}.csv`;
 }
+
+/** Reconhece um CSV de qualquer dia, para o anterior poder ser apagado. */
+export function ehArquivoCsv(nome: string): boolean {
+  return /^tralala-uso-.*\.csv$/.test(nome);
+}

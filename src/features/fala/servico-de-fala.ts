@@ -33,6 +33,7 @@ import * as Speech from 'expo-speech';
 
 import type { Conceito } from '@/domain/tipos';
 import {
+  escolherVoz,
   fontesDaVoz,
   ritmoDoAudioEmbarcado,
   type CartaoFalado,
@@ -109,12 +110,9 @@ export async function prepararFala(): Promise<void> {
   );
 
   try {
-    const vozes = await Speech.getAvailableVoicesAsync();
-    const emPtBr = vozes.find((voz) => /^pt[-_]BR$/i.test(voz.language));
-    const emPt = vozes.find((voz) => /^pt/i.test(voz.language));
-    vozEscolhida = (emPtBr ?? emPt)?.identifier;
+    vozEscolhida = escolherVoz(await Speech.getAvailableVoicesAsync())?.identifier;
     // Vale também para a lista que chega atrasada: ela corrige o aviso.
-    definirSemVozEmPortugues(!(emPtBr ?? emPt));
+    definirSemVozEmPortugues(vozEscolhida === undefined);
   } catch {
     definirSemVozEmPortugues(true);
   } finally {

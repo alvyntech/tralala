@@ -19,6 +19,7 @@ import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import * as usoRepo from '@/data/repositorios/uso.repo';
 import { prepararPrimeiraAbertura } from '@/data/seed';
 import type { Ajustes, Conceito, Perfil, Prancha } from '@/domain/tipos';
+import { useSom } from './som.store';
 
 interface EstadoDoApp {
   readonly pronto: boolean;
@@ -35,6 +36,8 @@ interface EstadoDoApp {
   recarregarAjustes: () => void;
   recarregarPerfis: () => void;
   trocarPerfil: (perfilId: string) => void;
+  /** Leva tudo o que é dele. Se for o que está em uso, passa para o mais antigo. */
+  apagarPerfil: (perfilId: string) => void;
   dispensarPalavrasNovas: () => void;
   /** Registra o toque. Chamado DEPOIS de falar — nunca antes. */
   contabilizarToque: (conceito: Conceito) => void;
@@ -85,6 +88,17 @@ export const useApp = create<EstadoDoApp>((set, get) => ({
     perfilRepo.definirPerfilAtivo(perfilId);
     ajustesRepo.garantirAjustes(perfilId);
     set(carregarTudo(perfilId));
+    // O aviso é de um cartão da outra criança.
+    useSom.getState().dispensarCartaoMudo();
+  },
+
+  apagarPerfil: (id) => {
+    perfilRepo.apagarPerfil(id);
+    const [maisAntigo] = perfilRepo.listarPerfis();
+    // Trocar sem precisar abriria a prancha de uma criança com os cartões de outra,
+    // e os toques dela iriam para o registro errado.
+    if (id === get().perfilId && maisAntigo) get().trocarPerfil(maisAntigo.id);
+    else get().recarregarPerfis();
   },
 
   dispensarPalavrasNovas: () => {

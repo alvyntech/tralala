@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "expo lint .",
     "test": "vitest run",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "licencas": "node scripts/gerar-licencas.mjs"
   },
   "dependencies": {
     "@expo/html-elements": "^0.12.5",

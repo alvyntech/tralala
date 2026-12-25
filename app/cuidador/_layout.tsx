@@ -51,6 +51,8 @@ export default function LayoutDoCuidador() {
       <Stack.Screen name="perfil" options={{ title: 'Perfil da criança' }} />
       <Stack.Screen name="registro" options={{ title: 'Registro' }} />
       <Stack.Screen name="copia" options={{ title: 'Guardar e restaurar' }} />
+      <Stack.Screen name="sobre" options={{ title: 'Sobre o Tralalá' }} />
+      <Stack.Screen name="licencas" options={{ title: 'Licenças' }} />
     </Stack>
   );
 }

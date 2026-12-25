@@ -1,0 +1,180 @@
+/**
+ * Voz ao tocar, alto contraste, tamanho do texto e movimento (PRD v7, RF06).
+ *
+ * A amostra é o cartão da prancha, no tamanho que ele tem lá, e lê os mesmos
+ * ajustes. Ela vem antes dos controles para o adulto ver o efeito sem sair daqui.
+ * Tocar nela não conta como uso nem entra na frase: o registro é da criança.
+ */
+
+import { useCallback } from 'react';
+import * as Haptics from 'expo-haptics';
+import { Pressable, View } from 'react-native';
+
+import { Secao, Superficie, Texto } from '@/design-system/components';
+import { contraste, superficie } from '@/design-system/tokens';
+import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
+import { TAMANHOS_DO_TEXTO } from '@/domain/rotulo';
+import type { TamanhoDoTexto } from '@/domain/tipos';
+import { falarCartao, pararFala } from '@/features/fala/servico-de-fala';
+import { CartaoDeFala } from '@/features/prancha/components/CartaoDeFala';
+import { useTamanhoDoCartao } from '@/features/prancha/useGradeAtual';
+import { useApp } from '@/stores/app.store';
+import { Switch } from '@ui/switch';
+import { AMOSTRA } from '../amostra';
+
+const NOME_DO_TAMANHO: Record<TamanhoDoTexto, string> = {
+  normal: 'Normal',
+  grande: 'Grande',
+  maior: 'Maior',
+};
+
+function falarAmostra(): void {
+  const { velocidadeVoz, tomVoz } = useApp.getState().ajustes;
+  falarCartao(AMOSTRA, { velocidade: velocidadeVoz, tom: tomVoz });
+}
+
+/** O mesmo que a prancha faz no toque, sem contar o uso nem montar frase. */
+function tocarNaAmostra(): void {
+  if (useApp.getState().ajustes.vozAoTocar) falarAmostra();
+  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+}
+
+function LigaDesliga({
+  titulo,
+  descricao,
+  ligado,
+  aoMudar,
+}: {
+  titulo: string;
+  descricao: string;
+  ligado: boolean;
+  aoMudar: (ligado: boolean) => void;
+}) {
+  return (
+    <Superficie>
+      <View className="flex-row items-center gap-4">
+        <View className="flex-1">
+          <Texto tom="corpo" className="font-bold">
+            {titulo}
+          </Texto>
+          <Texto tom="apoio" className="mt-1">
+            {descricao}
+          </Texto>
+        </View>
+        <Switch value={ligado} onValueChange={aoMudar} accessibilityLabel={titulo} />
+      </View>
+    </Superficie>
+  );
+}
+
+/** Lado a lado, para caber junto da amostra. */
+function Tamanho({
+  nome,
+  selecionado,
+  onPress,
+}: {
+  nome: string;
+  selecionado: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected: selecionado }}
+      accessibilityLabel={`Tamanho do texto: ${nome}`}
+      className={`min-h-toque flex-1 items-center justify-center rounded-campo border-2 px-1 ${
+        selecionado ? 'border-nucleo bg-nucleo-suave' : 'border-linha bg-card'
+      }`}
+    >
+      <Texto tom="corpo" className="font-bold">
+        {nome}
+      </Texto>
+    </Pressable>
+  );
+}
+
+export interface AjustesSensoriaisProps {
+  /** Grava e recarrega os ajustes, para a amostra mudar na hora. */
+  readonly aplicar: (acao: () => void) => void;
+}
+
+export function AjustesSensoriais({ aplicar }: AjustesSensoriaisProps) {
+  const perfilId = useApp((estado) => estado.perfilId);
+  const ajustes = useApp((estado) => estado.ajustes);
+  const { width, height } = useTamanhoDoCartao();
+
+  const mudarVozAoTocar = useCallback(
+    (ligada: boolean) => {
+      aplicar(() => ajustesRepo.definirVozAoTocar(perfilId, ligada));
+      if (ligada) falarAmostra();
+      else pararFala();
+    },
+    [aplicar, perfilId],
+  );
+
+  return (
+    <Secao titulo="Voz e tela">
+      <View className="gap-3">
+        <View
+          className="flex-row items-center gap-3 rounded-painel p-2"
+          style={{ backgroundColor: (ajustes.altoContraste ? contraste : superficie).papel }}
+        >
+          <View style={{ width, height }}>
+            <CartaoDeFala
+              cartao={AMOSTRA}
+              aoTocar={tocarNaAmostra}
+              largura={width}
+              altura={height}
+            />
+          </View>
+          <Texto tom="apoio" className="flex-1">
+            É assim que a criança vê o cartão. Toque nele para testar. Este toque não
+            entra no registro.
+          </Texto>
+        </View>
+
+        <View>
+          <Texto tom="corpo" className="font-bold">
+            Tamanho do texto
+          </Texto>
+          <Texto tom="apoio" className="mt-1">
+            Muda só a palavra, nunca o cartão. A palavra que não cabe fica um pouco menor.
+          </Texto>
+          <View className="mt-2 flex-row gap-2">
+            {TAMANHOS_DO_TEXTO.map((tamanho) => (
+              <Tamanho
+                key={tamanho}
+                nome={NOME_DO_TAMANHO[tamanho]}
+                selecionado={ajustes.tamanhoDoTexto === tamanho}
+                onPress={() =>
+                  aplicar(() => ajustesRepo.definirTamanhoDoTexto(perfilId, tamanho))
+                }
+              />
+            ))}
+          </View>
+        </View>
+        <LigaDesliga
+          titulo="Alto contraste"
+          descricao="Deixa o texto e as bordas da prancha mais fortes. Cada categoria continua com a sua cor."
+          ligado={ajustes.altoContraste}
+          aoMudar={(valor) => aplicar(() => ajustesRepo.definirAltoContraste(perfilId, valor))}
+        />
+        <LigaDesliga
+          titulo="Voz ao tocar"
+          descricao="Desligada, o cartão só vibra e entra na frase. A criança ainda ouve tudo quando toca na frase ou no ▶."
+          ligado={ajustes.vozAoTocar}
+          aoMudar={mudarVozAoTocar}
+        />
+        <LigaDesliga
+          titulo="Desligar as animações"
+          descricao="O app já anima pouquíssimo. Ligue isto se qualquer movimento distrair a criança do cartão."
+          ligado={ajustes.reduzirMovimento}
+          aoMudar={(valor) =>
+            aplicar(() => ajustesRepo.definirReduzirMovimento(perfilId, valor))
+          }
+        />
+      </View>
+    </Secao>
+  );
+}

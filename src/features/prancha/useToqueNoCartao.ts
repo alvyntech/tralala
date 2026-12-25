@@ -11,6 +11,10 @@
  *
  * Todo cartão fala sempre (PRD v7, RF05). Este caminho não consulta plano, data
  * de instalação nem histórico de uso — e não deve voltar a consultar.
+ *
+ * A única exceção é o adulto desligar a voz ao tocar, para uma criança que se
+ * incomoda com o som (RF06). O resto do toque acontece igual, e o cartão continua
+ * falando pela frase, quando ela quiser.
  */
 
 import { useState } from 'react';
@@ -51,13 +55,16 @@ export function criarToqueNoCartao(): (cartao: Cartao) => void {
     if (id === cartao.id && agora - instante < tokensDeToque.debounceMs) return;
     ultimoToque = { id: cartao.id, instante: agora };
 
-    falarSomente(cartao);
+    const { vozAoTocar } = useApp.getState().ajustes;
+    if (vozAoTocar) falarSomente(cartao);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     useApp.getState().contabilizarToque(cartao.conceito);
 
-    const { cartoes, limite, acrescentar } = useFrase.getState();
+    const { cartoes, limite, acrescentar, avisarCheia } = useFrase.getState();
     if (cartoes.length < limite) acrescentar(cartao);
+    // Sem voz e sem lugar na frase, o toque pareceria não ter funcionado.
+    else if (!vozAoTocar) avisarCheia();
   };
 }
 

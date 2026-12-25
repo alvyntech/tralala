@@ -13,7 +13,7 @@ import { Directory, File, Paths, type FileHandle } from 'expo-file-system';
 import { copyAsync } from 'expo-file-system/legacy';
 
 import { apagarMidia, garantirPasta, uriSeExistir } from './midia';
-import { AJUSTES_PADRAO, paraCategoria, paraGrade } from './mapeadores';
+import { AJUSTES_PADRAO, paraCategoria, paraGrade, paraTamanhoDoTexto } from './mapeadores';
 import { caminhosDeMidia, lerTudo, substituirTudo } from './repositorios/copia.repo';
 import { listarPerfis, perfilAtivoId } from './repositorios/perfil.repo';
 import { listarPranchas } from './repositorios/prancha.repo';
@@ -238,6 +238,9 @@ function lerAparelho({ agora, versaoDoApp, ladoMenorDaTela }: OrigemDaCopia) {
         tomVoz: linha?.tomVoz ?? Math.round(AJUSTES_PADRAO.tomVoz * 100),
         tamanhoDaFrase: linha?.tamanhoDaFrase ?? AJUSTES_PADRAO.tamanhoDaFrase,
         reduzirMovimento: linha?.reduzirMovimento ?? AJUSTES_PADRAO.reduzirMovimento,
+        vozAoTocar: linha?.vozAoTocar ?? AJUSTES_PADRAO.vozAoTocar,
+        altoContraste: linha?.altoContraste ?? AJUSTES_PADRAO.altoContraste,
+        tamanhoDoTexto: paraTamanhoDoTexto(linha?.tamanhoDoTexto),
       };
     }),
     usoDiario: banco.usoDiario,

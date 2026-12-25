@@ -7,7 +7,16 @@
  */
 
 import { borda, espaco, toque } from '@/design-system/tokens';
-import { TABLET, formatosQueCabem, ladoMenor, type Bordas, type Tela } from '@/domain/grade';
+import {
+  TABLET,
+  formatosQueCabem,
+  ladoMenor,
+  tamanhoDoCartao,
+  type Bordas,
+  type MedidasDaPrancha,
+  type Tela,
+} from '@/domain/grade';
+import type { EspacoDoRotulo } from '@/domain/rotulo';
 import type { FormatoGrade } from '@/domain/tipos';
 
 /** `TiraDeFrase`: my-2 do controle, o controle e a linha. */
@@ -38,10 +47,39 @@ function bordasEmPe(tela: Tela, bordas: Bordas): Bordas {
   };
 }
 
+const medidasEmPe = (tela: Tela, bordas: Bordas): MedidasDaPrancha => ({
+  bordas: bordasEmPe(tela, bordas),
+  barras: ALTURA_DAS_BARRAS,
+  espaco: espaco.sm,
+});
+
 export function formatosDoAparelho(tela: Tela, bordas: Bordas): FormatoGrade[] {
-  return formatosQueCabem(
-    tela,
-    { bordas: bordasEmPe(tela, bordas), barras: ALTURA_DAS_BARRAS, espaco: espaco.sm },
-    toque.cartao,
-  );
+  return formatosQueCabem(tela, medidasEmPe(tela, bordas), toque.cartao);
+}
+
+/** O tamanho do cartão com o aparelho em pé, para a amostra dos ajustes. */
+export function cartaoEmPe(formato: FormatoGrade, tela: Tela, bordas: Bordas): Tela {
+  const emPe = { width: ladoMenor(tela), height: Math.max(tela.width, tela.height) };
+  return tamanhoDoCartao(formato, emPe, medidasEmPe(tela, bordas));
+}
+
+/** `CartaoDeFala`: p-1 em volta do desenho e do rótulo. */
+const RESPIRO_DO_CARTAO = espaco.xs;
+/** `CartaoDeFala`: a largura mínima do rótulo ao lado do desenho. */
+export const LARGURA_MINIMA_AO_LADO = 80;
+
+/** Duas linhas com os 22 px que o PRD pede. */
+const DUAS_LINHAS = 50;
+
+/**
+ * Onde o rótulo pode ficar dentro do cartão. Embaixo, ele fica com até metade da
+ * altura: o desenho é o que a criança lê, e a letra maior não pode expulsá-lo. No
+ * cartão baixo do celular pequeno, passa um pouco da metade para chegar aos 22 px.
+ */
+export function espacoDoRotulo(cartao: Tela, espessura: number, aoLado: boolean): EspacoDoRotulo {
+  const largura = cartao.width - 2 * (espessura + RESPIRO_DO_CARTAO);
+  const altura = cartao.height - 2 * (espessura + RESPIRO_DO_CARTAO);
+  return aoLado
+    ? { largura: Math.max(LARGURA_MINIMA_AO_LADO, largura - altura), altura }
+    : { largura, altura: Math.max(altura / 2, Math.min(DUAS_LINHAS, altura * 0.6)) };
 }

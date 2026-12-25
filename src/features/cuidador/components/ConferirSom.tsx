@@ -145,6 +145,7 @@ export function AvisoDeCartaoMudo() {
  */
 export function TesteDeSom() {
   const temAviso = useSom((estado) => estado.cartaoMudo !== null);
+  const vozAoTocar = useApp((estado) => estado.ajustes.vozAoTocar);
   const [testou, setTestou] = useState(false);
 
   if (temAviso && !testou) return null;
@@ -152,7 +153,11 @@ export function TesteDeSom() {
   return (
     <Secao
       titulo="Som"
-      descricao="O app não consegue ver o volume do aparelho. Se a criança tocar e nada sair, teste aqui."
+      descricao={
+        vozAoTocar
+          ? 'O app não consegue ver o volume do aparelho. Se a criança tocar e nada sair, teste aqui.'
+          : 'A voz ao tocar está desligada nos ajustes: o cartão só fala pela frase. Para testar o volume, toque aqui.'
+      }
     >
       {testou ? (
         <PerguntaSeOuviu aoOuvir={() => setTestou(false)} />

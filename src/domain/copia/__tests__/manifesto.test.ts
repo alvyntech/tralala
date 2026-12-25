@@ -40,6 +40,9 @@ const minima = () => ({
         tomVoz: 100,
         tamanhoDaFrase: 4,
         reduzirMovimento: false,
+        vozAoTocar: false,
+        altoContraste: true,
+        tamanhoDoTexto: 'maior',
       },
     ],
     usoDiario: [{ perfilId: 'p', conceito: 'avo', data: '2026-08-01', toques: 2 }],
@@ -60,6 +63,21 @@ it('aceita a mínima, e o campo que não conhece fica de fora', () => {
   expect(lida).toEqual(minima());
 });
 
+it('a cópia feita antes dos ajustes sensoriais ganha o padrão deles', () => {
+  const antiga: Solta = minima();
+  const ajustes = antiga.tabelas.ajustes[0];
+  delete ajustes.vozAoTocar;
+  delete ajustes.altoContraste;
+  delete ajustes.tamanhoDoTexto;
+
+  expect(lerManifesto(antiga).tabelas.ajustes[0]).toEqual({
+    ...ajustes,
+    vozAoTocar: true,
+    altoContraste: false,
+    tamanhoDoTexto: 'normal',
+  });
+});
+
 it.each<[string, (copia: Solta) => void]>([
   ['data que não existe', (c) => (c.tabelas.usoDiario[0].data = '2026-02-30')],
   ['instante inválido', (c) => (c.criadaEm = 'ontem')],
@@ -72,6 +90,8 @@ it.each<[string, (copia: Solta) => void]>([
   ['categoria desconhecida', (c) => (c.tabelas.pranchas[0].categoria = 'x')],
   ['grade desconhecida', (c) => (c.tabelas.ajustes[0].grade = '9x9')],
   ['velocidade que emudece a voz', (c) => (c.tabelas.ajustes[0].velocidadeVoz = 0)],
+  ['tamanho de texto desconhecido', (c) => (c.tabelas.ajustes[0].tamanhoDoTexto = 'x')],
+  ['voz ao tocar nula', (c) => (c.tabelas.ajustes[0].vozAoTocar = null)],
   ['campo faltando', (c) => delete c.tabelas.cartoes[0].rotulo],
   ['tabela faltando', (c) => delete c.tabelas.marcas],
   ['tabela que não é lista', (c) => (c.tabelas.perfis = {})],

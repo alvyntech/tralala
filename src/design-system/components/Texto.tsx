@@ -38,6 +38,9 @@ const estiloDoTexto = tva({
       atencao: 'text-atencao',
       perigo: 'text-perigo',
       inverso: 'text-white',
+      /** Na prancha, com o alto contraste ligado. */
+      contraste: 'text-tinta-contraste',
+      fracaContraste: 'text-tinta-fraca-contraste',
     },
     centralizado: {
       true: 'text-center',

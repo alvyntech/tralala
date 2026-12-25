@@ -7,6 +7,7 @@
 
 import { conceitoDoDesenho } from '@/domain/catalogo';
 import { FORMATOS_DISPONIVEIS } from '@/domain/grade';
+import { TAMANHOS_DO_TEXTO } from '@/domain/rotulo';
 import { VELOCIDADE_PADRAO } from '@/domain/voz';
 import type {
   Ajustes,
@@ -15,6 +16,7 @@ import type {
   FonteDaArte,
   Perfil,
   PreferenciaGrade,
+  TamanhoDoTexto,
   Voz,
 } from '@/domain/tipos';
 import type { AjustesLinha, CartaoLinha, PerfilLinha } from './db/schema';
@@ -80,6 +82,10 @@ export function paraGrade(valor: string | undefined): PreferenciaGrade {
   return FORMATOS_DISPONIVEIS.find((formato) => formato === valor) ?? 'auto';
 }
 
+export function paraTamanhoDoTexto(valor: string | undefined): TamanhoDoTexto {
+  return TAMANHOS_DO_TEXTO.find((tamanho) => tamanho === valor) ?? 'normal';
+}
+
 export function paraAjustes(linha: AjustesLinha, pinDefinido: boolean): Ajustes {
   return {
     grade: paraGrade(linha.grade),
@@ -88,15 +94,25 @@ export function paraAjustes(linha: AjustesLinha, pinDefinido: boolean): Ajustes 
     tomVoz: linha.tomVoz / 100,
     tamanhoDaFrase: linha.tamanhoDaFrase,
     reduzirMovimento: linha.reduzirMovimento,
+    vozAoTocar: linha.vozAoTocar,
+    altoContraste: linha.altoContraste,
+    tamanhoDoTexto: paraTamanhoDoTexto(linha.tamanhoDoTexto),
     pinDefinido,
   };
 }
 
+/**
+ * O mesmo que os padrões das colunas: vale para o perfil que ainda não tem linha.
+ * O que um perfil novo começa ligando está em `criarAjustes`.
+ */
 export const AJUSTES_PADRAO: Ajustes = {
   grade: 'auto',
   velocidadeVoz: VELOCIDADE_PADRAO,
   tomVoz: 1,
   tamanhoDaFrase: 4,
   reduzirMovimento: false,
+  vozAoTocar: true,
+  altoContraste: false,
+  tamanhoDoTexto: 'normal',
   pinDefinido: false,
 };

@@ -152,7 +152,10 @@ function montarAndroid(): void {
   bento = criarPerfilComCatalogo('Bento');
   mudarGrade(bento, '3x4', CELULAR);
   ajustesRepo.definirVelocidadeVoz(bento, 0.7);
-  ajustesRepo.definirReduzirMovimento(bento, true);
+  ajustesRepo.definirReduzirMovimento(bento, false);
+  ajustesRepo.definirVozAoTocar(bento, false);
+  ajustesRepo.definirAltoContraste(bento, true);
+  ajustesRepo.definirTamanhoDoTexto(bento, 'maior');
   definirAvatar(bento, midia('cartoes/fotos/bento.png', new Uint8Array([4, 5])));
   useApp.getState().trocarPerfil(bento);
 }
@@ -219,10 +222,40 @@ describe('de um Android para um iPhone', () => {
     expect(useApp.getState()).toMatchObject({
       perfilId: bento,
       perfil: { nome: 'Bento' },
-      ajustes: { grade: '3x4', velocidadeVoz: 0.7, reduzirMovimento: true },
+      ajustes: {
+        grade: '3x4',
+        velocidadeVoz: 0.7,
+        reduzirMovimento: false,
+        vozAoTocar: false,
+        altoContraste: true,
+        tamanhoDoTexto: 'maior',
+      },
     });
     expect(useFrase.getState().cartoes).toEqual([]);
     expect(nativo.pararFala).toHaveBeenCalled();
+  });
+
+  it('a cópia feita antes dos ajustes sensoriais restaura com o padrão deles', async () => {
+    pacote = comManifesto(await exportar(), (m) =>
+      m.tabelas.ajustes.forEach((ajustes: Solto) => {
+        delete ajustes.vozAoTocar;
+        delete ajustes.altoContraste;
+        delete ajustes.tamanhoDoTexto;
+      }),
+    );
+    montarIphone();
+    await restaurarCopia(await abrirCopia(receber(pacote), CELULAR));
+
+    expect(useApp.getState()).toMatchObject({
+      perfilId: bento,
+      ajustes: {
+        velocidadeVoz: 0.7,
+        reduzirMovimento: false,
+        vozAoTocar: true,
+        altoContraste: false,
+        tamanhoDoTexto: 'normal',
+      },
+    });
   });
 
   it('guardar não muda o aparelho', async () => {
@@ -608,6 +641,9 @@ it('toda coluna do banco está na cópia', () => {
       'tomVoz',
       'tamanhoDaFrase',
       'reduzirMovimento',
+      'vozAoTocar',
+      'altoContraste',
+      'tamanhoDoTexto',
     ],
     usoDiario: ['perfilId', 'conceito', 'data', 'toques'],
     frasesDiarias: ['perfilId', 'data', 'frases'],

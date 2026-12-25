@@ -28,6 +28,7 @@ const dubles = vi.hoisted(() => {
     registrarFraseMontada: vi.fn(() => void ordem.push('grava:frase')),
     avisarDoReprodutor: (_situacao: object): void => undefined,
     pausar: vi.fn(),
+    vibrar: vi.fn(async () => undefined),
     listarPranchas: vi.fn(),
   };
 });
@@ -54,7 +55,7 @@ vi.mock('expo-asset', () => ({
 }));
 vi.mock('expo-file-system', () => ({}));
 vi.mock('expo-haptics', () => ({
-  impactAsync: vi.fn(async () => undefined),
+  impactAsync: dubles.vibrar,
   ImpactFeedbackStyle: { Light: 'light' },
 }));
 
@@ -108,7 +109,7 @@ beforeEach(() => {
   dubles.ordem.length = 0;
   dubles.tocarAudio.mockImplementation(() => void dubles.ordem.push(`audio:${dubles.fonte}`));
   dubles.listarPranchas.mockReturnValue(pranchas);
-  useFrase.setState({ cartoes: [], limite: 4 });
+  useFrase.setState({ cartoes: [], limite: 4, avisosDeCheia: 0 });
   useApp.getState().iniciar();
 });
 afterEach(() => vi.useRealTimers());
@@ -176,6 +177,46 @@ it('ignora a repetição no mesmo cartão, mas não o toque em outro', () => {
     'audio:quero.mp3',
     'audio:quero.mp3',
   ]);
+});
+
+describe('com a voz ao tocar desligada', () => {
+  beforeEach(() => {
+    const { ajustes } = useApp.getState();
+    useApp.setState({ ajustes: { ...ajustes, vozAoTocar: false } });
+  });
+
+  it('o toque não fala, mas vibra, conta o uso e entra na frase', () => {
+    criarToqueNoCartao()(cartaoDe('agua'));
+
+    expect(dubles.ordem).toEqual(['grava:agua']);
+    expect(dubles.speak).not.toHaveBeenCalled();
+    expect(dubles.vibrar).toHaveBeenCalledTimes(1);
+    expect(useFrase.getState().cartoes.map(({ conceito }) => conceito)).toEqual(['agua']);
+    expect(useFrase.getState().avisosDeCheia).toBe(0);
+  });
+
+  it('a frase continua falando', () => {
+    criarToqueNoCartao()(cartaoDe('agua'));
+    falarFraseInteira();
+
+    expect(dubles.ordem).toEqual(['grava:agua', 'audio:agua.mp3']);
+  });
+
+  it('com a frase cheia, avisa sem som e ainda conta o uso', () => {
+    useFrase.setState({ cartoes: ['eu', 'quero', 'mais', 'agua'].map(cartaoDe) });
+    criarToqueNoCartao()(cartaoDe('dor'));
+
+    expect(dubles.ordem).toEqual(['grava:dor']);
+    expect(useFrase.getState()).toMatchObject({ avisosDeCheia: 1 });
+    expect(useFrase.getState().cartoes).toHaveLength(4);
+  });
+});
+
+it('com voz e a frase cheia, a fala já responde: não há aviso', () => {
+  useFrase.setState({ cartoes: ['eu', 'quero', 'mais', 'agua'].map(cartaoDe) });
+  criarToqueNoCartao()(cartaoDe('dor'));
+
+  expect(useFrase.getState().avisosDeCheia).toBe(0);
 });
 
 describe('a frase inteira', () => {

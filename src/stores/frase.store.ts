@@ -14,9 +14,12 @@ interface EstadoDaFrase {
   readonly cartoes: readonly Cartao[];
   /** Limite vindo dos ajustes; o padrão do PRD (V0-4) é 4. */
   readonly limite: number;
+  /** Sobe a cada toque que não coube em silêncio. A tira mostra um sinal. */
+  readonly avisosDeCheia: number;
 
   definirLimite: (limite: number) => void;
   acrescentar: (cartao: Cartao) => void;
+  avisarCheia: () => void;
   /** RF04: apagar o último. */
   apagarUltimo: () => void;
   /** RF04: limpar a tira inteira. */
@@ -26,6 +29,7 @@ interface EstadoDaFrase {
 export const useFrase = create<EstadoDaFrase>((set, get) => ({
   cartoes: [],
   limite: 4,
+  avisosDeCheia: 0,
 
   definirLimite: (limite) => set({ limite }),
 
@@ -34,6 +38,8 @@ export const useFrase = create<EstadoDaFrase>((set, get) => ({
     if (cartoes.length >= limite) return;
     set({ cartoes: [...cartoes, cartao] });
   },
+
+  avisarCheia: () => set(({ avisosDeCheia }) => ({ avisosDeCheia: avisosDeCheia + 1 })),
 
   apagarUltimo: () => {
     const { cartoes } = get();

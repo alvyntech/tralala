@@ -17,7 +17,7 @@ import {
 import { novoId } from '@/lib/id';
 import { db } from './db/client';
 import { cartoes, perfis, pranchas } from './db/schema';
-import { garantirAjustes } from './repositorios/ajustes.repo';
+import { criarAjustes, garantirAjustes } from './repositorios/ajustes.repo';
 import { jaRecebeuPalavrasNovas, marcarEntrega } from './repositorios/palavras-novas.repo';
 import { definirPerfilAtivo, listarPerfis, perfilAtivoId } from './repositorios/perfil.repo';
 
@@ -140,7 +140,7 @@ export function prepararPrimeiraAbertura(): string {
     const id = novoId();
     db.insert(perfis).values({ id, nome: '' }).run();
     semearCatalogo(id);
-    garantirAjustes(id);
+    criarAjustes(id);
     definirPerfilAtivo(id);
     return id;
   }
@@ -170,6 +170,6 @@ export function criarPerfilComCatalogo(nome: string): string {
   const id = novoId();
   db.insert(perfis).values({ id, nome }).run();
   semearCatalogo(id);
-  garantirAjustes(id);
+  criarAjustes(id);
   return id;
 }

@@ -19,7 +19,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { BotaoAcao, Texto } from '@/design-system/components';
 import { duracao } from '@/design-system/tokens';
-import { conferirPin } from '@/data/repositorios/ajustes.repo';
+import { conferirPin, sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
 import { useApp } from '@/stores/app.store';
 
 const TAMANHO_DO_PIN = 4;
@@ -63,6 +63,24 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
       setDigitado('');
     },
     [aoLiberar],
+  );
+
+  // Logo na abertura, o aparelho pode ainda não ter dito que existe um PIN, e um link
+  // traz a barreira direto para a tela. Confere de novo antes de abrir: a pergunta de
+  // número não pode valer no lugar do PIN.
+  const responder = useCallback(
+    async (numero: number) => {
+      if (numero !== desafio.alvo) {
+        setDesafio(sortearDesafio());
+        return;
+      }
+      if (await sincronizarEstadoDoPin().catch(() => false)) {
+        useApp.getState().recarregarAjustes();
+        return;
+      }
+      aoLiberar();
+    },
+    [desafio.alvo, aoLiberar],
   );
 
   const digitar = useCallback(
@@ -159,9 +177,7 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
               {desafio.opcoes.map((numero) => (
                 <Pressable
                   key={numero}
-                  onPress={() =>
-                    numero === desafio.alvo ? aoLiberar() : setDesafio(sortearDesafio())
-                  }
+                  onPress={() => void responder(numero)}
                   accessibilityRole="button"
                   accessibilityLabel={String(numero)}
                   className="h-16 w-16 items-center justify-center rounded-controle border-2 border-linha bg-card active:bg-muted"

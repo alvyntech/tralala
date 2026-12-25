@@ -1,13 +1,35 @@
 /**
  * Modo cuidador.
  *
- * Tudo aqui já passou pela barreira parental (RF12). Nenhuma destas telas é
- * alcançável do modo criança sem passar por ela.
+ * Nenhuma destas telas aparece antes da barreira parental (RF12), venha o caminho do
+ * ⚙ ou de um link `tralala://cuidador/...`. Sem a resposta do adulto, nada é
+ * montado: a prancha volta para a frente com a barreira por cima. Assim a criança
+ * nunca fica presa numa tela sem saída.
  */
 
-import { Stack } from 'expo-router';
+import { useCallback } from 'react';
+import { View } from 'react-native';
+import { Stack, useFocusEffect, useRouter } from 'expo-router';
+
+import { usePorta } from '@/stores/porta.store';
 
 export default function LayoutDoCuidador() {
+  const router = useRouter();
+  const liberado = usePorta((estado) => estado.porta === 'aberta');
+  const avisar = usePorta((estado) => estado.avisar);
+
+  // No foco, e não na montagem: esta área pode já existir atrás da prancha, com a
+  // porta fechada, e voltar para a frente pelo botão de voltar do Android.
+  useFocusEffect(
+    useCallback(() => {
+      if (liberado) return;
+      avisar('chegou-ao-cuidador');
+      router.dismissTo('/');
+    }, [liberado, avisar, router]),
+  );
+
+  if (!liberado) return <View className="flex-1 bg-papel" />;
+
   return (
     <Stack
       screenOptions={{

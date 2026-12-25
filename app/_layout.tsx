@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { ScrollView } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -32,7 +32,19 @@ void SplashNativa.preventAutoHideAsync();
 
 function FalhaAoAbrir({ mensagem }: { mensagem: string }) {
   return (
-    <View className="flex-1 items-center justify-center gap-3 bg-papel px-8">
+    // Rola porque o erro do banco pode trazer a consulta inteira. Centralizado e sem
+    // rolagem, ele empurraria para fora da tela o aviso de não desinstalar.
+    <ScrollView
+      className="flex-1 bg-papel"
+      contentContainerStyle={{
+        flexGrow: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 12,
+        paddingHorizontal: 32,
+        paddingVertical: 48,
+      }}
+    >
       <Texto tom="titulo" centralizado>
         Não deu para abrir o Tralalá
       </Texto>
@@ -47,7 +59,7 @@ function FalhaAoAbrir({ mensagem }: { mensagem: string }) {
       <Texto tom="legenda" centralizado>
         {mensagem}
       </Texto>
-    </View>
+    </ScrollView>
   );
 }
 

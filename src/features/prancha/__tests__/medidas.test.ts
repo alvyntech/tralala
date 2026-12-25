@@ -80,9 +80,10 @@ describe('arranjoDaTela', () => {
       const naFrase = livre - 5 * espaco.sm - 2 * toque.confortavel - toque.minimo;
       expect(cartaoDaFrase(8, naFrase).desenho, `${width} dp`).toBeGreaterThan(0);
 
+      // Sem a coluna, a barra de páginas em pé (`w-16`) tira largura da grade.
       const cartao = tamanhoDoCartao(
         '2x3',
-        { width: livre, height: 310 },
+        { width: livre - (comColuna ? 0 : 64), height: 310 },
         { bordas: bordas(0, 0), barras: 74, espaco: espaco.sm },
       );
       expect(cartao.width, `${width} dp`).toBeGreaterThan(80 + 2 * (borda.cartaoGrande + 4));

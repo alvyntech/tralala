@@ -2,7 +2,7 @@
  * Schema do banco local — SQLite é a fonte de verdade (PRD §8, local-first).
  *
  * A hierarquia é `perfil → prancha → cartao`, como o PRD pede. A nuvem, quando
- * existir, faz backup e entitlement; nada aqui depende dela.
+ * existir, faz backup; nada aqui depende dela.
  *
  * Este arquivo não importa nada do resto do app de propósito: o `drizzle-kit`
  * lê ele em Node, fora do Metro, e não resolve os aliases `@/`.
@@ -11,7 +11,7 @@
 import { sql } from 'drizzle-orm';
 import { index, integer, primaryKey, sqliteTable, text, unique } from 'drizzle-orm/sqlite-core';
 
-/** Perfil da criança (RF15). Múltiplos perfis são recurso de assinatura (MO4). */
+/** Perfil da criança (RF15). Qualquer família pode ter vários. */
 export const perfis = sqliteTable('perfis', {
   id: text('id').primaryKey(),
   nome: text('nome').notNull().default(''),
@@ -126,8 +126,11 @@ export const ajustes = sqliteTable('ajustes', {
 });
 
 /**
- * Entitlement em cache local (RF18). Linha única, `id = 1`.
- * Vale para o aparelho inteiro, não por perfil — a assinatura é da família.
+ * Sobra da assinatura simulada. A v1 não lê nem escreve aqui: o lançamento é
+ * gratuito (PRD v7, RF05).
+ *
+ * A tabela fica porque tirá-la do schema geraria um `DROP TABLE`, e isso
+ * apagaria os dados de quem já instalou o app.
  */
 export const plano = sqliteTable('plano', {
   id: integer('id').primaryKey().default(1),
@@ -135,7 +138,6 @@ export const plano = sqliteTable('plano', {
   assinaturaAtiva: integer('assinatura_ativa', { mode: 'boolean' }).notNull().default(false),
   renovaEm: text('renova_em'),
   pagamentoFalhouEm: text('pagamento_falhou_em'),
-  /** Última sincronização com a loja. Só informativo; offline nunca bloqueia. */
   sincronizadoEm: text('sincronizado_em'),
 });
 
@@ -154,4 +156,3 @@ export type PranchaLinha = typeof pranchas.$inferSelect;
 export type CartaoLinha = typeof cartoes.$inferSelect;
 export type UsoDiarioLinha = typeof usoDiario.$inferSelect;
 export type AjustesLinha = typeof ajustes.$inferSelect;
-export type PlanoLinha = typeof plano.$inferSelect;

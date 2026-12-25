@@ -3,8 +3,6 @@
  *
  * O resumo de hoje vem primeiro, antes de qualquer menu: é a única informação
  * que o cuidador abre o app para ver. O resto é navegação.
- *
- * MO2: a mensagem da assinatura aparece aqui, discreta, e só aqui.
  */
 
 import { useRouter } from 'expo-router';
@@ -12,13 +10,11 @@ import { View } from 'react-native';
 
 import {
   BotaoAcao,
-  Etiqueta,
   LinhaDeLista,
   Secao,
   Superficie,
   Texto,
 } from '@/design-system/components';
-import { PRECO_MENSAL, descreverPlano, deveConvidarParaAssinar } from '@/domain/plano';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { useResumos } from '@/features/cuidador/useResumos';
 import { diagnosticoDeVoz } from '@/features/fala/servico-de-fala';
@@ -26,7 +22,6 @@ import { useApp } from '@/stores/app.store';
 
 export default function TelaDoCuidador() {
   const router = useRouter();
-  const plano = useApp((estado) => estado.plano);
   const perfil = useApp((estado) => estado.perfil);
   const resumos = useResumos();
   const voz = diagnosticoDeVoz();
@@ -112,47 +107,6 @@ export default function TelaDoCuidador() {
             apoio={perfil?.nome?.trim() || 'Sem nome ainda'}
             onPress={() => router.push('/cuidador/perfil')}
           />
-        </Superficie>
-      </Secao>
-
-      <Secao titulo="Plano">
-        <Superficie>
-          <View className="flex-row items-start justify-between gap-3">
-            <Texto tom="corpo" className="flex-1">
-              {descreverPlano(plano)}
-            </Texto>
-            {plano.tipo === 'assinante' ? (
-              <Etiqueta intencao="sucesso">assinante</Etiqueta>
-            ) : plano.tipo === 'tolerancia' ? (
-              <Etiqueta intencao="atencao">pendente</Etiqueta>
-            ) : null}
-          </View>
-
-          {deveConvidarParaAssinar(plano) ? (
-            <>
-              <Texto tom="apoio" className="mt-3">
-                O Tralalá custa R$ {PRECO_MENSAL},00 por mês para se manter de pé.
-                Todos os cartões falam sempre, com ou sem assinatura.
-              </Texto>
-              <BotaoAcao
-                intencao="principal"
-                largura="cheia"
-                className="mt-3"
-                onPress={() => router.push('/cuidador/assinatura')}
-              >
-                Ver a assinatura
-              </BotaoAcao>
-            </>
-          ) : (
-            <BotaoAcao
-              intencao="contorno"
-              largura="cheia"
-              className="mt-3"
-              onPress={() => router.push('/cuidador/assinatura')}
-            >
-              Ver o status do plano
-            </BotaoAcao>
-          )}
         </Superficie>
       </Secao>
     </Pagina>

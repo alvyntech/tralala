@@ -16,7 +16,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   BotaoAcao,
   Campo,
-  Etiqueta,
   Secao,
   Superficie,
   Texto,
@@ -39,7 +38,6 @@ export default function TelaDeCartao() {
 
   const pranchas = useApp((estado) => estado.pranchas);
   const ajustes = useApp((estado) => estado.ajustes);
-  const plano = useApp((estado) => estado.plano);
   const recarregarPranchas = useApp((estado) => estado.recarregarPranchas);
 
   const cartaoExistente: Cartao | null = useMemo(
@@ -61,7 +59,16 @@ export default function TelaDeCartao() {
   const [voz, setVoz] = useState<Voz>(cartaoExistente?.voz ?? { tipo: 'sintetizada' });
   const gravacao = useGravacaoDeVoz();
 
-  const podeGravar = plano.tipo === 'assinante';
+  // A gravação que o cartão da criança usa agora só é apagada depois de salvar.
+  // Apagar antes deixaria o cartão mudo se o cuidador saísse sem salvar.
+  const gravacaoSalva = cartaoExistente?.voz.tipo === 'gravada' ? cartaoExistente.voz.uri : null;
+  const descartarGravacao = useCallback(
+    (anterior: Voz) => {
+      if (anterior.tipo === 'gravada' && anterior.uri !== gravacaoSalva) apagarMidia(anterior.uri);
+    },
+    [gravacaoSalva],
+  );
+
   const categoria = cartaoExistente?.categoria ?? prancha?.categoria ?? 'personalizados';
   const editandoDoCatalogo = Boolean(cartaoExistente && !cartaoExistente.personalizado);
 
@@ -89,14 +96,14 @@ export default function TelaDeCartao() {
       const uri = await gravacao.parar();
       if (uri) {
         setVoz((atual) => {
-          if (atual.tipo === 'gravada') apagarMidia(atual.uri);
+          descartarGravacao(atual);
           return { tipo: 'gravada', uri };
         });
       }
       return;
     }
     await gravacao.comecar();
-  }, [gravacao]);
+  }, [gravacao, descartarGravacao]);
 
   const salvar = useCallback(() => {
     const texto = rotulo.trim();
@@ -104,6 +111,9 @@ export default function TelaDeCartao() {
 
     if (cartaoExistente) {
       pranchaRepo.editarCartao(cartaoExistente.id, { rotulo: texto, arte, voz });
+      if (gravacaoSalva && (voz.tipo !== 'gravada' || voz.uri !== gravacaoSalva)) {
+        apagarMidia(gravacaoSalva);
+      }
     } else {
       pranchaRepo.criarCartao({
         pranchaId: prancha.id,
@@ -118,7 +128,17 @@ export default function TelaDeCartao() {
 
     recarregarPranchas();
     router.back();
-  }, [rotulo, prancha, cartaoExistente, arte, voz, conceitosEmUso, recarregarPranchas, router]);
+  }, [
+    rotulo,
+    prancha,
+    cartaoExistente,
+    arte,
+    voz,
+    gravacaoSalva,
+    conceitosEmUso,
+    recarregarPranchas,
+    router,
+  ]);
 
   const apagar = useCallback(() => {
     if (!cartaoExistente) return;
@@ -235,39 +255,32 @@ export default function TelaDeCartao() {
 
       <Secao
         titulo="Voz"
-        acessorio={podeGravar ? null : <Etiqueta intencao="informacao">assinatura</Etiqueta>}
-        descricao={
-          podeGravar
-            ? 'Gravar a sua própria voz costuma funcionar melhor que a voz sintetizada, principalmente para nomes de pessoas.'
-            : 'Gravar a própria voz faz parte do plano completo. Sem assinatura, o cartão fala com a voz do aparelho.'
-        }
+        descricao="Gravar a sua própria voz costuma funcionar melhor que a voz sintetizada, principalmente para nomes de pessoas."
       >
-        {podeGravar ? (
-          <View className="flex-row flex-wrap gap-2">
-            <BotaoAcao
-              intencao={gravacao.gravando ? 'perigo' : 'contorno'}
-              onPress={() => void gravarOuParar()}
-            >
-              {gravacao.gravando ? `Parar (${gravacao.duracaoEmSegundos}s)` : 'Gravar minha voz'}
-            </BotaoAcao>
-            {voz.tipo === 'gravada' ? (
-              <>
-                <BotaoAcao intencao="contorno" onPress={() => reproduzirGravacao(voz.uri)}>
-                  Ouvir gravação
-                </BotaoAcao>
-                <BotaoAcao
-                  intencao="fantasma"
-                  onPress={() => {
-                    apagarMidia(voz.uri);
-                    setVoz({ tipo: 'sintetizada' });
-                  }}
-                >
-                  Usar a voz do aparelho
-                </BotaoAcao>
-              </>
-            ) : null}
-          </View>
-        ) : null}
+        <View className="flex-row flex-wrap gap-2">
+          <BotaoAcao
+            intencao={gravacao.gravando ? 'perigo' : 'contorno'}
+            onPress={() => void gravarOuParar()}
+          >
+            {gravacao.gravando ? `Parar (${gravacao.duracaoEmSegundos}s)` : 'Gravar minha voz'}
+          </BotaoAcao>
+          {voz.tipo === 'gravada' ? (
+            <>
+              <BotaoAcao intencao="contorno" onPress={() => reproduzirGravacao(voz.uri)}>
+                Ouvir gravação
+              </BotaoAcao>
+              <BotaoAcao
+                intencao="fantasma"
+                onPress={() => {
+                  descartarGravacao(voz);
+                  setVoz({ tipo: 'sintetizada' });
+                }}
+              >
+                Usar a voz do aparelho
+              </BotaoAcao>
+            </>
+          ) : null}
+        </View>
 
         {gravacao.semPermissao ? (
           <Superficie destaque="atencao" className="mt-3">
@@ -293,7 +306,8 @@ export default function TelaDeCartao() {
           intencao="principal"
           largura="cheia"
           onPress={salvar}
-          desabilitado={rotulo.trim().length === 0}
+          // Salvar no meio da gravação perderia o áudio sem avisar.
+          desabilitado={rotulo.trim().length === 0 || gravacao.gravando}
         >
           {cartaoExistente ? 'Salvar alterações' : 'Criar cartão'}
         </BotaoAcao>

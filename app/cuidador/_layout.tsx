@@ -2,8 +2,7 @@
  * Modo cuidador.
  *
  * Tudo aqui já passou pela barreira parental (RF12). Nenhuma destas telas é
- * alcançável do modo criança sem passar por ela — inclusive a de assinatura,
- * que é exigência das duas lojas.
+ * alcançável do modo criança sem passar por ela.
  */
 
 import { Stack } from 'expo-router';
@@ -28,7 +27,6 @@ export default function LayoutDoCuidador() {
       <Stack.Screen name="cartao" options={{ title: 'Cartão' }} />
       <Stack.Screen name="ajustes" options={{ title: 'Ajustes' }} />
       <Stack.Screen name="perfil" options={{ title: 'Perfil da criança' }} />
-      <Stack.Screen name="assinatura" options={{ title: 'Assinatura' }} />
       <Stack.Screen name="registro" options={{ title: 'Registro' }} />
     </Stack>
   );

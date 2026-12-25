@@ -30,7 +30,7 @@ export type FonteDaArte =
 export type Voz =
   /** Motor de voz do aparelho, offline (RF10). */
   | { readonly tipo: 'sintetizada' }
-  /** Áudio gravado pela família (RF09, exige assinatura). */
+  /** Áudio gravado pela família (RF09). */
   | { readonly tipo: 'gravada'; readonly uri: string };
 
 export interface Cartao {
@@ -113,14 +113,3 @@ export interface UsoDoCartao {
   /** Dias DISTINTOS de uso. Só informa o cuidador; não muda o que o cartão faz. */
   readonly diasDistintos: number;
 }
-
-/** Situação da assinatura (§6.1). */
-export type SituacaoDoPlano =
-  /** Primeiro mês, sem cartão de crédito (MO1). */
-  | { readonly tipo: 'periodo-gratuito'; readonly terminaEm: DataISO; readonly diasRestantes: number }
-  /** Assinatura ativa: recursos do adulto (MO4). */
-  | { readonly tipo: 'assinante'; readonly renovaEm: DataISO | null }
-  /** Falha de pagamento dentro do período de tolerância (MO9). */
-  | { readonly tipo: 'tolerancia'; readonly terminaEm: DataISO }
-  /** Fim do período gratuito sem assinatura. Os cartões continuam falando. */
-  | { readonly tipo: 'gratuito' };

@@ -1,14 +1,11 @@
 /**
  * Gravação da voz da família — RF09.
  *
- * Recurso de assinatura (MO4). A tela decide se mostra; este hook só grava.
- *
- * A gravação fica no aparelho (§8): áudio de criança e de família só sobe com
- * assinatura ativa e consentimento explícito, e isso é problema do backup, não
- * daqui.
+ * Vale para todo cartão, em qualquer família. A gravação fica no aparelho e não
+ * sobe sozinha para lugar nenhum (PRD v7 §6).
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   RecordingPresets,
   requestRecordingPermissionsAsync,
@@ -28,10 +25,27 @@ export interface GravacaoDeVoz {
   readonly parar: () => Promise<string | null>;
 }
 
+/**
+ * Volta o modo de áudio para reprodução; sem isso o iOS baixa o volume da fala
+ * do app depois de qualquer gravação.
+ */
+function voltarParaReproducao(): Promise<void> {
+  return setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+}
+
 export function useGravacaoDeVoz(): GravacaoDeVoz {
   const gravador = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const situacao = useAudioRecorderState(gravador, 250);
   const [semPermissao, setSemPermissao] = useState(false);
+  const emModoDeGravacao = useRef(false);
+
+  // Quem sai da tela sem parar a gravação não pode deixar a prancha falando baixo.
+  useEffect(
+    () => () => {
+      if (emModoDeGravacao.current) void voltarParaReproducao();
+    },
+    [],
+  );
 
   const comecar = useCallback(async () => {
     const permissao = await requestRecordingPermissionsAsync();
@@ -41,6 +55,7 @@ export function useGravacaoDeVoz(): GravacaoDeVoz {
     }
     setSemPermissao(false);
 
+    emModoDeGravacao.current = true;
     await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     await gravador.prepareToRecordAsync();
     gravador.record();
@@ -48,9 +63,8 @@ export function useGravacaoDeVoz(): GravacaoDeVoz {
 
   const parar = useCallback(async () => {
     await gravador.stop();
-    // Volta o modo de áudio para reprodução; sem isso o iOS baixa o volume da
-    // fala do app depois de qualquer gravação.
-    await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
+    await voltarParaReproducao();
+    emModoDeGravacao.current = false;
 
     const uri = gravador.uri;
     return uri ? guardarAudio(uri) : null;

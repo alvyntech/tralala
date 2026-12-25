@@ -4,11 +4,11 @@
  * disco são de mentira.
  */
 
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { existe, restaurarArquivos } from '@/data/__tests__/arquivos-em-memoria';
+import { File, existe, restaurarArquivos } from '@/data/__tests__/arquivos-em-memoria';
 import { deixarFotoNova, receberFotoNova } from '@/features/cuidador/foto-nova';
-import { escolherFoto } from '@/features/cuidador/midia';
+import { escolherFoto, guardarAudio } from '@/features/cuidador/midia';
 
 const DA_CAMERA = 'file:///cache/ImagePicker/original.jpg';
 const REDUZIDA = 'file:///cache/ImageManipulator/reduzida.jpg';
@@ -121,6 +121,25 @@ it('nunca apaga o que não é arquivo temporário do app', async () => {
   falso.uri = 'content://media/external/images/7';
   await escolherFoto('galeria');
   expect(existe(falso.uri)).toBe(true);
+});
+
+describe('a voz gravada', () => {
+  const DO_GRAVADOR = 'file:///cache/Audio/recording-1.m4a';
+
+  it('fica na pasta do app, e o original sai do cache', () => {
+    const guardado = guardarAudio(DO_GRAVADOR);
+    expect(guardado).toMatch(/^file:\/\/\/app-1\/Documents\/cartoes\/\w+\/[\w-]+\.m4a$/);
+    expect([guardado, DO_GRAVADOR].map(existe)).toEqual([true, false]);
+  });
+
+  it('sai do cache também quando não dá para guardar', () => {
+    const copiar = vi.spyOn(File.prototype, 'copy').mockImplementation(() => {
+      throw new Error('sem espaço');
+    });
+    expect(() => guardarAudio(DO_GRAVADOR)).toThrow('sem espaço');
+    expect(existe(DO_GRAVADOR)).toBe(false);
+    copiar.mockRestore();
+  });
 });
 
 it('a foto do hub é entregue à tela do cartão uma vez só', () => {

@@ -5,7 +5,8 @@
  * estragada terem a mesma explicação nos dois lugares.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Alert, Linking } from 'react-native';
 
 import { apagarMidia } from '@/data/midia';
@@ -35,12 +36,17 @@ export function useEscolhaDeFoto(): EscolhaDeFoto {
   const ocupado = useRef(false);
   const naTela = useRef(true);
 
-  useEffect(() => {
-    naTela.current = true;
-    return () => {
-      naTela.current = false;
-    };
-  }, []);
+  // O foco, e não a montagem: o hub continua montado embaixo da tela que o adulto
+  // abriu, e a foto que ficasse pronta depois abriria o cartão por cima dela. Abrir a
+  // câmera ou a galeria não tira o foco, porque não é uma tela do app.
+  useFocusEffect(
+    useCallback(() => {
+      naTela.current = true;
+      return () => {
+        naTela.current = false;
+      };
+    }, []),
+  );
 
   const escolher = useCallback(async (origem: OrigemDaFoto) => {
     if (ocupado.current) return null;

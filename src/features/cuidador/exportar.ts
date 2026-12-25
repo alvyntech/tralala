@@ -6,11 +6,12 @@
  */
 
 import * as Sharing from 'expo-sharing';
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 
+import { apagarMidia } from '@/data/midia';
 import * as faltouRepo from '@/data/repositorios/faltou.repo';
 import * as usoRepo from '@/data/repositorios/uso.repo';
-import { gerarCsv, nomeDoArquivoCsv } from '@/domain/csv';
+import { ehArquivoCsv, gerarCsv, nomeDoArquivoCsv } from '@/domain/csv';
 import { montarResumo, palavrasNoPeriodo } from '@/domain/resumo';
 import { hoje, ultimosDias } from '@/lib/datas';
 
@@ -39,6 +40,18 @@ export type ResultadoDaExportacao =
   | { readonly ok: true }
   | { readonly ok: false; readonly motivo: string };
 
+/**
+ * Apaga os CSV já compartilhados. O nome leva a data, então cada dia deixaria mais
+ * um no aparelho, com o nome da criança, mesmo depois de apagar o registro. Não dá
+ * para apagar logo depois de compartilhar: no Android, o outro app ainda vai ler.
+ */
+function apagarCsvAnteriores(): void {
+  new Directory(Paths.cache)
+    .list()
+    .filter((item) => item instanceof File && ehArquivoCsv(item.name))
+    .forEach(({ uri }) => apagarMidia(uri));
+}
+
 /** Grava o CSV no aparelho e abre a folha de compartilhamento do sistema. */
 export async function exportarCsv(
   perfilId: string,
@@ -46,9 +59,9 @@ export async function exportarCsv(
 ): Promise<ResultadoDaExportacao> {
   try {
     const conteudo = montarCsvDoPerfil(perfilId, nomeDaCrianca);
-    const arquivo = new File(Paths.cache, nomeDoArquivoCsv(hoje()));
+    apagarCsvAnteriores();
 
-    if (arquivo.exists) arquivo.delete();
+    const arquivo = new File(Paths.cache, nomeDoArquivoCsv(hoje()));
     arquivo.create();
     arquivo.write(conteudo);
 

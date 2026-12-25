@@ -6,6 +6,7 @@ A página pública, em <https://tralala.alvyntech.com>. HTML e CSS escritos à m
 |---|---|
 | `index.html` | A página inicial |
 | `privacidade/index.html` | “O que este app não coleta”, que a tela Sobre do app abre |
+| `politica-de-privacidade/index.html` | A política de privacidade. As fichas das lojas e a tela Sobre apontam para este endereço |
 | `estilo.css` | As cores repetem `src/design-system/tokens.ts` e `categorias.ts` |
 | `desenhos/` | Os desenhos dos cartões, exportados do app. Não edite à mão |
 | `marca.svg` | Cópia de `assets/brand/tralala-linha-unica.svg` |
@@ -21,7 +22,7 @@ python3 -m http.server 8000 --directory site
 
 ## Ao mudar
 
-- **A página de privacidade descreve o código.** Mudou o que o app guarda, uma permissão, um jeito de exportar ou de apagar, mude a página e a lista `O_QUE_NAO_COLETA` em `src/domain/sobre.ts`. Subiu a versão do app, releia a página inteira contra o código.
+- **A página de privacidade descreve o código.** Mudou o que o app guarda, uma permissão, um jeito de exportar ou de apagar, mude a página e a lista `O_QUE_NAO_COLETA` em `src/domain/sobre.ts`. Subiu a versão do app, releia a página inteira contra o código. Se a mudança alcança o que chega até nós ou sai do aparelho, mude também a política e a data dela.
 - **Mudou um desenho no app,** rode `npm test -- -u desenhos-do-site` para exportar de novo.
 - `npm test` confere o aviso, o contato, os links e se nada é carregado de fora.
 - Não escreva depoimento, número, data de lançamento, promessa de resultado, diagnóstico nem terapia.

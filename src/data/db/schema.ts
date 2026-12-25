@@ -126,7 +126,7 @@ export const ajustes = sqliteTable('ajustes', {
   perfilId: text('perfil_id')
     .primaryKey()
     .references(() => perfis.id, { onDelete: 'cascade' }),
-  /** '2x2' | '2x3' | '3x3' | 'auto' */
+  /** 'auto' ou um `FormatoGrade` de `domain/tipos.ts`, em colunas x linhas. */
   grade: text('grade').notNull().default('auto'),
   velocidadeVoz: integer('velocidade_voz').notNull().default(95),
   tomVoz: integer('tom_voz').notNull().default(100),

@@ -6,13 +6,17 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  FORMATOS_DISPONIVEIS,
+  descreverMudanca,
   ladoMenor,
   limitarPagina,
   lugarDoCartao,
   paginasDaPrancha,
   proximaPosicao,
+  remapearCartoes,
   resolverGrade,
   separarPosicoes,
+  type Grade,
   type PaginaDaPrancha,
 } from '@/domain/grade';
 import type { Cartao } from '@/domain/tipos';
@@ -167,5 +171,106 @@ describe('lugarDoCartao', () => {
   it('não dá página a cartão oculto nem a cartão de outra prancha', () => {
     expect(lugarDoCartao([cartao(1, true)], 'c1', celular.capacidade)).toBeNull();
     expect(lugarDoCartao(prancha(3), 'c9', celular.capacidade)).toBeNull();
+  });
+});
+
+/** Página, linha e coluna: o lugar como a criança o conhece. */
+function lugarVisto(posicao: number, { capacidade, colunas }: Grade): string {
+  const naPagina = posicao % capacidade;
+  return [
+    Math.floor(posicao / capacidade),
+    Math.floor(naPagina / colunas),
+    naPagina % colunas,
+  ].join('/');
+}
+
+const lugaresVistos = (cartoes: readonly Cartao[], grade: Grade) =>
+  new Map(cartoes.map(({ id, posicao }) => [id, lugarVisto(posicao, grade)]));
+
+const grades = FORMATOS_DISPONIVEIS.map((formato) => resolverGrade(formato, 390));
+const transicoes = grades.flatMap((de) => grades.map((para) => ({ de, para })));
+const cresce = ({ de, para }: { de: Grade; para: Grade }) =>
+  para.colunas >= de.colunas && para.linhas >= de.linhas;
+const nome = ({ de, para }: { de: Grade; para: Grade }) => `${de.formato} para ${para.formato}`;
+
+/** Três páginas na maior grade, com buracos e ocultos no meio. */
+const espalhados = prancha(60)
+  .filter((_, i) => i % 7 !== 3)
+  .map((item, i) => ({ ...item, oculto: i % 5 === 0 }));
+
+describe('remapearCartoes', () => {
+  it.each(transicoes.filter(cresce).map((t) => [nome(t), t] as const))(
+    '%s: cada cartão continua na mesma página, linha e coluna',
+    (_, { de, para }) => {
+      const { cartoes, deslocados } = remapearCartoes(espalhados, de, para);
+      expect(lugaresVistos(cartoes, para)).toEqual(lugaresVistos(espalhados, de));
+      expect(deslocados).toBe(0);
+    },
+  );
+
+  it.each(transicoes.filter((t) => !cresce(t)).map((t) => [nome(t), t] as const))(
+    '%s: quem cabe fica, o resto vai para o fim, e ninguém some nem repete',
+    (_, { de, para }) => {
+      const { cartoes, deslocados } = remapearCartoes(espalhados, de, para);
+      const antes = lugaresVistos(espalhados, de);
+      const depois = lugaresVistos(cartoes, para);
+
+      const cabe = (id: string) => {
+        const [, linha, coluna] = antes.get(id)!.split('/').map(Number);
+        return linha! < para.linhas && coluna! < para.colunas;
+      };
+      const ficam = espalhados.filter(({ id }) => cabe(id));
+      const saem = espalhados.filter(({ id }) => !cabe(id));
+
+      expect(new Set(cartoes.map(({ posicao }) => posicao)).size).toBe(espalhados.length);
+      expect(cartoes.map(({ id }) => id).sort()).toEqual(espalhados.map(({ id }) => id).sort());
+      ficam.forEach(({ id }) => expect(depois.get(id)).toBe(antes.get(id)));
+
+      // Na ordem de leitura, a partir de uma página nova.
+      const inicio = cartoes.find(({ id }) => id === saem[0]!.id)!.posicao;
+      expect(inicio % para.capacidade).toBe(0);
+      expect(cartoes.slice(-saem.length).map(({ id, posicao }) => [id, posicao])).toEqual(
+        saem.map(({ id }, i) => [id, inicio + i]),
+      );
+      expect(deslocados).toBe(saem.length);
+    },
+  );
+
+  it('de 2×3 para 3×3, a coluna nova fica vazia', () => {
+    const tresPorTres = resolverGrade('3x3', 390);
+    const { cartoes } = remapearCartoes(prancha(7), celular, tresPorTres);
+    expect(ids(paginasDaPrancha(cartoes, tresPorTres.capacidade))).toEqual([
+      'c1 c2 - c3 c4 - c5 c6 -',
+      'c7 - - - - - - - -',
+    ]);
+  });
+
+  it('o cartão novo entra depois de todos, e não no lugar que a grade abriu', () => {
+    const tresPorTres = resolverGrade('3x3', 390);
+    expect(proximaPosicao(remapearCartoes(prancha(6), celular, tresPorTres).cartoes)).toBe(8);
+  });
+
+  it('sem ninguém para ficar, os deslocados começam na primeira página', () => {
+    const { cartoes } = remapearCartoes([cartao(5), cartao(6, true)], celular, doisPorDois);
+    expect(cartoes.map(({ posicao }) => posicao)).toEqual([0, 1]);
+  });
+
+  it('não toca em nada quando a grade é a mesma ou a prancha está vazia', () => {
+    const { cartoes } = remapearCartoes(espalhados, celular, resolverGrade('2x3', 390));
+    cartoes.forEach((item, i) => expect(item).toBe(espalhados[i]));
+    expect(remapearCartoes([], celular, doisPorDois)).toEqual({ cartoes: [], deslocados: 0 });
+  });
+});
+
+describe('descreverMudanca', () => {
+  it('diz que ninguém muda de lugar quando a grade cresce', () => {
+    expect(descreverMudanca(celular, resolverGrade('2x4', 390), 0)).toBe(
+      'Cada página passa a ter 8 lugares, em 2 colunas e 4 linhas. Nenhum cartão muda de página, linha ou coluna, só de tamanho. Os lugares novos ficam vazios.',
+    );
+  });
+
+  it('conta os que mudam', () => {
+    expect(descreverMudanca(celular, doisPorDois, 1)).toContain('1 cartão muda de lugar');
+    expect(descreverMudanca(celular, doisPorDois, 8)).toContain('8 cartões mudam de lugar');
   });
 });

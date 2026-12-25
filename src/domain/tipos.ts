@@ -74,8 +74,8 @@ export interface Perfil {
   readonly criadoEm: string;
 }
 
-/** Formatos de grade suportados (RF02). */
-export type FormatoGrade = '2x2' | '2x3' | '3x3';
+/** Formatos de grade suportados, em colunas x linhas (PRD v7, RF01). */
+export type FormatoGrade = '2x2' | '2x3' | '2x4' | '3x3' | '3x4' | '4x4' | '6x4';
 
 /** `auto` decide pelo tamanho da tela; o resto é escolha explícita do cuidador. */
 export type PreferenciaGrade = FormatoGrade | 'auto';

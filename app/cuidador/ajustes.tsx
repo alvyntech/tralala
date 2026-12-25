@@ -5,7 +5,7 @@
  * frase, mudar a grade mostra o resultado. Ajuste que só faz efeito depois de
  * sair da tela é ajuste que ninguém encosta.
  *
- * A exceção é a grade: ela muda os cartões de lugar, então pergunta antes.
+ * A exceção é a grade: ela pode mudar cartões de lugar, então pergunta antes.
  */
 
 import { useCallback, useState } from 'react';
@@ -19,15 +19,24 @@ import {
   Texto,
 } from '@/design-system/components';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
-import { FORMATOS_DISPONIVEIS, descreverFormato, resolverGrade } from '@/domain/grade';
+import * as pranchaRepo from '@/data/repositorios/prancha.repo';
+import {
+  FORMATOS_DISPONIVEIS,
+  descreverFormato,
+  descreverMudanca,
+  remapearCartoes,
+  resolverGrade,
+} from '@/domain/grade';
 import type { PreferenciaGrade } from '@/domain/tipos';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { falar } from '@/features/fala/servico-de-fala';
-import { useGradeAtual, useLadoMenorDaTela } from '@/features/prancha/useGradeAtual';
+import {
+  useFormatosDoAparelho,
+  useGradeAtual,
+  useLadoMenorDaTela,
+} from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
 import { Switch } from '@ui/switch';
-
-const OPCOES_DE_GRADE: readonly PreferenciaGrade[] = ['auto', ...FORMATOS_DISPONIVEIS];
 
 function Escolha({
   titulo,
@@ -69,10 +78,31 @@ function Escolha({
 export default function TelaDeAjustes() {
   const perfilId = useApp((estado) => estado.perfilId);
   const ajustes = useApp((estado) => estado.ajustes);
+  const pranchas = useApp((estado) => estado.pranchas);
   const recarregarAjustes = useApp((estado) => estado.recarregarAjustes);
+  const recarregarPranchas = useApp((estado) => estado.recarregarPranchas);
   const gradeAtual = useGradeAtual();
   const ladoMenorDaTela = useLadoMenorDaTela();
+  const formatosDoAparelho = useFormatosDoAparelho();
   const [pinNovo, setPinNovo] = useState('');
+
+  // Quem já usa um tamanho que não cabe mais aqui continua com ele: trocar
+  // sozinho mudaria os cartões de lugar.
+  const opcoesDeGrade: readonly PreferenciaGrade[] = [
+    'auto',
+    ...FORMATOS_DISPONIVEIS.filter(
+      (formato) => formatosDoAparelho.includes(formato) || formato === ajustes.grade,
+    ),
+  ];
+
+  // O automático e o tamanho já em uso ficam na lista mesmo sem caber: aí o
+  // adulto precisa saber que o cartão pode ficar menor que o recomendado. "Pode"
+  // porque, na tela pequena, isso depende de a prancha ter mais de uma página.
+  const descreverOpcao = (opcao: PreferenciaGrade): string => {
+    const cabe = formatosDoAparelho.includes(resolverGrade(opcao, ladoMenorDaTela).formato);
+    const aviso = cabe ? '' : '. Neste aparelho, o cartão pode ficar com menos de 2 cm.';
+    return `${descreverFormato(opcao)}${aviso}`;
+  };
 
   const aplicar = useCallback(
     (acao: () => void) => {
@@ -84,7 +114,11 @@ export default function TelaDeAjustes() {
 
   const mudarGrade = useCallback(
     (preferencia: PreferenciaGrade) => {
-      const definir = () => aplicar(() => ajustesRepo.definirGrade(perfilId, preferencia));
+      const definir = () =>
+        aplicar(() => {
+          pranchaRepo.mudarGrade(perfilId, preferencia, ladoMenorDaTela);
+          recarregarPranchas();
+        });
       const nova = resolverGrade(preferencia, ladoMenorDaTela);
 
       // "Automático" e o formato que ele já usa dão a mesma prancha: ninguém sai
@@ -94,16 +128,17 @@ export default function TelaDeAjustes() {
         return;
       }
 
-      Alert.alert(
-        'Mudar a grade?',
-        `Cada página passa a ter ${nova.capacidade} lugares, em ${nova.colunas} colunas e ${nova.linhas} linhas. Os cartões mudam de lugar em todas as pranchas, e a criança vai precisar reaprender onde eles ficam.`,
-        [
-          { text: 'Cancelar', style: 'cancel' },
-          { text: 'Mudar', onPress: definir },
-        ],
+      const deslocados = pranchas.reduce(
+        (soma, { cartoes }) => soma + remapearCartoes(cartoes, gradeAtual, nova).deslocados,
+        0,
       );
+
+      Alert.alert('Mudar a grade?', descreverMudanca(gradeAtual, nova, deslocados), [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Mudar', onPress: definir },
+      ]);
     },
-    [aplicar, perfilId, ladoMenorDaTela, gradeAtual.formato],
+    [aplicar, perfilId, ladoMenorDaTela, gradeAtual, pranchas, recarregarPranchas],
   );
 
   const mudarVelocidade = useCallback(
@@ -150,14 +185,14 @@ export default function TelaDeAjustes() {
     <Pagina>
       <Secao
         titulo="Grade de cartões"
-        descricao="Quantos cartões aparecem por vez. Menos cartões = alvo de toque maior."
+        descricao="Quantos cartões aparecem por vez. A lista mostra os tamanhos que cabem neste aparelho com cartões de pelo menos 2 cm. Com o celular deitado, eles ficam menores."
       >
         <View className="gap-2">
-          {OPCOES_DE_GRADE.map((formato) => (
+          {opcoesDeGrade.map((formato) => (
             <Escolha
               key={formato}
               titulo={formato === 'auto' ? 'Automático' : formato}
-              descricao={descreverFormato(formato)}
+              descricao={descreverOpcao(formato)}
               selecionada={ajustes.grade === formato}
               onPress={() => mudarGrade(formato)}
             />

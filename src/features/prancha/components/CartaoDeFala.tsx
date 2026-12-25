@@ -30,7 +30,7 @@ import { useMovimentoReduzido } from '@/lib/movimento';
 export interface CartaoDeFalaProps {
   readonly cartao: Cartao;
   readonly aoTocar: (cartao: Cartao) => void;
-  /** Tamanho do rótulo. Cai um degrau quando a grade é 3×3. */
+  /** Tamanho do rótulo. Cai um degrau quando o cartão é estreito. */
   readonly rotuloCompacto?: boolean;
   /**
    * Rótulo ao lado do desenho, para o cartão largo e baixo do celular deitado.

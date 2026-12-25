@@ -13,7 +13,7 @@ import * as SecureStore from 'expo-secure-store';
 import { db } from '../db/client';
 import { ajustes } from '../db/schema';
 import { AJUSTES_PADRAO, paraAjustes } from '../mapeadores';
-import type { Ajustes, PreferenciaGrade } from '@/domain/tipos';
+import type { Ajustes } from '@/domain/tipos';
 
 const CHAVE_PIN = 'tralala.cuidador.pin';
 const CHAVE_SAL = 'tralala.cuidador.sal';
@@ -26,10 +26,6 @@ export function lerAjustes(perfilId: string): Ajustes {
 
 export function garantirAjustes(perfilId: string): void {
   db.insert(ajustes).values({ perfilId }).onConflictDoNothing().run();
-}
-
-export function definirGrade(perfilId: string, grade: PreferenciaGrade): void {
-  db.update(ajustes).set({ grade }).where(eq(ajustes.perfilId, perfilId)).run();
 }
 
 /** Velocidade entre 0.5 e 1.4 (RF11); guardada como inteiro para evitar float. */

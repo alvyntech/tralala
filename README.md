@@ -105,8 +105,9 @@ regras dão para testar sem simulador.
 |---|---|
 | Meta de iniciar a voz em < 150 ms | `features/prancha/useToqueNoCartao.ts` — fala antes de gravar |
 | Debounce de 300 ms no mesmo cartão | mesmo arquivo |
-| Posição do cartão nunca muda sozinha | o lugar vem da coluna `posicao`; oculto deixa espaço vazio e girar não muda a grade |
+| Posição do cartão nunca muda sozinha | o lugar vem da coluna `posicao`; aumentar a grade preserva página, linha e coluna; oculto deixa espaço vazio e girar não muda a grade |
 | Alvo de toque ≥ 48 dp | token `toque.minimo`, utility `min-h-toque` |
+| Só grades com cartão ≥ 2 cm (v7) | token `toque.cartao`; a conta fica em `domain/grade.ts` e `features/prancha/medidas.ts` |
 | Registro por cartão **por dia** | tabela `uso_diario`, PK `(perfil, conceito, dia)` |
 | Todo cartão fala sempre (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta o uso |
 | Nenhuma tela de venda (v7) | a v1 não tem compra; gravar voz e criar perfis é livre |

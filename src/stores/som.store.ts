@@ -8,7 +8,7 @@
 
 import { create } from 'zustand';
 
-import { cartaoMudoDepoisDe, type CartaoFalado, type FonteDaVoz } from '@/domain/voz';
+import { cartaoMudoDepoisDe, eOCartaoMudo, type CartaoFalado, type FonteDaVoz } from '@/domain/voz';
 
 interface EstadoDoSom {
   /** O último cartão que ninguém ouviu, ou `null` se está tudo bem. */
@@ -19,6 +19,8 @@ interface EstadoDoSom {
   /** `tocou` é a fonte que saiu, ou `null` se o cartão ficou mudo. */
   contarFala: (cartao: CartaoFalado, tocou: FonteDaVoz | null) => void;
   dispensarCartaoMudo: () => void;
+  /** O cartão foi apagado: não há mais o que consertar nele. */
+  esquecerCartao: (cartao: CartaoFalado) => void;
   definirSemVozEmPortugues: (semVoz: boolean) => void;
 }
 
@@ -33,5 +35,9 @@ export const useSom = create<EstadoDoSom>((set) => ({
       return cartaoMudo === estado.cartaoMudo ? estado : { cartaoMudo };
     }),
   dispensarCartaoMudo: () => set({ cartaoMudo: null }),
+  esquecerCartao: (cartao) =>
+    set((estado) =>
+      estado.cartaoMudo && eOCartaoMudo(estado.cartaoMudo, cartao) ? { cartaoMudo: null } : estado,
+    ),
   definirSemVozEmPortugues: (semVozEmPortugues) => set({ semVozEmPortugues }),
 }));

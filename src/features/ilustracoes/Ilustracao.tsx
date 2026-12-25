@@ -59,7 +59,7 @@ export interface IlustracaoProps {
   readonly rotulo?: string;
   /** Círculo de fundo no tom da categoria (brief §3 — anatomia do cartão). */
   readonly comCirculo?: boolean;
-  /** Dessatura a arte. Usado no cartão bloqueado (RF06). */
+  /** Dessatura a arte. Só na lista do cuidador, para cartão oculto (RF08). */
   readonly esmaecida?: boolean;
 }
 

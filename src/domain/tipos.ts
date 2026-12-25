@@ -46,11 +46,11 @@ export interface Cartao {
   /** Cartão oculto continua existindo, só não aparece no modo criança (RF08). */
   readonly oculto: boolean;
   /**
-   * Necessidade básica (MO3): comer, beber, banheiro, dor, dormir, ajuda.
-   * Estes seis nunca são bloqueados, em nenhum plano.
+   * Necessidade básica: comer, beber, banheiro, dor, dormir, ajuda.
+   * Marca herdada da v6 e preservada no banco; não decide se o cartão fala.
    */
   readonly basico: boolean;
-  /** Criado pela família. Nunca é apagado num downgrade (MO8). */
+  /** Criado pela família. */
   readonly personalizado: boolean;
 }
 
@@ -110,33 +110,17 @@ export interface UsoDoCartao {
   readonly conceito: Conceito;
   readonly rotulo: string;
   readonly toques: number;
-  /** Dias DISTINTOS de uso — é isto que libera o cartão para sempre (§6.2). */
+  /** Dias DISTINTOS de uso. Só informa o cuidador; não muda o que o cartão faz. */
   readonly diasDistintos: number;
-  readonly livreParaSempre: boolean;
 }
 
 /** Situação da assinatura (§6.1). */
 export type SituacaoDoPlano =
-  /** Primeiro mês, tudo liberado, sem cartão de crédito (MO1). */
+  /** Primeiro mês, sem cartão de crédito (MO1). */
   | { readonly tipo: 'periodo-gratuito'; readonly terminaEm: DataISO; readonly diasRestantes: number }
-  /** Assinatura ativa: cartões e pranchas ilimitados (MO4). */
+  /** Assinatura ativa: recursos do adulto (MO4). */
   | { readonly tipo: 'assinante'; readonly renovaEm: DataISO | null }
-  /** Falha de pagamento dentro do período de tolerância (MO9). Nada é restrito. */
+  /** Falha de pagamento dentro do período de tolerância (MO9). */
   | { readonly tipo: 'tolerancia'; readonly terminaEm: DataISO }
-  /** Fim do período gratuito sem assinatura: vale o vocabulário conquistado. */
+  /** Fim do período gratuito sem assinatura. Os cartões continuam falando. */
   | { readonly tipo: 'gratuito' };
-
-/** Por que um cartão está liberado — usado nos textos do modo cuidador. */
-export type MotivoDeAcesso =
-  | 'periodo-gratuito'
-  | 'assinatura'
-  | 'tolerancia'
-  | 'necessidade-basica'
-  | 'vocabulario-conquistado'
-  | 'personalizado'
-  | 'bloqueado';
-
-export interface AcessoAoCartao {
-  readonly liberado: boolean;
-  readonly motivo: MotivoDeAcesso;
-}

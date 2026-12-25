@@ -140,7 +140,7 @@ export function editarCartao(id: string, edicao: EdicaoDeCartao): void {
 
 /**
  * Só cartão criado pela família pode ser apagado. Cartão do catálogo é ocultado
- * (RF08) — apagar quebraria o histórico de uso que sustenta a regra da §6.2.
+ * (RF08) — apagar quebraria o histórico de uso da palavra.
  */
 export function apagarCartao(id: string): void {
   db.delete(cartoes).where(and(eq(cartoes.id, id), eq(cartoes.personalizado, true))).run();

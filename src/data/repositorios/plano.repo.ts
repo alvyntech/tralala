@@ -45,8 +45,7 @@ export function lerPlano(): RegistroDoPlano {
 
 /**
  * Grava o que a loja respondeu. Só é chamado com resposta confirmada — sem
- * rede, o valor anterior continua valendo e o acesso já concedido não cai
- * (MO9 e RF18).
+ * rede, o valor anterior continua valendo (MO9 e RF18).
  */
 export function gravarEntitlement(dados: {
   assinaturaAtiva: boolean;

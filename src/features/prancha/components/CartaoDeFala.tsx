@@ -29,18 +29,12 @@ import { useMovimentoReduzido } from '@/lib/movimento';
 
 export interface CartaoDeFalaProps {
   readonly cartao: Cartao;
-  readonly liberado: boolean;
-  readonly aoTocar: (cartao: Cartao, liberado: boolean) => void;
+  readonly aoTocar: (cartao: Cartao) => void;
   /** Tamanho do rótulo. Cai um degrau quando a grade é 3×3. */
   readonly rotuloCompacto?: boolean;
 }
 
-function CartaoDeFalaBase({
-  cartao,
-  liberado,
-  aoTocar,
-  rotuloCompacto = false,
-}: CartaoDeFalaProps) {
+function CartaoDeFalaBase({ cartao, aoTocar, rotuloCompacto = false }: CartaoDeFalaProps) {
   const estilo = estiloDaCategoria(cartao.categoria);
   const semMovimento = useMovimentoReduzido();
   const escala = useSharedValue(1);
@@ -57,7 +51,7 @@ function CartaoDeFalaBase({
     escala.value = withTiming(1, { duration: duracao.toque });
   }, [escala, semMovimento]);
 
-  const aoAcionar = useCallback(() => aoTocar(cartao, liberado), [aoTocar, cartao, liberado]);
+  const aoAcionar = useCallback(() => aoTocar(cartao), [aoTocar, cartao]);
 
   return (
     // Regra do projeto: componente animado recebe SÓ `style`, nunca `className`.
@@ -72,26 +66,23 @@ function CartaoDeFalaBase({
           flex: 1,
           borderRadius: raio.cartao,
           borderWidth: borda.cartao,
-          borderColor: liberado ? estilo.forte : '#D7DEE3',
+          borderColor: estilo.forte,
         }}
         className="items-center justify-end overflow-hidden bg-card p-1"
         accessibilityRole="button"
         accessibilityLabel={cartao.rotulo}
-        accessibilityHint={liberado ? 'Toque para falar' : 'Faz parte do plano completo'}
-        accessibilityState={{ disabled: !liberado }}
+        accessibilityHint="Toque para falar"
       >
         <View className="w-full flex-1 items-center justify-center">
           <Ilustracao
             arte={cartao.arte}
             categoria={cartao.categoria}
             rotulo={cartao.rotulo}
-            esmaecida={!liberado}
           />
         </View>
 
         <Texto
           tom="rotulo"
-          cor={liberado ? 'padrao' : 'tenue'}
           numberOfLines={2}
           adjustsFontSizeToFit
           minimumFontScale={0.75}
@@ -99,17 +90,6 @@ function CartaoDeFalaBase({
         >
           {cartao.rotulo}
         </Texto>
-
-        {liberado ? null : (
-          <View
-            className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full bg-muted"
-            accessible={false}
-          >
-            <Texto tom="legenda" cor="tenue" className="text-sm">
-              ✦
-            </Texto>
-          </View>
-        )}
       </Pressable>
     </Animated.View>
   );

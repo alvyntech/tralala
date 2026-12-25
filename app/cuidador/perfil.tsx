@@ -5,8 +5,8 @@
  * "O Bento pediu água 40 vezes", e é assim que o cuidador manda para a
  * fonoaudióloga.
  *
- * Cada perfil tem o próprio registro de uso, o próprio conjunto de cartões e o
- * próprio vocabulário conquistado. Apagar um leva tudo isso junto.
+ * Cada perfil tem o próprio registro de uso e o próprio conjunto de cartões.
+ * Apagar um leva tudo isso junto.
  */
 
 import { useCallback, useState } from 'react';
@@ -56,7 +56,7 @@ export default function TelaDePerfil() {
     (id: string, nomeDoPerfil: string) => {
       Alert.alert(
         `Apagar o perfil ${nomeDoPerfil || 'sem nome'}?`,
-        'Isto apaga os cartões, as fotos e todo o registro de uso deste perfil, inclusive o vocabulário já conquistado. Não dá para desfazer.',
+        'Isto apaga os cartões, as fotos e todo o registro de uso deste perfil. Não dá para desfazer.',
         [
           { text: 'Cancelar', style: 'cancel' },
           {

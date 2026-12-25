@@ -8,9 +8,12 @@
  * 4. acrescentar à tira de frase.
  *
  * Trocar 2 e 3 de lugar coloca uma escrita em disco entre o dedo e o som.
+ *
+ * Todo cartão fala sempre (PRD v7, RF05). Este caminho não consulta plano, data
+ * de instalação nem histórico de uso — e não deve voltar a consultar.
  */
 
-import { useCallback, useRef } from 'react';
+import { useState } from 'react';
 import * as Haptics from 'expo-haptics';
 
 import { toque as tokensDeToque } from '@/design-system/tokens';
@@ -20,50 +23,49 @@ import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
 
 export interface ResultadoDoToque {
-  readonly aoTocarCartao: (cartao: Cartao, liberado: boolean) => void;
+  readonly aoTocarCartao: (cartao: Cartao) => void;
   readonly falarSomente: (cartao: Cartao) => void;
 }
 
+function falarCartao(cartao: Cartao): void {
+  const { velocidadeVoz, tomVoz } = useApp.getState().ajustes;
+
+  if (cartao.voz.tipo === 'gravada') {
+    reproduzirGravacao(cartao.voz.uri);
+    return;
+  }
+  falar(cartao.rotulo, { velocidade: velocidadeVoz, tom: tomVoz });
+}
+
+/**
+ * Cria o tratador de toque, com a memória do debounce dentro dele. Fica fora do
+ * hook para a ordem falar → registrar ser testável sem montar componente.
+ */
+export function criarToqueNoCartao(): (cartao: Cartao) => void {
+  let ultimoToque = { id: '', instante: 0 };
+
+  return (cartao) => {
+    const agora = Date.now();
+    const { id, instante } = ultimoToque;
+
+    // Debounce por cartão, não global: tocar dois cartões diferentes em
+    // sequência rápida é uso legítimo, é assim que se monta uma frase.
+    if (id === cartao.id && agora - instante < tokensDeToque.debounceMs) return;
+    ultimoToque = { id: cartao.id, instante: agora };
+
+    falarCartao(cartao);
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
+    useApp.getState().contabilizarToque(cartao.conceito);
+
+    const { cartoes, limite, acrescentar } = useFrase.getState();
+    if (cartoes.length < limite) acrescentar(cartao);
+  };
+}
+
 export function useToqueNoCartao(): ResultadoDoToque {
-  const ultimoToque = useRef<{ id: string; instante: number }>({ id: '', instante: 0 });
-
-  const falarCartao = useCallback((cartao: Cartao) => {
-    const { velocidadeVoz, tomVoz } = useApp.getState().ajustes;
-
-    if (cartao.voz.tipo === 'gravada') {
-      reproduzirGravacao(cartao.voz.uri);
-      return;
-    }
-    falar(cartao.rotulo, { velocidade: velocidadeVoz, tom: tomVoz });
-  }, []);
-
-  const aoTocarCartao = useCallback(
-    (cartao: Cartao, liberado: boolean) => {
-      const agora = Date.now();
-      const { id, instante } = ultimoToque.current;
-
-      // Debounce por cartão, não global: tocar dois cartões diferentes em
-      // sequência rápida é uso legítimo, é assim que se monta uma frase.
-      if (id === cartao.id && agora - instante < tokensDeToque.debounceMs) return;
-      ultimoToque.current = { id: cartao.id, instante: agora };
-
-      if (!liberado) {
-        // Cartão do plano completo: nenhuma tela de venda no modo criança
-        // (MO7). Um toque seco confirma que o dedo acertou, e nada mais.
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        return;
-      }
-
-      falarCartao(cartao);
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-
-      useApp.getState().contabilizarToque(cartao.conceito);
-
-      const { cartoes, limite, acrescentar } = useFrase.getState();
-      if (cartoes.length < limite) acrescentar(cartao);
-    },
-    [falarCartao],
-  );
+  // Um tratador por montagem: a identidade estável mantém o `memo` dos cartões.
+  const [aoTocarCartao] = useState(criarToqueNoCartao);
 
   return { aoTocarCartao, falarSomente: falarCartao };
 }

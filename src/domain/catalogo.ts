@@ -13,7 +13,7 @@ export interface DefinicaoDeCartao {
   readonly rotulo: string;
   /** Como o conceito aparece nos resumos do cuidador (RF21). */
   readonly frase: string;
-  /** Necessidade básica de MO3 — nunca bloqueada. */
+  /** Necessidade básica. Marca herdada da v6; não decide se o cartão fala. */
   readonly basico?: boolean;
 }
 
@@ -92,8 +92,3 @@ export const DEFINICAO_POR_CONCEITO: ReadonlyMap<Conceito, DefinicaoDeCartao> = 
 export function fraseDoConceito(conceito: Conceito, rotulo: string): string {
   return DEFINICAO_POR_CONCEITO.get(conceito)?.frase ?? `usou o cartão ${rotulo}`;
 }
-
-/** Conceitos que a §6.1 (MO3) mantém livres em qualquer plano. */
-export const NECESSIDADES_BASICAS: readonly Conceito[] = CATALOGO.flatMap((prancha) =>
-  prancha.cartoes.filter((cartao) => cartao.basico).map((cartao) => cartao.conceito),
-);

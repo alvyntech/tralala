@@ -21,7 +21,6 @@ export interface LinhaDeUsoTotal {
   readonly rotulo: string;
   readonly toques: number;
   readonly diasDistintos: number;
-  readonly livreParaSempre: boolean;
 }
 
 export interface DadosDoCsv {
@@ -54,16 +53,10 @@ export function gerarCsv(dados: DadosDoCsv): string {
   }
   linhas.push('');
 
-  linhas.push('conceito;rotulo;toques_total;dias_distintos;livre_para_sempre');
+  linhas.push('conceito;rotulo;toques_total;dias_distintos');
   for (const linha of dados.usoTotal) {
     linhas.push(
-      [
-        linha.conceito,
-        limpar(linha.rotulo),
-        linha.toques,
-        linha.diasDistintos,
-        linha.livreParaSempre ? 'sim' : 'nao',
-      ].join(';'),
+      [linha.conceito, limpar(linha.rotulo), linha.toques, linha.diasDistintos].join(';'),
     );
   }
   linhas.push('');

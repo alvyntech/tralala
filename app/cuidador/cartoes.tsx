@@ -6,7 +6,7 @@
  * função essencial — aqui a regra vale por coerência, não por obrigação.
  *
  * Ocultar não apaga: o cartão some da prancha da criança e o histórico de uso
- * dele continua valendo para a regra da §6.2.
+ * dele continua guardado.
  */
 
 import { useCallback, useMemo, useState } from 'react';
@@ -22,7 +22,6 @@ import {
 } from '@/design-system/components';
 import { estiloDaCategoria } from '@/design-system/categorias';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
-import { explicarAcesso } from '@/domain/acesso';
 import type { Cartao, Prancha } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { Pagina } from '@/features/cuidador/components/Pagina';
@@ -45,7 +44,8 @@ function LinhaDeCartao({
   aoAlternarVisibilidade: () => void;
   aoEditar: () => void;
 }) {
-  const acesso = useApp((estado) => estado.acessoDoCartao)(cartao);
+  const comoFala =
+    cartao.voz.tipo === 'gravada' ? 'Fala com a voz gravada' : 'Fala com a voz do aparelho';
 
   return (
     <View
@@ -71,7 +71,7 @@ function LinhaDeCartao({
           {cartao.rotulo}
         </Texto>
         <Texto tom="legenda" cor="fraca" numberOfLines={1}>
-          {cartao.oculto ? 'Oculto no modo criança' : explicarAcesso(acesso)}
+          {cartao.oculto ? 'Oculto no modo criança' : comoFala}
         </Texto>
       </Pressable>
 

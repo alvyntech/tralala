@@ -11,8 +11,8 @@ O [PRD v7 — Fala Aberta](docs/prd-tralala-v7.md) orienta a próxima publicaç�
 
 No GitHub, clique em **Download raw file** e abra o HTML no navegador. Para editar,
 use [index.html](docs/prototype/index.html) com a pasta completa. A v7 demonstra
-fala sem restrição de plano, cópia local e impressão A4. O app Expo ainda aplica
-a regra de acesso da v6. A [comparação por requisito](docs/prd-tralala-v7.md#9-o-que-já-existe-e-o-que-falta)
+fala sem restrição de plano, cópia local e impressão A4. No app Expo,
+todo cartão também fala sempre. A [comparação por requisito](docs/prd-tralala-v7.md#9-o-que-já-existe-e-o-que-falta)
 mostra o que falta implementar.
 
 ---
@@ -33,6 +33,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | `npm run ios` / `npm run android` | Abre no simulador |
 | `npm run typecheck` | Confere os tipos |
 | `npm run lint` | Roda o ESLint |
+| `npm test` | Roda os testes (Vitest, em Node, sem simulador) |
 | `npm run db:generate` | Gera as migrations depois de mexer no schema |
 
 > A fala usa o motor nativo do aparelho. **No simulador do iOS a voz costuma não
@@ -71,7 +72,6 @@ src/
   domain/                 Regras puras, sem React e sem banco
     tipos.ts              Cartao, Prancha, Perfil, SituacaoDoPlano…
     catalogo.ts           As 4 pranchas e os 24 cartões de partida
-    acesso.ts             Regra do vocabulário conquistado (§6.2)
     plano.ts              Mês gratuito, assinatura, tolerância
     resumo.ts             Resumo em linguagem natural
     grade.ts              Grade adaptativa
@@ -109,7 +109,7 @@ regras comerciais dão para testar sem simulador.
 | Posição do cartão nunca muda sozinha | ordem vem do banco; a grade não reordena |
 | Alvo de toque ≥ 48 dp | token `toque.minimo`, utility `min-h-toque` |
 | Registro por cartão **por dia** | tabela `uso_diario`, PK `(perfil, conceito, dia)` |
-| 3 dias distintos = livre para sempre | `domain/acesso.ts` |
+| Todo cartão fala sempre, em qualquer plano (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta plano nem uso |
 | Nenhuma tela de venda no modo criança | assinatura só existe em `app/cuidador/` |
 | Sem animação longa | nada passa de 240 ms; `lib/movimento.ts` desliga tudo |
 | Nada sai do aparelho sozinho | export só pela folha de compartilhamento |
@@ -130,8 +130,8 @@ e não passa por essa tabela.
 
 ## Antes de publicar a v1
 
-- **Comunicação livre.** Remover a restrição após o primeiro mês e a oferta de
-  compra simulada. Eventuais recursos pagos ficam na área do cuidador.
+- **Comunicação livre.** Remover a oferta de compra simulada. Eventuais recursos
+  pagos ficam na área do cuidador.
 - **Áudio e transferência local.** Integrar gravações aprovadas e restauração
   por arquivo. Conta, login e nuvem ficam para uma etapa posterior.
 - **Privacidade e validação.** Concluir a página pública e as verificações em

@@ -1,9 +1,8 @@
 /**
  * Registro — RF23 e RF24.
  *
- * Apagar o registro tem uma consequência que a tela precisa dizer em voz alta:
- * zera os dias distintos, e com eles o vocabulário já conquistado da §6.2. É a
- * única ação destrutiva do app que a criança sentiria.
+ * Apagar o registro não tem volta, e a tela precisa dizer duas coisas antes: o
+ * que se perde (toques, dias e frases) e o que não muda (os cartões).
  */
 
 import { useCallback, useState } from 'react';
@@ -25,12 +24,10 @@ import { useApp } from '@/stores/app.store';
 export default function TelaDeRegistro() {
   const perfilId = useApp((estado) => estado.perfilId);
   const nomeDaCrianca = useApp((estado) => estado.perfil?.nome ?? '');
-  const { usoPorCartao, recarregar } = useResumos();
+  const { recarregar } = useResumos();
 
   const [mensagem, setMensagem] = useState<string | null>(null);
   const [exportando, setExportando] = useState(false);
-
-  const conquistados = usoPorCartao.filter((uso) => uso.livreParaSempre).length;
 
   const baixar = useCallback(async () => {
     setExportando(true);
@@ -48,9 +45,7 @@ export default function TelaDeRegistro() {
   const apagar = useCallback(() => {
     Alert.alert(
       'Apagar todo o registro?',
-      conquistados > 0
-        ? `Isto zera a contagem de dias e os ${conquistados} cartões já conquistados voltam a depender da assinatura. Não dá para desfazer.`
-        : 'Isto zera a contagem de toques e de dias. Não dá para desfazer.',
+      'Isto apaga a contagem de toques, dias e frases. Os cartões continuam falando. Não dá para desfazer.',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -64,7 +59,7 @@ export default function TelaDeRegistro() {
         },
       ],
     );
-  }, [perfilId, conquistados, recarregar]);
+  }, [perfilId, recarregar]);
 
   return (
     <Pagina>
@@ -106,10 +101,11 @@ export default function TelaDeRegistro() {
       <Secao titulo="Apagar">
         <Superficie destaque="perigo">
           <Texto tom="corpo" className="font-bold">
-            Apagar zera o vocabulário conquistado
+            Apagar zera toques, dias e frases
           </Texto>
           <Texto tom="apoio" className="mt-1">
-            A regra dos 3 dias se apoia neste histórico. Exporte antes, se for apagar.
+            Os cartões continuam iguais e falando. Exporte antes, se quiser guardar o
+            histórico.
           </Texto>
           <BotaoAcao intencao="perigo" largura="cheia" className="mt-3" onPress={apagar}>
             Apagar todo o registro

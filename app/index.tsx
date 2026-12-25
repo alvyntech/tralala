@@ -14,7 +14,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Texto } from '@/design-system/components';
 import { superficie } from '@/design-system/tokens';
 import { resolverGrade } from '@/domain/grade';
-import type { Cartao } from '@/domain/tipos';
 import { BarreiraParental } from '@/features/cuidador/BarreiraParental';
 import { TiraDeFrase } from '@/features/frase/TiraDeFrase';
 import { GradeDeCartoes } from '@/features/prancha/components/GradeDeCartoes';
@@ -31,7 +30,6 @@ export default function TelaDaPrancha() {
   const pranchas = useApp((estado) => estado.pranchas);
   const preferenciaDeGrade = useApp((estado) => estado.ajustes.grade);
   const tamanhoDaFrase = useApp((estado) => estado.ajustes.tamanhoDaFrase);
-  const acessoDoCartao = useApp((estado) => estado.acessoDoCartao);
 
   const definirLimiteDaFrase = useFrase((estado) => estado.definirLimite);
   const limparFrase = useFrase((estado) => estado.limpar);
@@ -61,11 +59,6 @@ export default function TelaDaPrancha() {
     if (!pranchaAtiva) return [];
     return pranchaAtiva.cartoes.filter((cartao) => !cartao.oculto).slice(0, grade.capacidade);
   }, [pranchaAtiva, grade.capacidade]);
-
-  const liberado = useCallback(
-    (cartao: Cartao) => acessoDoCartao(cartao).liberado,
-    [acessoDoCartao],
-  );
 
   const abrirCuidador = useCallback(() => {
     limparFrase();
@@ -105,7 +98,6 @@ export default function TelaDaPrancha() {
         <GradeDeCartoes
           cartoes={cartoesVisiveis}
           grade={grade}
-          acessoDoCartao={liberado}
           aoTocar={aoTocarCartao}
           chaveDaPrancha={pranchaAtiva.id}
         />

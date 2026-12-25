@@ -8,8 +8,8 @@
  * StoreKit/Play Billing, na v1.1 do roadmap. Enquanto isso, os botões abaixo
  * simulam a resposta da loja para o fluxo inteiro rodar de ponta a ponta.
  *
- * O argumento de venda é o da §6.2, e ele é honesto: a assinatura vende o que
- * vem DEPOIS, nunca o que a criança já usava.
+ * A assinatura nunca vende a fala: todo cartão fala sempre, em qualquer plano
+ * (PRD v7, RF05).
  */
 
 import { useCallback } from 'react';
@@ -23,16 +23,12 @@ import {
   Texto,
 } from '@/design-system/components';
 import * as planoRepo from '@/data/repositorios/plano.repo';
-import { DIAS_PARA_CONQUISTAR } from '@/domain/acesso';
 import { PRECO_MENSAL, descreverPlano } from '@/domain/plano';
-import { NECESSIDADES_BASICAS } from '@/domain/catalogo';
 import { Pagina } from '@/features/cuidador/components/Pagina';
-import { useResumos } from '@/features/cuidador/useResumos';
 import { paraDataBR } from '@/lib/datas';
 import { useApp } from '@/stores/app.store';
 
 const INCLUI = [
-  'Cartões e pranchas ilimitados',
   'Gravar a sua própria voz nos cartões',
   'Mais de um perfil de criança',
   'Backup em nuvem do registro e dos cartões',
@@ -54,9 +50,7 @@ function Item({ texto }: { texto: string }) {
 export default function TelaDeAssinatura() {
   const plano = useApp((estado) => estado.plano);
   const recarregarPlano = useApp((estado) => estado.recarregarPlano);
-  const { usoPorCartao } = useResumos();
 
-  const conquistados = usoPorCartao.filter((uso) => uso.livreParaSempre).length;
   const assinante = plano.tipo === 'assinante';
 
   const assinar = useCallback(() => {
@@ -92,26 +86,16 @@ export default function TelaDeAssinatura() {
           ) : null}
           {plano.tipo === 'tolerancia' ? (
             <Texto tom="apoio" className="mt-2">
-              Nada foi bloqueado. Você tem até {paraDataBR(plano.terminaEm)} para resolver
-              o pagamento.
+              Você tem até {paraDataBR(plano.terminaEm)} para resolver o pagamento.
             </Texto>
           ) : null}
         </Superficie>
       </Secao>
 
-      <Secao titulo="O que nunca desaparece">
+      <Secao titulo="Os cartões falam sempre">
         <Superficie>
           <Texto tom="corpo">
-            Sem assinatura, continuam livres: as {NECESSIDADES_BASICAS.length} necessidades
-            básicas, todo cartão que você mesmo criou, e todo cartão que a criança já usou
-            em {DIAS_PARA_CONQUISTAR} dias diferentes.
-          </Texto>
-          <Texto tom="apoio" className="mt-3">
-            {conquistados === 0
-              ? 'Nenhum cartão conquistado ainda — cada dia novo de uso conta.'
-              : `Hoje isso já são ${conquistados} ${
-                  conquistados === 1 ? 'cartão conquistado' : 'cartões conquistados'
-                }, além das necessidades básicas.`}
+            Todo cartão fala com ou sem assinatura, inclusive os que você criou.
           </Texto>
         </Superficie>
       </Secao>

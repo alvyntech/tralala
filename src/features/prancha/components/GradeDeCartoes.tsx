@@ -25,8 +25,7 @@ import { CartaoDeFala } from './CartaoDeFala';
 export interface GradeDeCartoesProps {
   readonly cartoes: readonly Cartao[];
   readonly grade: Grade;
-  readonly acessoDoCartao: (cartao: Cartao) => boolean;
-  readonly aoTocar: (cartao: Cartao, liberado: boolean) => void;
+  readonly aoTocar: (cartao: Cartao) => void;
   /** Muda quando a prancha troca, para a cascata reiniciar. */
   readonly chaveDaPrancha: string;
 }
@@ -43,7 +42,6 @@ function emLinhas<T>(itens: readonly T[], colunas: number): T[][] {
 function GradeDeCartoesBase({
   cartoes,
   grade,
-  acessoDoCartao,
   aoTocar,
   chaveDaPrancha,
 }: GradeDeCartoesProps) {
@@ -69,7 +67,6 @@ function GradeDeCartoesBase({
               >
                 <CartaoDeFala
                   cartao={cartao}
-                  liberado={acessoDoCartao(cartao)}
                   aoTocar={aoTocar}
                   rotuloCompacto={rotuloCompacto}
                 />

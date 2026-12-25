@@ -3,27 +3,26 @@
  * banco abre.
  *
  * Ela cobre o app em vez de substituí-lo. Assim a prancha monta ATRÁS da
- * cortina e já está pronta no instante em que ela some — o §8 do PRD manda
- * "nenhum spinner dentro da prancha", e essa é a diferença entre a criança
- * encontrar os cartões prontos ou vê-los aparecendo um a um.
+ * cortina e já está pronta no instante em que ela some: a criança encontra os
+ * cartões no lugar, em vez de vê-los aparecendo um a um.
  *
  * ┌─ Sobre o tempo ────────────────────────────────────────────────────────┐
- * │ `DURACAO_MINIMA_MS` decide quanto tempo a criança fica sem poder falar  │
- * │ ao abrir o app. Os pontos que fazem sentido no ciclo de 6 s:            │
+ * │ Enquanto a cortina está na tela, a criança não pode falar. O PRD v7 §5  │
+ * │ quer a prancha utilizável em menos de 2 s, "sem esperar animação".      │
  * │                                                                         │
- * │   6000 ms → o ciclo inteiro: encaixe, convivência e desencaixe, e a     │
- * │             cortina sai exatamente quando a animação fecha a volta.     │
- * │   2100 ms → só até as quatro peças terminarem de se encaixar.           │
- * │   1200 ms → o teto do §8 ("abertura até a prancha < 2 s"), mas corta o  │
- * │             encaixe no meio do voo.                                     │
+ * │ A cortina sai quando o banco está pronto E acontece o primeiro destes:  │
  * │                                                                         │
- * │ Está em 6000 a pedido da autora, para ver a animação por inteiro. Isso  │
- * │ é três vezes o orçamento do §8 — antes de publicar, decida se a marca   │
- * │ vale seis segundos de silêncio a cada abertura. É a única linha a mudar.│
+ * │   1200 ms → o máximo de espera, em `ESPERA_MAXIMA_MS` (abertura.ts).    │
+ * │   toque   → dispensa a animação na hora. Se vier antes de o banco       │
+ * │             abrir, fica lembrado.                                       │
+ * │   movimento reduzido no sistema → não há animação para esperar.         │
+ * │                                                                         │
+ * │ O ciclo das peças dura 6 s e o encaixe só termina aos 2100 ms, então a  │
+ * │ cortina sai com as peças ainda chegando. A autora confirmou a troca.    │
  * └─────────────────────────────────────────────────────────────────────────┘
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   runOnJS,
@@ -32,17 +31,10 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { duracao } from '@/design-system/tokens';
 import { useMovimentoReduzidoDoSistema } from '@/lib/movimento';
+import { ESPERA_MAXIMA_MS, cortinaDeveSair } from './abertura';
 import { SplashScreen } from './SplashScreen';
-
-/**
- * Tempo mínimo de cortina, mesmo que o banco abra instantaneamente.
- * 6000 ms é uma volta completa do ciclo das peças.
- */
-const DURACAO_MINIMA_MS = 6000;
-
-/** A saída. Curta: é transição, não espetáculo. */
-const SAIDA_MS = 280;
 
 export interface CortinaDeAberturaProps {
   /** O app terminou de abrir o banco e semear o catálogo. */
@@ -54,16 +46,21 @@ export interface CortinaDeAberturaProps {
 export function CortinaDeAbertura({ pronto, aoSumir }: CortinaDeAberturaProps) {
   const movimentoReduzido = useMovimentoReduzidoDoSistema();
   const [visivel, setVisivel] = useState(true);
-  const [tempoMinimoPassou, setTempoMinimoPassou] = useState(false);
+  const [esperaAcabou, setEsperaAcabou] = useState(false);
+  const [houveToque, setHouveToque] = useState(false);
   const opacidade = useSharedValue(1);
 
+  const deveSair = cortinaDeveSair({ pronto, esperaAcabou, houveToque, movimentoReduzido });
+
   useEffect(() => {
-    const relogio = setTimeout(() => setTempoMinimoPassou(true), DURACAO_MINIMA_MS);
+    const relogio = setTimeout(() => setEsperaAcabou(true), ESPERA_MAXIMA_MS);
     return () => clearTimeout(relogio);
   }, []);
 
+  const lembrarToque = useCallback(() => setHouveToque(true), []);
+
   useEffect(() => {
-    if (!pronto || !tempoMinimoPassou) return;
+    if (!deveSair) return;
 
     const sair = () => {
       setVisivel(false);
@@ -75,19 +72,33 @@ export function CortinaDeAbertura({ pronto, aoSumir }: CortinaDeAberturaProps) {
       return;
     }
 
-    opacidade.value = withTiming(0, { duration: SAIDA_MS }, (terminou) => {
+    // A saída também é espera. Por isso dura o mesmo que a troca de prancha.
+    opacidade.value = withTiming(0, { duration: duracao.entrada }, (terminou) => {
       if (terminou) runOnJS(sair)();
     });
-  }, [pronto, tempoMinimoPassou, movimentoReduzido, opacidade, aoSumir]);
+  }, [deveSair, movimentoReduzido, opacidade, aoSumir]);
 
   const estilo = useAnimatedStyle(() => ({ opacity: opacidade.value }));
 
   if (!visivel) return null;
 
   return (
-    // `pointerEvents` fica ativo de propósito: enquanto a cortina está na tela,
-    // um toque não pode atravessar e disparar um cartão que a criança não viu.
-    <Animated.View style={[StyleSheet.absoluteFill, estilo]} pointerEvents="auto">
+    // `pointerEvents` fica ativo de propósito, inclusive durante a saída: o toque
+    // que dispensa a cortina não pode atravessar e acionar um cartão.
+    //
+    // `onTouchStart`, e não um Pressable: a cortina some com o dedo talvez ainda
+    // na tela. Se ela fosse a dona do gesto, o cartão tocado em seguida poderia
+    // ficar esperando um dono que não existe mais.
+    //
+    // O leitor de tela passa direto pela cortina. Se o foco parasse nela, ficaria
+    // perdido quando ela some, um instante depois.
+    <Animated.View
+      style={[StyleSheet.absoluteFill, estilo]}
+      pointerEvents="auto"
+      onTouchStart={lembrarToque}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       <SplashScreen />
     </Animated.View>
   );

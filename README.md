@@ -73,7 +73,7 @@ src/
     tipos.ts              Cartao, Prancha, Perfil, Ajustes…
     catalogo.ts           As 4 pranchas e os 24 cartões de partida
     resumo.ts             Resumo em linguagem natural
-    grade.ts              Grade adaptativa
+    grade.ts              Grade, páginas e lugar de cada cartão
     csv.ts                Serialização do registro
   data/                   Persistência
     db/schema.ts          Schema do SQLite (fonte de verdade dos tipos)
@@ -105,7 +105,7 @@ regras dão para testar sem simulador.
 |---|---|
 | Meta de iniciar a voz em < 150 ms | `features/prancha/useToqueNoCartao.ts` — fala antes de gravar |
 | Debounce de 300 ms no mesmo cartão | mesmo arquivo |
-| Posição do cartão nunca muda sozinha | ordem vem do banco; a grade não reordena |
+| Posição do cartão nunca muda sozinha | o lugar vem da coluna `posicao`; oculto deixa espaço vazio e girar não muda a grade |
 | Alvo de toque ≥ 48 dp | token `toque.minimo`, utility `min-h-toque` |
 | Registro por cartão **por dia** | tabela `uso_diario`, PK `(perfil, conceito, dia)` |
 | Todo cartão fala sempre (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta o uso |

@@ -4,6 +4,9 @@
  * Fica embaixo porque é onde o polegar chega — e porque a criança não deve
  * esbarrar nela ao mirar um cartão. O botão do cuidador (⚙) fica no canto, com
  * a menor ênfase visual da tela inteira: existe para o adulto, não para ela.
+ *
+ * No celular deitado vai para a coluna do lado, de duas em duas, para devolver a
+ * altura aos cartões. O ⚙ continua no canto de baixo.
  */
 
 import { memo } from 'react';
@@ -19,6 +22,8 @@ export interface SeletorDePranchasProps {
   readonly pranchaAtivaId: string;
   readonly aoTrocarPrancha: (pranchaId: string) => void;
   readonly aoAbrirCuidador: () => void;
+  /** Na coluna do lado, em vez do rodapé. */
+  readonly naLateral?: boolean;
 }
 
 function SeletorDePranchasBase({
@@ -26,9 +31,14 @@ function SeletorDePranchasBase({
   pranchaAtivaId,
   aoTrocarPrancha,
   aoAbrirCuidador,
+  naLateral = false,
 }: SeletorDePranchasProps) {
   return (
-    <View className="flex-row gap-1.5 border-t-2 border-linha bg-card px-2 pb-2.5 pt-1.5">
+    <View
+      className={`flex-row gap-1.5 bg-card px-2 pb-2.5 pt-1.5 ${
+        naLateral ? 'flex-wrap justify-end' : 'border-t-2 border-linha'
+      }`}
+    >
       {pranchas.map((prancha) => {
         const ativa = prancha.id === pranchaAtivaId;
         const estilo = estiloDaCategoria(prancha.categoria);
@@ -40,7 +50,9 @@ function SeletorDePranchasBase({
             accessibilityRole="tab"
             accessibilityState={{ selected: ativa }}
             accessibilityLabel={`Prancha ${prancha.nome}`}
-            className="min-h-toque flex-1 items-center justify-center px-1"
+            className={`min-h-toque items-center justify-center px-1 ${
+              naLateral ? 'grow basis-[45%]' : 'flex-1'
+            }`}
             style={{
               borderRadius: raio.controle,
               borderWidth: borda.destaque,

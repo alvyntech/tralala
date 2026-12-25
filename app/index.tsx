@@ -20,6 +20,7 @@ import { BarraDePaginas } from '@/features/prancha/components/BarraDePaginas';
 import { GradeDeCartoes } from '@/features/prancha/components/GradeDeCartoes';
 import { SeletorDePranchas } from '@/features/prancha/components/SeletorDePranchas';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
+import { useTelaBaixa } from '@/features/prancha/useTelaBaixa';
 import { falarFraseInteira, useToqueNoCartao } from '@/features/prancha/useToqueNoCartao';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
@@ -35,6 +36,7 @@ interface Lugar {
 export default function TelaDaPrancha() {
   const router = useRouter();
   const grade = useGradeAtual();
+  const telaBaixa = useTelaBaixa();
 
   const pronto = useApp((estado) => estado.pronto);
   const pranchas = useApp((estado) => estado.pranchas);
@@ -66,6 +68,7 @@ export default function TelaDaPrancha() {
   const lugarNaPrancha = lugar?.pranchaId === pranchaAtiva?.id ? lugar : null;
   const pagina = limitarPagina(lugarNaPrancha?.pagina ?? 0, paginas.length);
   const cartoesDaPagina = paginas[pagina] ?? [];
+  const paginaVazia = cartoesDaPagina.every((cartao) => cartao === null);
 
   const trocarPrancha = useCallback(
     (pranchaId: string) => setLugar({ pranchaId, pagina: 0, virouPagina: false }),
@@ -86,6 +89,27 @@ export default function TelaDaPrancha() {
     return <View className="flex-1 bg-papel" />;
   }
 
+  const barraDePaginas =
+    paginas.length > 1 ? (
+      <BarraDePaginas
+        pagina={pagina}
+        total={paginas.length}
+        aoIrPara={(destino) =>
+          setLugar({ pranchaId: pranchaAtiva.id, pagina: destino, virouPagina: true })
+        }
+      />
+    ) : null;
+
+  const seletorDePranchas = (
+    <SeletorDePranchas
+      pranchas={pranchas}
+      pranchaAtivaId={pranchaAtiva.id}
+      aoTrocarPrancha={trocarPrancha}
+      aoAbrirCuidador={abrirCuidador}
+      naLateral={telaBaixa}
+    />
+  );
+
   return (
     // `style`, não `className`: o plugin do react-native-css só reescreve
     // imports de 'react-native'. SafeAreaView vem do safe-area-context, então
@@ -95,43 +119,48 @@ export default function TelaDaPrancha() {
       style={{ flex: 1, backgroundColor: superficie.papel }}
       edges={['top', 'left', 'right', 'bottom']}
     >
-      <TiraDeFrase aoFalarFrase={falarFraseInteira} />
+      <View className={telaBaixa ? 'flex-1 flex-row' : 'flex-1'}>
+        <View className="flex-1">
+          <TiraDeFrase aoFalarFrase={falarFraseInteira} />
 
-      {paginas.length > 1 ? (
-        <BarraDePaginas
-          pagina={pagina}
-          total={paginas.length}
-          aoIrPara={(destino) =>
-            setLugar({ pranchaId: pranchaAtiva.id, pagina: destino, virouPagina: true })
-          }
-        />
-      ) : null}
+          {telaBaixa ? null : barraDePaginas}
 
-      {cartoesDaPagina.length === 0 ? (
-        <View className="flex-1 items-center justify-center px-8">
-          <Texto tom="corpo" cor="fraca" centralizado>
-            Esta prancha está sem cartões visíveis.
-          </Texto>
-          <Texto tom="apoio" centralizado className="mt-2">
-            Toque no ⚙ para mostrar cartões ou criar um novo.
-          </Texto>
+          {paginaVazia ? (
+            <View className="flex-1 items-center justify-center px-8">
+              <Texto tom="corpo" cor="fraca" centralizado>
+                {paginas.length > 1
+                  ? 'Esta página está sem cartões visíveis.'
+                  : 'Esta prancha está sem cartões visíveis.'}
+              </Texto>
+              <Texto tom="apoio" centralizado className="mt-2">
+                {paginas.length > 1
+                  ? 'Toque na seta → para ver os próximos.'
+                  : 'Toque no ⚙ para mostrar cartões ou criar um novo.'}
+              </Texto>
+            </View>
+          ) : (
+            <GradeDeCartoes
+              pagina={cartoesDaPagina}
+              grade={grade}
+              aoTocar={aoTocarCartao}
+              chaveDaPrancha={pranchaAtiva.id}
+              comEntrada={!lugarNaPrancha?.virouPagina}
+              telaBaixa={telaBaixa}
+            />
+          )}
         </View>
-      ) : (
-        <GradeDeCartoes
-          cartoes={cartoesDaPagina}
-          grade={grade}
-          aoTocar={aoTocarCartao}
-          chaveDaPrancha={pranchaAtiva.id}
-          comEntrada={!lugarNaPrancha?.virouPagina}
-        />
-      )}
 
-      <SeletorDePranchas
-        pranchas={pranchas}
-        pranchaAtivaId={pranchaAtiva.id}
-        aoTrocarPrancha={trocarPrancha}
-        aoAbrirCuidador={abrirCuidador}
-      />
+        {telaBaixa ? (
+          <View className="w-[216px] justify-between border-l-2 border-linha bg-card">
+            {/* A vaga das páginas fica mesmo sem elas, para as pranchas
+                continuarem embaixo. */}
+            <View>{barraDePaginas}</View>
+            {seletorDePranchas}
+          </View>
+        ) : (
+          seletorDePranchas
+        )}
+      </View>
 
       <BarreiraParental
         aberta={barreiraAberta}

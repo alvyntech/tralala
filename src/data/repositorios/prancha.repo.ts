@@ -1,18 +1,42 @@
 /**
  * Pranchas e cartões.
  *
- * Toda leitura devolve a prancha inteira com os cartões já ordenados. A grade
- * do modo criança nunca monta a ordem sozinha: posição estável é requisito de
- * acessibilidade (§8), e ordenar na tela é como esse tipo de bug entra.
+ * Toda leitura devolve a prancha inteira, cada cartão com o lugar guardado no
+ * banco. A grade do modo criança nunca decide um lugar sozinha: posição estável é
+ * requisito (PRD v7, RF01), e ordenar na tela é como esse tipo de bug entra.
  */
 
-import { and, asc, eq, max } from 'drizzle-orm';
+import { and, asc, eq, max, sql } from 'drizzle-orm';
 
 import { db } from '../db/client';
 import { cartoes, pranchas } from '../db/schema';
 import { paraCartao } from '../mapeadores';
+import { proximaPosicao, separarPosicoes } from '@/domain/grade';
 import { novoId } from '@/lib/id';
 import type { Cartao, Categoria, FonteDaArte, Prancha, Voz } from '@/domain/tipos';
+
+/**
+ * Os cartões de uma prancha, um por lugar. Se o banco trouxer dois no mesmo
+ * lugar, o conserto é gravado na hora: refeito a cada leitura, ele daria outro
+ * resultado depois que um cartão entrasse ou saísse.
+ */
+function lerCartoes(conexao: Pick<typeof db, 'select' | 'update'>, pranchaId: string): Cartao[] {
+  const lidos = conexao
+    .select()
+    .from(cartoes)
+    .where(eq(cartoes.pranchaId, pranchaId))
+    .orderBy(asc(cartoes.posicao), sql`rowid`)
+    .all()
+    .map(paraCartao);
+
+  const separados = separarPosicoes(lidos);
+  separados
+    .filter((cartao) => !lidos.includes(cartao))
+    .forEach(({ id, posicao }) =>
+      conexao.update(cartoes).set({ posicao }).where(eq(cartoes.id, id)).run(),
+    );
+  return separados;
+}
 
 export function listarPranchas(perfilId: string): Prancha[] {
   const linhasDePrancha = db
@@ -27,13 +51,7 @@ export function listarPranchas(perfilId: string): Prancha[] {
     nome: prancha.nome,
     categoria: prancha.categoria as Categoria,
     ordem: prancha.ordem,
-    cartoes: db
-      .select()
-      .from(cartoes)
-      .where(eq(cartoes.pranchaId, prancha.id))
-      .orderBy(asc(cartoes.ordem))
-      .all()
-      .map(paraCartao),
+    cartoes: lerCartoes(db, prancha.id),
   }));
 }
 
@@ -92,29 +110,30 @@ function colunasDeVoz(voz: Voz | undefined) {
     : { vozTipo: 'sintetizada' as const, vozUri: null };
 }
 
+/**
+ * O cartão novo entra depois de todos os outros. Nunca ocupa o espaço de um
+ * oculto, que precisa estar livre quando ele voltar.
+ */
 export function criarCartao(dados: NovoCartao): string {
   const id = novoId();
-  const ultimo = db
-    .select({ maior: max(cartoes.ordem) })
-    .from(cartoes)
-    .where(eq(cartoes.pranchaId, dados.pranchaId))
-    .get();
 
-  db.insert(cartoes)
-    .values({
-      id,
-      pranchaId: dados.pranchaId,
-      conceito: dados.conceito,
-      rotulo: dados.rotulo,
-      categoria: dados.categoria,
-      ordem: (ultimo?.maior ?? -1) + 1,
-      oculto: false,
-      basico: dados.basico ?? false,
-      personalizado: dados.personalizado ?? true,
-      ...colunasDeArte(dados.arte),
-      ...colunasDeVoz(dados.voz),
-    })
-    .run();
+  db.transaction((tx) => {
+    tx.insert(cartoes)
+      .values({
+        id,
+        pranchaId: dados.pranchaId,
+        conceito: dados.conceito,
+        rotulo: dados.rotulo,
+        categoria: dados.categoria,
+        posicao: proximaPosicao(lerCartoes(tx, dados.pranchaId)),
+        oculto: false,
+        basico: dados.basico ?? false,
+        personalizado: dados.personalizado ?? true,
+        ...colunasDeArte(dados.arte),
+        ...colunasDeVoz(dados.voz),
+      })
+      .run();
+  });
 
   return id;
 }
@@ -140,20 +159,21 @@ export function editarCartao(id: string, edicao: EdicaoDeCartao): void {
 
 /**
  * Só cartão criado pela família pode ser apagado. Cartão do catálogo é ocultado
- * (RF08) — apagar quebraria o histórico de uso da palavra.
+ * (RF08) — apagar quebraria o histórico de uso da palavra. O lugar fica vazio.
  */
 export function apagarCartao(id: string): void {
   db.delete(cartoes).where(and(eq(cartoes.id, id), eq(cartoes.personalizado, true))).run();
 }
 
-/** Reordena uma prancha inteira de uma vez, na ordem em que os ids chegam. */
-export function reordenarCartoes(pranchaId: string, idsNaOrdem: readonly string[]): void {
+/** Troca dois cartões da mesma prancha de lugar. Nenhum outro se mexe. */
+export function trocarDeLugar(pranchaId: string, umId: string, outroId: string): void {
   db.transaction((tx) => {
-    idsNaOrdem.forEach((id, indice) => {
-      tx.update(cartoes)
-        .set({ ordem: indice })
-        .where(and(eq(cartoes.id, id), eq(cartoes.pranchaId, pranchaId)))
-        .run();
-    });
+    const naPrancha = lerCartoes(tx, pranchaId);
+    const um = naPrancha.find((cartao) => cartao.id === umId);
+    const outro = naPrancha.find((cartao) => cartao.id === outroId);
+    if (!um || !outro) return;
+
+    tx.update(cartoes).set({ posicao: outro.posicao }).where(eq(cartoes.id, um.id)).run();
+    tx.update(cartoes).set({ posicao: um.posicao }).where(eq(cartoes.id, outro.id)).run();
   });
 }

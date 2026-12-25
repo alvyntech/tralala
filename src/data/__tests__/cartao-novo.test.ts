@@ -20,7 +20,7 @@ beforeEach(() => {
 });
 
 it('cartão criado na prancha de seis fica sozinho na página 2', () => {
-  const { capacidade } = resolverGrade('auto', 390, false);
+  const { capacidade } = resolverGrade('auto', 390);
   const antes = useApp.getState().pranchas[0]!;
   expect(antes.cartoes).toHaveLength(6);
 
@@ -36,6 +36,6 @@ it('cartão criado na prancha de seis fica sozinho na página 2', () => {
   const { cartoes } = useApp.getState().pranchas[0]!;
   const [primeira, segunda] = paginasDaPrancha(cartoes, capacidade);
   expect(primeira).toEqual(antes.cartoes);
-  expect(segunda?.map((cartao) => cartao.id)).toEqual([id]);
+  expect(segunda?.map((cartao) => cartao?.id ?? null)).toEqual([id, null, null, null, null, null]);
   expect(lugarDoCartao(cartoes, id, capacidade)).toEqual({ pagina: 2, total: 2 });
 });

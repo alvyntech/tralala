@@ -18,8 +18,9 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
 
 1. **Fala antes de gravar.** Em `useToqueNoCartao.ts`, `falar()` roda antes de
    qualquer escrita no banco. Meta do PRD §9: começar a voz em < 150 ms.
-2. **Posição do cartão é sagrada.** A ordem vem do banco. Nenhum componente
-   reordena, filtra por relevância ou "melhora" a disposição.
+2. **Posição do cartão é sagrada.** O lugar vem da coluna `posicao`. Nenhum
+   componente reordena, filtra por relevância, preenche espaço vazio ou "melhora"
+   a disposição. Cartão oculto guarda o lugar, e girar a tela não muda a grade.
 3. **Registro por dia, nunca só total.** `uso_diario` tem PK
    `(perfil, conceito, dia)` e só informa o cuidador: nunca decide se um cartão
    fala. Todo cartão fala sempre (PRD v7, RF05).

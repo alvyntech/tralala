@@ -67,7 +67,7 @@ const pranchas: Prancha[] = CATALOGO.map((prancha, ordem) => ({
     categoria: prancha.categoria,
     arte: { tipo: 'ilustracao', conceito: cartao.conceito },
     voz: { tipo: 'sintetizada' },
-    ordem: posicao,
+    posicao,
     oculto: false,
     basico: cartao.basico ?? false,
     personalizado: false,

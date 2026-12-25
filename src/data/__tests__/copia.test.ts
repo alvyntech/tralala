@@ -62,7 +62,7 @@ vi.mock('expo-sharing', () => ({
 }));
 vi.mock('@/features/fala/servico-de-fala', () => ({ pararFala: nativo.pararFala }));
 
-const ANDROID = 'file:///data/user/0/br.com.tralala.app/files/';
+const ANDROID = 'file:///data/user/0/com.alvyntech.tralala/files/';
 const IPHONE = 'file:///var/mobile/Containers/Data/Application/0F3A/Documents/';
 const CELULAR = 390;
 const TABLET = 800;
@@ -127,7 +127,7 @@ let bento = '';
 
 /** Duas crianças, com um pouco de tudo o que o app guarda. */
 function montarAndroid(): void {
-  trocarDeAparelho(ANDROID, 'file:///data/user/0/br.com.tralala.app/cache/');
+  trocarDeAparelho(ANDROID, 'file:///data/user/0/com.alvyntech.tralala/cache/');
   esvaziarBanco();
   useApp.getState().iniciar();
 

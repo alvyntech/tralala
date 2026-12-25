@@ -10,7 +10,10 @@
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "br.com.tralala.app",
+      "bundleIdentifier": "com.alvyntech.tralala",
+      "config": {
+        "usesNonExemptEncryption": false
+      },
       "infoPlist": {
         "NSCameraUsageDescription": "O Tralalá usa a câmera para você fotografar objetos do dia a dia da criança e transformar em cartões.",
         "NSPhotoLibraryUsageDescription": "O Tralalá acessa suas fotos para você usar imagens do contexto da criança nos cartões personalizados.",
@@ -18,7 +21,7 @@
       }
     },
     "android": {
-      "package": "br.com.tralala.app",
+      "package": "com.alvyntech.tralala",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/monochrome-icon.png",

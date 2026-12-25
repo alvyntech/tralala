@@ -1,0 +1,25 @@
+{
+  "cli": {
+    "version": ">=28.5.0",
+    "appVersionSource": "remote",
+    "requireCommit": true
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": { "buildType": "apk" }
+    },
+    "production": {
+      "distribution": "store",
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "interno": {
+      "android": { "track": "internal" }
+    },
+    "production": {
+      "android": { "track": "alpha" }
+    }
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * Primeira abertura: cria o perfil, semeia o catálogo e liga o mês gratuito.
+ * Primeira abertura: cria o perfil e semeia o catálogo.
  *
  * RF14: uso imediato sem conta — o app abre direto numa prancha funcional. Não
  * existe onboarding, não existe tela de boas-vindas. Isso acontece aqui, antes
@@ -12,7 +12,6 @@ import { db } from './db/client';
 import { cartoes, perfis, pranchas } from './db/schema';
 import { garantirAjustes } from './repositorios/ajustes.repo';
 import { definirPerfilAtivo, listarPerfis, perfilAtivoId } from './repositorios/perfil.repo';
-import { garantirPlano } from './repositorios/plano.repo';
 
 /** Semeia as 4 pranchas e os 24 cartões do catálogo para um perfil. */
 export function semearCatalogo(perfilId: string): void {
@@ -56,8 +55,6 @@ export function semearCatalogo(perfilId: string): void {
  * Idempotente: rodar duas vezes não duplica nada.
  */
 export function prepararPrimeiraAbertura(): string {
-  garantirPlano();
-
   const existentes = listarPerfis();
 
   if (existentes.length === 0) {
@@ -79,7 +76,7 @@ export function prepararPrimeiraAbertura(): string {
   return escolhido;
 }
 
-/** Cria um perfil novo já com o catálogo semeado (recurso de assinatura, MO4). */
+/** Cria um perfil novo já com o catálogo semeado. */
 export function criarPerfilComCatalogo(nome: string): string {
   const id = novoId();
   db.insert(perfis).values({ id, nome }).run();

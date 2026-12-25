@@ -35,12 +35,6 @@ export function deDataISO(data: DataISO): Date {
   return new Date(ano ?? 1970, (mes ?? 1) - 1, dia ?? 1);
 }
 
-/** Diferença em dias inteiros entre duas datas ISO (b - a). */
-export function diferencaEmDias(a: DataISO, b: DataISO): number {
-  const umDia = 24 * 60 * 60 * 1000;
-  return Math.round((deDataISO(b).getTime() - deDataISO(a).getTime()) / umDia);
-}
-
 /** Os últimos `n` dias, do mais recente para o mais antigo. */
 export function ultimosDias(n: number, agora: Date = new Date()): DataISO[] {
   const base = paraDataISO(agora);

@@ -1,11 +1,8 @@
 /**
  * Gravação da voz da família — RF09.
  *
- * Recurso de assinatura (MO4). A tela decide se mostra; este hook só grava.
- *
- * A gravação fica no aparelho (§8): áudio de criança e de família só sobe com
- * assinatura ativa e consentimento explícito, e isso é problema do backup, não
- * daqui.
+ * Vale para todo cartão, em qualquer família. A gravação fica no aparelho e não
+ * sobe sozinha para lugar nenhum (PRD v7 §6).
  */
 
 import { useCallback, useState } from 'react';

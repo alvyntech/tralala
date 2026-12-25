@@ -1,9 +1,8 @@
 /**
  * Perfis da criança (RF15) e qual deles está ativo.
  *
- * Múltiplos perfis são recurso de assinatura (MO4), mas o modelo já suporta
- * vários desde o começo — trocar isso depois significaria migrar o registro de
- * uso inteiro, que é justamente o dado que não pode se perder.
+ * Qualquer família pode ter vários perfis. Prancha, ajuste e registro de uso
+ * pertencem a um perfil: o que uma criança usa nunca se mistura com a outra.
  */
 
 import { asc, eq } from 'drizzle-orm';

@@ -22,11 +22,11 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
    reordena, filtra por relevância ou "melhora" a disposição.
 3. **Registro por dia, nunca só total.** `uso_diario` tem PK
    `(perfil, conceito, dia)` e só informa o cuidador: nunca decide se um cartão
-   fala. Todo cartão fala sempre, em qualquer plano (PRD v7, RF05).
+   fala. Todo cartão fala sempre (PRD v7, RF05).
    **Conceito é chave**: nunca renomeie nem apague um conceito — isso solta o
    histórico e o desenho da palavra que a criança já usa (PRD v7 §6).
-4. **Nenhuma tela de venda no modo criança** (MO7). Assinatura só existe dentro
-   de `app/cuidador/`, atrás da barreira parental.
+4. **Nenhuma tela de venda no modo criança** (MO7). A v1 não vende nada; oferta
+   futura, só dentro de `app/cuidador/`, atrás da barreira parental.
 5. **Nada sai do aparelho sozinho** (RF24). Sem analytics, sem SDK de marketing.
    Export só pela folha de compartilhamento, acionada pelo cuidador.
 6. **Animação curta ou nenhuma.** Nada passa de 240 ms; no modo criança, 140 ms.
@@ -49,7 +49,7 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
   `@/design-system/components`. Exceção: `View`, `Pressable` e `ScrollView`, que
   são estrutura, não estilo.
 - **`src/domain/` é puro.** Sem React, sem Expo, sem banco, sem `new Date()`
-  implícito — toda data entra por parâmetro. É o que torna as regras comerciais
+  implícito — toda data entra por parâmetro. É o que torna as regras
   testáveis sem simulador.
 - **Nomes de domínio em português, estrutura em inglês.** `Prancha`, `Cartao`,
   `Conceito` de um lado; `src/features`, `src/data`, `components` do outro.

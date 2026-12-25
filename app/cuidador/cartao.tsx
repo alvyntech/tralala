@@ -16,7 +16,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   BotaoAcao,
   Campo,
-  Etiqueta,
   Secao,
   Superficie,
   Texto,
@@ -39,7 +38,6 @@ export default function TelaDeCartao() {
 
   const pranchas = useApp((estado) => estado.pranchas);
   const ajustes = useApp((estado) => estado.ajustes);
-  const plano = useApp((estado) => estado.plano);
   const recarregarPranchas = useApp((estado) => estado.recarregarPranchas);
 
   const cartaoExistente: Cartao | null = useMemo(
@@ -61,7 +59,6 @@ export default function TelaDeCartao() {
   const [voz, setVoz] = useState<Voz>(cartaoExistente?.voz ?? { tipo: 'sintetizada' });
   const gravacao = useGravacaoDeVoz();
 
-  const podeGravar = plano.tipo === 'assinante';
   const categoria = cartaoExistente?.categoria ?? prancha?.categoria ?? 'personalizados';
   const editandoDoCatalogo = Boolean(cartaoExistente && !cartaoExistente.personalizado);
 
@@ -235,39 +232,32 @@ export default function TelaDeCartao() {
 
       <Secao
         titulo="Voz"
-        acessorio={podeGravar ? null : <Etiqueta intencao="informacao">assinatura</Etiqueta>}
-        descricao={
-          podeGravar
-            ? 'Gravar a sua própria voz costuma funcionar melhor que a voz sintetizada, principalmente para nomes de pessoas.'
-            : 'Gravar a própria voz faz parte do plano completo. Sem assinatura, o cartão fala com a voz do aparelho.'
-        }
+        descricao="Gravar a sua própria voz costuma funcionar melhor que a voz sintetizada, principalmente para nomes de pessoas."
       >
-        {podeGravar ? (
-          <View className="flex-row flex-wrap gap-2">
-            <BotaoAcao
-              intencao={gravacao.gravando ? 'perigo' : 'contorno'}
-              onPress={() => void gravarOuParar()}
-            >
-              {gravacao.gravando ? `Parar (${gravacao.duracaoEmSegundos}s)` : 'Gravar minha voz'}
-            </BotaoAcao>
-            {voz.tipo === 'gravada' ? (
-              <>
-                <BotaoAcao intencao="contorno" onPress={() => reproduzirGravacao(voz.uri)}>
-                  Ouvir gravação
-                </BotaoAcao>
-                <BotaoAcao
-                  intencao="fantasma"
-                  onPress={() => {
-                    apagarMidia(voz.uri);
-                    setVoz({ tipo: 'sintetizada' });
-                  }}
-                >
-                  Usar a voz do aparelho
-                </BotaoAcao>
-              </>
-            ) : null}
-          </View>
-        ) : null}
+        <View className="flex-row flex-wrap gap-2">
+          <BotaoAcao
+            intencao={gravacao.gravando ? 'perigo' : 'contorno'}
+            onPress={() => void gravarOuParar()}
+          >
+            {gravacao.gravando ? `Parar (${gravacao.duracaoEmSegundos}s)` : 'Gravar minha voz'}
+          </BotaoAcao>
+          {voz.tipo === 'gravada' ? (
+            <>
+              <BotaoAcao intencao="contorno" onPress={() => reproduzirGravacao(voz.uri)}>
+                Ouvir gravação
+              </BotaoAcao>
+              <BotaoAcao
+                intencao="fantasma"
+                onPress={() => {
+                  apagarMidia(voz.uri);
+                  setVoz({ tipo: 'sintetizada' });
+                }}
+              >
+                Usar a voz do aparelho
+              </BotaoAcao>
+            </>
+          ) : null}
+        </View>
 
         {gravacao.semPermissao ? (
           <Superficie destaque="atencao" className="mt-3">

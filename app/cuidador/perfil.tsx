@@ -1,5 +1,5 @@
 /**
- * Perfil da criança — RF15 e múltiplos perfis (MO4).
+ * Perfis das crianças que usam este aparelho. Qualquer família cria mais de um.
  *
  * O nome não é enfeite: ele entra nos resumos. "Pediu água 40 vezes" vira
  * "O Bento pediu água 40 vezes", e é assim que o cuidador manda para a
@@ -30,14 +30,11 @@ export default function TelaDePerfil() {
   const perfil = useApp((estado) => estado.perfil);
   const perfilId = useApp((estado) => estado.perfilId);
   const perfis = useApp((estado) => estado.perfis);
-  const plano = useApp((estado) => estado.plano);
   const recarregarPerfis = useApp((estado) => estado.recarregarPerfis);
   const trocarPerfil = useApp((estado) => estado.trocarPerfil);
 
   const [nome, setNome] = useState(perfil?.nome ?? '');
   const [nomeNovo, setNomeNovo] = useState('');
-
-  const podeTerVariosPerfis = plano.tipo === 'assinante';
 
   const salvarNome = useCallback(() => {
     perfilRepo.renomearPerfil(perfilId, nome.trim());
@@ -99,14 +96,7 @@ export default function TelaDePerfil() {
 
       <Secao
         titulo="Perfis"
-        acessorio={
-          podeTerVariosPerfis ? null : <Etiqueta intencao="informacao">assinatura</Etiqueta>
-        }
-        descricao={
-          podeTerVariosPerfis
-            ? 'Cada perfil tem cartões e registro próprios.'
-            : 'Mais de um perfil faz parte do plano completo. Útil quando há mais de uma criança usando o mesmo aparelho.'
-        }
+        descricao="Cada perfil tem cartões e registro próprios."
       >
         <Superficie preenchimento="nenhum" className="overflow-hidden">
           {perfis.map((item, indice) => (
@@ -133,26 +123,24 @@ export default function TelaDePerfil() {
           ))}
         </Superficie>
 
-        {podeTerVariosPerfis ? (
-          <View className="mt-3">
-            <Campo
-              rotulo="Criar outro perfil"
-              valor={nomeNovo}
-              aoMudar={setNomeNovo}
-              exemplo="Nome da criança"
-              aoEnviar={criar}
-            />
-            <BotaoAcao
-              intencao="contorno"
-              largura="cheia"
-              className="mt-3"
-              onPress={criar}
-              desabilitado={nomeNovo.trim().length === 0}
-            >
-              Criar perfil com as 4 pranchas
-            </BotaoAcao>
-          </View>
-        ) : null}
+        <View className="mt-3">
+          <Campo
+            rotulo="Criar outro perfil"
+            valor={nomeNovo}
+            aoMudar={setNomeNovo}
+            exemplo="Nome da criança"
+            aoEnviar={criar}
+          />
+          <BotaoAcao
+            intencao="contorno"
+            largura="cheia"
+            className="mt-3"
+            onPress={criar}
+            desabilitado={nomeNovo.trim().length === 0}
+          >
+            Criar perfil com as 4 pranchas
+          </BotaoAcao>
+        </View>
       </Secao>
 
       <Superficie destaque="resumo">

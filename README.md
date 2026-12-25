@@ -70,9 +70,8 @@ src/
     categorias.ts         Cor por categoria de cartão
     components/           Texto, Superficie, BotaoAcao, Campo, Secao…
   domain/                 Regras puras, sem React e sem banco
-    tipos.ts              Cartao, Prancha, Perfil, SituacaoDoPlano…
+    tipos.ts              Cartao, Prancha, Perfil, Ajustes…
     catalogo.ts           As 4 pranchas e os 24 cartões de partida
-    plano.ts              Mês gratuito, assinatura, tolerância
     resumo.ts             Resumo em linguagem natural
     grade.ts              Grade adaptativa
     csv.ts                Serialização do registro
@@ -96,7 +95,7 @@ docs/                     PRDs, glossário, decisões (adr/), design/ e protóti
 
 **Regra de dependência:** `app/` → `features/` → `domain/` + `data/`.
 O `domain/` não importa nada de React, de Expo nem do banco — é por isso que as
-regras comerciais dão para testar sem simulador.
+regras dão para testar sem simulador.
 
 ---
 
@@ -109,8 +108,8 @@ regras comerciais dão para testar sem simulador.
 | Posição do cartão nunca muda sozinha | ordem vem do banco; a grade não reordena |
 | Alvo de toque ≥ 48 dp | token `toque.minimo`, utility `min-h-toque` |
 | Registro por cartão **por dia** | tabela `uso_diario`, PK `(perfil, conceito, dia)` |
-| Todo cartão fala sempre, em qualquer plano (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta plano nem uso |
-| Nenhuma tela de venda no modo criança | assinatura só existe em `app/cuidador/` |
+| Todo cartão fala sempre (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta o uso |
+| Nenhuma tela de venda (v7) | a v1 não tem compra; gravar voz e criar perfis é livre |
 | Sem animação longa | nada passa de 240 ms; `lib/movimento.ts` desliga tudo |
 | Nada sai do aparelho sozinho | export só pela folha de compartilhamento |
 
@@ -130,8 +129,6 @@ e não passa por essa tabela.
 
 ## Antes de publicar a v1
 
-- **Comunicação livre.** Remover a oferta de compra simulada. Eventuais recursos
-  pagos ficam na área do cuidador.
 - **Áudio e transferência local.** Integrar gravações aprovadas e restauração
   por arquivo. Conta, login e nuvem ficam para uma etapa posterior.
 - **Privacidade e validação.** Concluir a página pública e as verificações em

@@ -37,7 +37,7 @@ import type { OrigemDaFoto } from '@/features/cuidador/midia';
 import { criarRascunhoDeMidia, edicaoDoCartao } from '@/features/cuidador/rascunho-de-midia';
 import { useEscolhaDeFoto } from '@/features/cuidador/useEscolhaDeFoto';
 import { useGravacaoDeVoz } from '@/features/cuidador/useGravacaoDeVoz';
-import { falar, reproduzirGravacao } from '@/features/fala/servico-de-fala';
+import { falarCartao, reproduzirGravacao } from '@/features/fala/servico-de-fala';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { conceitoUnico, paraConceito } from '@/lib/id';
 import { useApp } from '@/stores/app.store';
@@ -308,7 +308,15 @@ export default function TelaDeCartao() {
         className="mt-3"
         desabilitado={rotulo.trim().length === 0}
         onPress={() =>
-          falar(rotulo, { velocidade: ajustes.velocidadeVoz, tom: ajustes.tomVoz })
+          falarCartao(
+            {
+              conceito: cartaoExistente?.conceito ?? '',
+              rotulo: rotulo.trim(),
+              personalizado: cartaoExistente?.personalizado ?? true,
+              voz,
+            },
+            { velocidade: ajustes.velocidadeVoz, tom: ajustes.tomVoz },
+          )
         }
       >
         Ouvir como fica
@@ -385,7 +393,7 @@ export default function TelaDeCartao() {
                 intencao="fantasma"
                 onPress={() => setVoz({ tipo: 'sintetizada' })}
               >
-                Usar a voz do aparelho
+                Não usar a gravação
               </BotaoAcao>
             </>
           ) : null}

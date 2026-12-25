@@ -20,6 +20,7 @@ import {
 } from '@/design-system/components';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
+import { DEFINICAO_POR_CONCEITO } from '@/domain/catalogo';
 import {
   FORMATOS_DISPONIVEIS,
   descreverFormato,
@@ -29,7 +30,7 @@ import {
 } from '@/domain/grade';
 import type { PreferenciaGrade } from '@/domain/tipos';
 import { Pagina } from '@/features/cuidador/components/Pagina';
-import { falar } from '@/features/fala/servico-de-fala';
+import { falarCartao } from '@/features/fala/servico-de-fala';
 import {
   useFormatosDoAparelho,
   useGradeAtual,
@@ -37,6 +38,14 @@ import {
 } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
 import { Switch } from '@ui/switch';
+
+/** Um cartão original, para o teste de velocidade soar como a prancha. */
+const CARTAO_DE_TESTE = {
+  conceito: 'fome',
+  rotulo: DEFINICAO_POR_CONCEITO.get('fome')?.rotulo ?? 'ESTOU COM FOME',
+  personalizado: false,
+  voz: { tipo: 'sintetizada' },
+} as const;
 
 function Escolha({
   titulo,
@@ -145,7 +154,7 @@ export default function TelaDeAjustes() {
     (delta: number) => {
       const nova = Math.round((ajustes.velocidadeVoz + delta) * 100) / 100;
       aplicar(() => ajustesRepo.definirVelocidadeVoz(perfilId, nova));
-      falar('Estou com fome', {
+      falarCartao(CARTAO_DE_TESTE, {
         velocidade: Math.min(1.4, Math.max(0.5, nova)),
         tom: ajustes.tomVoz,
       });
@@ -202,7 +211,7 @@ export default function TelaDeAjustes() {
 
       <Secao
         titulo="Velocidade da voz"
-        descricao="Mais devagar ajuda quem está começando a associar o som ao cartão."
+        descricao="Mais devagar ajuda quem está começando a associar o som ao cartão. A sua gravação toca sempre como você gravou."
         acessorio={<Etiqueta>{ajustes.velocidadeVoz.toFixed(2)}</Etiqueta>}
       >
         <View className="flex-row gap-2">
@@ -223,7 +232,7 @@ export default function TelaDeAjustes() {
           <BotaoAcao
             intencao="secundario"
             onPress={() =>
-              falar('Oi, eu sou o Tralalá', {
+              falarCartao(CARTAO_DE_TESTE, {
                 velocidade: ajustes.velocidadeVoz,
                 tom: ajustes.tomVoz,
               })

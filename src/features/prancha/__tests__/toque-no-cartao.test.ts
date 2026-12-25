@@ -18,8 +18,9 @@ const dubles = vi.hoisted(() => {
   return {
     ordem,
     speak: vi.fn((texto: string) => void ordem.push(`fala:${texto}`)),
-    tocarAudio: vi.fn(() => void ordem.push('audio')),
-    criarReprodutor: vi.fn(),
+    /** O arquivo que está no reprodutor. */
+    fonte: '',
+    tocarAudio: vi.fn(),
     registrarToque: vi.fn(
       (_perfilId: string, conceito: string) => void ordem.push(`grava:${conceito}`),
     ),
@@ -29,12 +30,19 @@ const dubles = vi.hoisted(() => {
 
 vi.mock('expo-speech', () => ({ speak: dubles.speak, stop: vi.fn() }));
 vi.mock('expo-audio', () => ({
-  createAudioPlayer: dubles.criarReprodutor.mockImplementation(() => ({
-    replace: vi.fn(),
-    seekTo: vi.fn(),
-    play: dubles.tocarAudio,
-  })),
-  setAudioModeAsync: vi.fn(),
+  createAudioPlayer: (uri: string) => {
+    dubles.fonte = uri;
+    return {
+      replace: (nova: string) => void (dubles.fonte = nova),
+      setPlaybackRate: vi.fn(),
+      pause: vi.fn(),
+      play: dubles.tocarAudio,
+    };
+  },
+}));
+// O arquivo de verdade vira só o nome: `audio:fome.mp3`.
+vi.mock('expo-asset', () => ({
+  Asset: { fromModule: (modulo: string) => ({ localUri: modulo.split('/').pop() }) },
 }));
 vi.mock('expo-file-system', () => ({}));
 vi.mock('expo-haptics', () => ({
@@ -85,6 +93,7 @@ function cartaoDe(conceito: string): Cartao {
 beforeEach(() => {
   vi.clearAllMocks();
   dubles.ordem.length = 0;
+  dubles.tocarAudio.mockImplementation(() => void dubles.ordem.push(`audio:${dubles.fonte}`));
   dubles.listarPranchas.mockReturnValue(pranchas);
   useFrase.setState({ cartoes: [], limite: 4 });
   useApp.getState().iniciar();
@@ -94,50 +103,41 @@ describe('todo cartão fala', () => {
   it('fala um cartão nunca usado no primeiro toque', () => {
     criarToqueNoCartao()(cartaoDe('passear'));
 
-    expect(dubles.speak).toHaveBeenCalledTimes(1);
-    expect(dubles.speak).toHaveBeenCalledWith('QUERO PASSEAR', expect.anything());
+    expect(dubles.ordem).toEqual(['audio:passear.mp3', 'grava:passear']);
     expect(useFrase.getState().cartoes.map((cartao) => cartao.conceito)).toEqual(['passear']);
   });
 
-  it('fala todos os cartões do catálogo', () => {
+  it('fala os 24 cartões do catálogo sem precisar da voz do aparelho', () => {
     const tocar = criarToqueNoCartao();
     todos.forEach((cartao) => tocar(cartao));
 
     expect(todos).toHaveLength(24);
-    expect(dubles.speak.mock.calls.map(([texto]) => texto)).toEqual(
-      todos.map((cartao) => cartao.rotulo),
+    expect(dubles.ordem.filter((passo) => passo.startsWith('audio:'))).toEqual(
+      todos.map((cartao) => `audio:${cartao.conceito}.mp3`),
     );
+    expect(dubles.speak).not.toHaveBeenCalled();
   });
 
   it('fala com a gravação da família', () => {
     criarToqueNoCartao()({
       ...cartaoDe('passear'),
-      personalizado: true,
       voz: { tipo: 'gravada', uri: 'file:///passear.m4a' },
     });
 
-    expect(dubles.criarReprodutor).toHaveBeenCalledWith('file:///passear.m4a');
-    expect(dubles.ordem).toEqual(['audio', 'grava:passear']);
+    expect(dubles.ordem).toEqual(['audio:file:///passear.m4a', 'grava:passear']);
   });
 
-  it('fala com a voz do aparelho se o reprodutor recusa a gravação', () => {
-    dubles.tocarAudio.mockImplementationOnce(() => {
-      throw new Error('arquivo ilegível');
-    });
+  it('fala o texto novo com a voz do aparelho quando o adulto muda o rótulo', () => {
+    criarToqueNoCartao()({ ...cartaoDe('passear'), rotulo: 'QUERO IR À PRAÇA' });
 
-    criarToqueNoCartao()({
-      ...cartaoDe('passear'),
-      voz: { tipo: 'gravada', uri: 'file:///passear.m4a' },
-    });
-
-    expect(dubles.ordem).toEqual(['fala:QUERO PASSEAR', 'grava:passear']);
+    expect(dubles.ordem).toEqual(['fala:QUERO IR À PRAÇA', 'grava:passear']);
   });
 });
 
 it('fala antes de contabilizar o uso', () => {
   criarToqueNoCartao()(cartaoDe('mais'));
 
-  expect(dubles.ordem).toEqual(['fala:MAIS', 'grava:mais']);
+  expect(dubles.ordem).toEqual(['audio:mais.mp3', 'grava:mais']);
   expect(dubles.registrarToque).toHaveBeenCalledWith('perfil-1', 'mais');
 });
 
@@ -157,5 +157,9 @@ it('ignora a repetição no mesmo cartão, mas não o toque em outro', () => {
     relogio.mockRestore();
   }
 
-  expect(dubles.speak.mock.calls.map(([texto]) => texto)).toEqual(['EU', 'QUERO', 'QUERO']);
+  expect(dubles.ordem.filter((passo) => passo.startsWith('audio:'))).toEqual([
+    'audio:eu.mp3',
+    'audio:quero.mp3',
+    'audio:quero.mp3',
+  ]);
 });

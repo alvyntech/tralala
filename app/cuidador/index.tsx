@@ -49,11 +49,13 @@ export default function TelaDoCuidador() {
       {voz.carregado && !voz.temPortugues ? (
         <Superficie destaque="atencao">
           <Texto tom="corpo" className="font-bold">
-            Nenhuma voz em português detectada
+            Este aparelho não tem voz em português
           </Texto>
           <Texto tom="apoio" className="mt-1">
-            Instale uma voz em português nas configurações do aparelho, senão os
-            cartões ficam mudos.
+            Os cartões originais falam assim mesmo. Cartões novos ou com o texto
+            mudado, e a frase inteira no ▶, dependem dessa voz e podem ficar mudos.
+            Grave a sua voz nesses cartões ou instale uma voz em português nas
+            configurações do aparelho.
           </Texto>
         </Superficie>
       ) : null}

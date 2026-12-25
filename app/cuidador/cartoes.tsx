@@ -27,10 +27,18 @@ import { estiloDaCategoria } from '@/design-system/categorias';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import { lugarDoCartao, type LugarDoCartao } from '@/domain/grade';
 import type { Cartao, Prancha } from '@/domain/tipos';
+import { fontesDaVoz, type FonteDaVoz } from '@/domain/voz';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
+
+/** Mostra ao adulto quais cartões ainda dependem da voz instalada no aparelho. */
+const COMO_FALA: Readonly<Record<FonteDaVoz['tipo'], string>> = {
+  gravada: 'Fala com a voz gravada',
+  embarcada: 'Fala com a voz do app',
+  sistema: 'Fala com a voz do aparelho',
+};
 
 function LinhaDeCartao({
   cartao,
@@ -51,8 +59,7 @@ function LinhaDeCartao({
   aoAlternarVisibilidade: () => void;
   aoEditar: () => void;
 }) {
-  const comoFala =
-    cartao.voz.tipo === 'gravada' ? 'Fala com a voz gravada' : 'Fala com a voz do aparelho';
+  const comoFala = COMO_FALA[fontesDaVoz(cartao)[0]?.tipo ?? 'sistema'];
 
   return (
     <View

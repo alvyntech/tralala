@@ -18,7 +18,7 @@ import * as Haptics from 'expo-haptics';
 
 import { toque as tokensDeToque } from '@/design-system/tokens';
 import type { Cartao } from '@/domain/tipos';
-import { falar, reproduzirGravacao } from '@/features/fala/servico-de-fala';
+import { falar, falarCartao } from '@/features/fala/servico-de-fala';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
 
@@ -27,13 +27,12 @@ export interface ResultadoDoToque {
   readonly falarSomente: (cartao: Cartao) => void;
 }
 
-function falarCartao(cartao: Cartao): void {
+function falarSomente(cartao: Cartao): void {
   const { velocidadeVoz, tomVoz } = useApp.getState().ajustes;
 
-  // Arquivo que sumiu já chega aqui como voz do aparelho: a conferência é ao
-  // carregar a prancha, não no toque.
-  if (cartao.voz.tipo === 'gravada' && reproduzirGravacao(cartao.voz.uri)) return;
-  falar(cartao.rotulo, { velocidade: velocidadeVoz, tom: tomVoz });
+  // Gravação cujo arquivo sumiu já chega aqui como cartão sem gravação: a
+  // conferência é ao carregar a prancha, não no toque.
+  falarCartao(cartao, { velocidade: velocidadeVoz, tom: tomVoz });
 }
 
 /**
@@ -52,7 +51,7 @@ export function criarToqueNoCartao(): (cartao: Cartao) => void {
     if (id === cartao.id && agora - instante < tokensDeToque.debounceMs) return;
     ultimoToque = { id: cartao.id, instante: agora };
 
-    falarCartao(cartao);
+    falarSomente(cartao);
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 
     useApp.getState().contabilizarToque(cartao.conceito);
@@ -66,7 +65,7 @@ export function useToqueNoCartao(): ResultadoDoToque {
   // Um tratador por montagem: a identidade estável mantém o `memo` dos cartões.
   const [aoTocarCartao] = useState(criarToqueNoCartao);
 
-  return { aoTocarCartao, falarSomente: falarCartao };
+  return { aoTocarCartao, falarSomente };
 }
 
 /** Fala a frase inteira e conta como frase montada (RF21). */

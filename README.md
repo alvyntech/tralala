@@ -36,9 +36,10 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | `npm test` | Roda os testes (Vitest, em Node, sem simulador) |
 | `npm run db:generate` | Gera as migrations depois de mexer no schema |
 
-> A fala usa o motor nativo do aparelho. **No simulador do iOS a voz costuma não
-> sair** — teste num aparelho de verdade, com voz em português instalada. O modo
-> cuidador avisa quando não encontra voz em pt-BR.
+> Os 24 cartões originais falam com áudio embarcado ([origem e licença](assets/voz/README.md)).
+> Cartões novos sem gravação e a frase inteira usam o motor nativo do aparelho. **No
+> simulador do iOS essa voz costuma não sair** — teste num aparelho de verdade, com
+> voz em português instalada. O modo cuidador avisa quando não encontra voz em pt-BR.
 
 ---
 
@@ -52,7 +53,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | Banco | expo-sqlite + Drizzle ORM | Local-first, como o PRD §8 pede |
 | Estado | Zustand | Dois stores pequenos, sem boilerplate |
 | Animação | Reanimated 4 | Micro-feedback curto, nunca decorativo |
-| Voz | expo-speech (TTS) + expo-audio (gravação) | Offline, sem custo por uso |
+| Voz | expo-audio (áudio embarcado e gravação) + expo-speech (TTS) | Offline, sem custo por uso |
 | Desenho | react-native-svg | As 24 ilustrações são componentes, não arquivos |
 
 ---
@@ -130,8 +131,8 @@ e não passa por essa tabela.
 
 ## Antes de publicar a v1
 
-- **Áudio e transferência local.** Integrar gravações aprovadas e restauração
-  por arquivo. Conta, login e nuvem ficam para uma etapa posterior.
+- **Áudio e transferência local.** Ouvir e aprovar as 24 vozes embarcadas
+  e integrar a restauração por arquivo. Conta, login e nuvem ficam para uma etapa posterior.
 - **Privacidade e validação.** Concluir a página pública e as verificações em
   aparelho, com as famílias e as fonoaudiólogas previstas na v7.
 

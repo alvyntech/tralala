@@ -1,0 +1,28 @@
+# Drafts
+
+The idea behind the project: architecture, design and decisions that are planned but may still change. Use these documents to understand the intent, not as a description of what is already built.
+
+## Documents
+
+Number the files in reading order (`01-architecture.md`, `02-features.md`) and list them here:
+
+| Document | Read it to learn about |
+|---|---|
+
+## Status labels
+
+Mark each item with one of these labels:
+
+| Label | Meaning | What you can do |
+|---|---|---|
+| **Decided** | Confirmed choice | Build on it |
+| **Proposed** | Suggested, not confirmed | Confirm it before you build on it |
+| **Open** | Needs a decision or a test | Don't assume an answer |
+
+## Keeping drafts useful
+
+- Give every new item a status label.
+- Use the terms from the [glossary](../GLOSSARY.md).
+- Edit the existing document when an idea changes, instead of adding a second version.
+- When a decision meets the [ADR criteria](../adr/README.md), record it there and link to it from the draft.
+- When a feature is built, update or remove its draft so the two don't disagree.

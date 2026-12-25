@@ -3,6 +3,7 @@
  *
  * O resumo de hoje vem primeiro, antes de qualquer menu: é a única informação
  * que o cuidador abre o app para ver. Acima dele só entra aviso, e só quando há.
+ * O de cartão mudo vem antes de todos: sem som, a criança fica sem voz.
  * Logo depois vem o cartão novo com foto, que ele costuma fazer com pressa e uma
  * mão só. O resto é navegação.
  */
@@ -19,14 +20,15 @@ import {
   Texto,
 } from '@/design-system/components';
 import { avisoDePalavrasNovas } from '@/domain/palavras-novas';
+import { AvisoDeCartaoMudo, TesteDeSom } from '@/features/cuidador/components/ConferirSom';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { deixarFotoNova } from '@/features/cuidador/foto-nova';
 import type { OrigemDaFoto } from '@/features/cuidador/midia';
 import { useEscolhaDeFoto } from '@/features/cuidador/useEscolhaDeFoto';
 import { useResumos } from '@/features/cuidador/useResumos';
-import { diagnosticoDeVoz } from '@/features/fala/servico-de-fala';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
+import { useSom } from '@/stores/som.store';
 
 export default function TelaDoCuidador() {
   const router = useRouter();
@@ -37,7 +39,10 @@ export default function TelaDoCuidador() {
   const { capacidade } = useGradeAtual();
   const aviso = avisoDePalavrasNovas(pranchas, palavrasNovas, capacidade);
   const resumos = useResumos();
-  const voz = diagnosticoDeVoz();
+  // Com um cartão mudo, o aviso dele já fala da voz que falta.
+  const avisarFaltaDeVoz = useSom(
+    (estado) => estado.semVozEmPortugues && estado.cartaoMudo === null,
+  );
   const { escolher, emCurso } = useEscolhaDeFoto();
 
   // A tela do cartão só abre com a foto na mão: cancelar a câmera deixa o adulto
@@ -54,16 +59,18 @@ export default function TelaDoCuidador() {
 
   return (
     <Pagina>
-      {voz.carregado && !voz.temPortugues ? (
+      <AvisoDeCartaoMudo />
+
+      {avisarFaltaDeVoz ? (
         <Superficie destaque="atencao">
           <Texto tom="corpo" className="font-bold">
-            Este aparelho não tem voz em português
+            Não achamos voz em português neste aparelho
           </Texto>
           <Texto tom="apoio" className="mt-1">
             Os cartões originais falam assim mesmo. Cartões novos ou com o texto
-            mudado, e a frase inteira no ▶, dependem dessa voz e podem ficar mudos.
-            Grave a sua voz nesses cartões ou instale uma voz em português nas
-            configurações do aparelho.
+            mudado dependem dessa voz e podem ficar mudos. Grave a sua voz nesses
+            cartões ou instale uma voz em português nas configurações do aparelho.
+            Depois de instalar, feche e abra o app.
           </Texto>
         </Superficie>
       ) : null}
@@ -177,6 +184,8 @@ export default function TelaDoCuidador() {
           />
         </Superficie>
       </Secao>
+
+      <TesteDeSom />
     </Pagina>
   );
 }

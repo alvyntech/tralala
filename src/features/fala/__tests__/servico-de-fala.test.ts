@@ -79,7 +79,7 @@ const embarcado: CartaoFalado = {
   voz: { tipo: 'sintetizada' },
 };
 const gravado: CartaoFalado = { ...embarcado, voz: { tipo: 'gravada', uri: 'mae.m4a' } };
-const doSistema: CartaoFalado = { ...embarcado, rotulo: 'QUERO SUCO' };
+const doSistema: CartaoFalado = { ...embarcado, id: 'suco', rotulo: 'QUERO SUCO' };
 
 /** Tudo o que se ouve neste instante. */
 const ouvindo = () => [som.sistema, som.reprodutor].filter(Boolean);
@@ -102,6 +102,8 @@ function terminarPalavra(): void {
 }
 
 let fala: typeof import('../servico-de-fala');
+let useSom: typeof import('@/stores/som.store').useSom;
+const mudo = () => useSom.getState().cartaoMudo?.rotulo ?? null;
 
 beforeEach(async () => {
   vi.useFakeTimers();
@@ -117,6 +119,7 @@ beforeEach(async () => {
   // O reprodutor é do módulo: cada teste começa com o app recém-aberto.
   vi.resetModules();
   fala = await import('../servico-de-fala');
+  ({ useSom } = await import('@/stores/som.store'));
 });
 afterEach(() => vi.useRealTimers());
 
@@ -303,5 +306,88 @@ describe('prepararFala', () => {
     fala.falarCartao(embarcado, opcoes);
 
     expect(som.opcoesDoReprodutor).toEqual({ keepAudioSessionActive: true });
+  });
+});
+
+describe('cartão mudo', () => {
+  /** Tempo de sobra para qualquer fonte desistir. */
+  const DESISTIR_MS = 20_000;
+
+  it('a voz do sistema que nunca responde deixa o cartão mudo', () => {
+    fala.falarCartao(doSistema, opcoes);
+    expect(mudo()).toBeNull();
+
+    vi.advanceTimersByTime(DESISTIR_MS);
+    expect(mudo()).toBe('QUERO SUCO');
+  });
+
+  it('abrir o ⚙ antes de o app desistir não apaga a falha', () => {
+    fala.falarCartao(doSistema, opcoes);
+    vi.advanceTimersByTime(2000);
+    fala.pararFala();
+
+    expect(mudo()).toBe('QUERO SUCO');
+  });
+
+  it('na frase, a palavra seguinte não esconde a que ficou muda', () => {
+    fala.falarFrase([doSistema, embarcado], opcoes);
+    avisosDoSistema().onError();
+    audioTocando();
+
+    expect(ouvindo()).toEqual(['agua.mp3']);
+    expect(mudo()).toBe('QUERO SUCO');
+  });
+
+  it('some quando a voz do sistema volta', () => {
+    fala.falarCartao(doSistema, opcoes);
+    vi.advanceTimersByTime(DESISTIR_MS);
+    fala.falarCartao({ ...doSistema, conceito: 'tia', rotulo: 'TIA' }, opcoes);
+    expect(mudo()).toBe('QUERO SUCO');
+
+    avisosDoSistema().onStart();
+    expect(mudo()).toBeNull();
+  });
+
+  it('não acusa o cartão que falou por outra fonte', () => {
+    som.recusados = ['mae.m4a'];
+    fala.falarCartao(gravado, opcoes);
+    audioTocando();
+    vi.advanceTimersByTime(DESISTIR_MS);
+
+    expect(mudo()).toBeNull();
+  });
+});
+
+describe('voz em português que falta', () => {
+  const semVoz = () => useSom.getState().semVozEmPortugues;
+
+  it('avisa quando o aparelho responde sem ela', async () => {
+    som.vozes.mockResolvedValue([{ language: 'en-US', identifier: 'en' }]);
+    await fala.prepararFala();
+
+    expect(semVoz()).toBe(true);
+  });
+
+  it('avisa quando o aparelho nunca responde, e corrige se a lista chegar', async () => {
+    let responder = (_vozes: object[]): void => undefined;
+    som.vozes.mockReturnValue(new Promise((resolver) => (responder = resolver)));
+    const preparo = fala.prepararFala();
+
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(semVoz()).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(semVoz()).toBe(true);
+
+    responder([{ language: 'pt-BR', identifier: 'pt' }]);
+    await preparo;
+    expect(semVoz()).toBe(false);
+  });
+
+  it('com a voz instalada, não avisa nem depois do limite', async () => {
+    som.vozes.mockResolvedValue([{ language: 'pt-BR', identifier: 'pt' }]);
+    await fala.prepararFala();
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(semVoz()).toBe(false);
   });
 });

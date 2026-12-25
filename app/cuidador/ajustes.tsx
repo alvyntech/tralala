@@ -20,7 +20,6 @@ import {
 } from '@/design-system/components';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
-import { DEFINICAO_POR_CONCEITO } from '@/domain/catalogo';
 import {
   FORMATOS_DISPONIVEIS,
   descreverFormato,
@@ -31,6 +30,7 @@ import {
 import type { PreferenciaGrade } from '@/domain/tipos';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { falarCartao } from '@/features/fala/servico-de-fala';
+import { CARTAO_DE_TESTE } from '@/features/fala/teste-de-som';
 import {
   useFormatosDoAparelho,
   useGradeAtual,
@@ -38,14 +38,6 @@ import {
 } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
 import { Switch } from '@ui/switch';
-
-/** Um cartão original, para o teste de velocidade soar como a prancha. */
-const CARTAO_DE_TESTE = {
-  conceito: 'fome',
-  rotulo: DEFINICAO_POR_CONCEITO.get('fome')?.rotulo ?? 'ESTOU COM FOME',
-  personalizado: false,
-  voz: { tipo: 'sintetizada' },
-} as const;
 
 function Escolha({
   titulo,

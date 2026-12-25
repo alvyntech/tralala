@@ -7,6 +7,9 @@
  *
  * No celular deitado vai para a coluna do lado, de duas em duas, para devolver a
  * altura aos cartões. O ⚙ continua no canto de baixo.
+ *
+ * Quando um cartão fica mudo, o ⚙ ganha um ponto parado. É só um recado para o
+ * adulto: a criança não vê alerta nem texto de erro, e a orientação fica no painel.
  */
 
 import { memo } from 'react';
@@ -16,6 +19,7 @@ import { estiloDaCategoria } from '@/design-system/categorias';
 import { Texto } from '@/design-system/components';
 import { borda, raio } from '@/design-system/tokens';
 import type { Prancha } from '@/domain/tipos';
+import { useSom } from '@/stores/som.store';
 
 export interface SeletorDePranchasProps {
   readonly pranchas: readonly Prancha[];
@@ -33,6 +37,8 @@ function SeletorDePranchasBase({
   aoAbrirCuidador,
   naLateral = false,
 }: SeletorDePranchasProps) {
+  const algumCartaoMudo = useSom((estado) => estado.cartaoMudo !== null);
+
   return (
     <View
       className={`flex-row gap-1.5 bg-card px-2 pb-2.5 pt-1.5 ${
@@ -74,10 +80,17 @@ function SeletorDePranchasBase({
       <Pressable
         onPress={aoAbrirCuidador}
         accessibilityRole="button"
-        accessibilityLabel="Modo cuidador"
+        accessibilityLabel={
+          algumCartaoMudo
+            ? 'Modo cuidador. Um cartão não falou. Entre para conferir o som.'
+            : 'Modo cuidador'
+        }
         className="min-h-toque w-[52px] items-center justify-center rounded-controle border-[3px] border-linha bg-muted"
       >
         <Texto className="text-xl text-tinta-tenue">⚙</Texto>
+        {algumCartaoMudo ? (
+          <View className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-atencao" />
+        ) : null}
       </Pressable>
     </View>
   );

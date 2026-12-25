@@ -24,6 +24,12 @@ export type TocarFonte<Fonte> = (
   avisar: (sinal: Sinal) => void,
 ) => number | null;
 
+/**
+ * Conta o que aconteceu com um item: a fonte que tocou, ou `null` se ele ficou
+ * mudo. Chega uma vez por item, e nunca antes de o som ser pedido.
+ */
+export type ContarResultado<Fonte> = (item: number, tocou: Fonte | null) => void;
+
 export interface Sequencia<Fonte> {
   /**
    * Cala o que estiver tocando e começa do primeiro item, sem espera. Cada item
@@ -32,6 +38,7 @@ export interface Sequencia<Fonte> {
   readonly tocar: (
     itens: readonly (readonly Fonte[])[],
     tocarFonte: TocarFonte<Fonte>,
+    contar?: ContarResultado<Fonte>,
   ) => void;
   readonly parar: () => void;
 }
@@ -42,6 +49,13 @@ export interface Sequencia<Fonte> {
  */
 export const PAUSA_ENTRE_PALAVRAS_MS = 120;
 
+/**
+ * Um item interrompido antes disso ainda podia falar, e não conta como mudo. Com
+ * um segundo sem som, quem tocou já percebeu o silêncio. Sem esta regra, a criança
+ * que insiste, ou o adulto que abre o ⚙ logo depois, apagaria a falha.
+ */
+export const SILENCIO_PERCEBIDO_MS = 1000;
+
 export function criarSequencia<Fonte>(calar: () => void): Sequencia<Fonte> {
   /**
    * Muda a cada fonte que começa, termina ou é interrompida. O sinal que chega
@@ -50,23 +64,41 @@ export function criarSequencia<Fonte>(calar: () => void): Sequencia<Fonte> {
   let vez = 0;
   /** Um relógio só: ou espera sinal da fonte atual, ou conta a pausa. */
   let relogio: ReturnType<typeof setTimeout> | undefined;
+  /** O item da vez, enquanto nenhuma fonte dele deu sinal. */
+  let calado: { readonly desde: number; readonly contarMudo: () => void } | null = null;
 
   function cancelar(): void {
     vez += 1;
     clearTimeout(relogio);
   }
 
+  function contarInterrompido(interrompido: typeof calado): void {
+    if (interrompido && Date.now() - interrompido.desde >= SILENCIO_PERCEBIDO_MS) {
+      interrompido.contarMudo();
+    }
+  }
+
   function tocar(
     itens: readonly (readonly Fonte[])[],
     tocarFonte: TocarFonte<Fonte>,
+    contar: ContarResultado<Fonte> = () => undefined,
   ): void {
+    const interrompido = calado;
+    calado = null;
+
     const tentar = (item: number, preferencia: number): void => {
       cancelar();
       const fontes = itens[item];
       if (!fontes) return;
 
+      if (preferencia === 0) {
+        calado = { desde: Date.now(), contarMudo: () => contar(item, null) };
+      }
+
       // Nada tocou neste cartão: segue para o próximo, sem somar mais silêncio.
       if (preferencia >= fontes.length) {
+        calado = null;
+        contar(item, null);
         tentar(item + 1, 0);
         return;
       }
@@ -75,7 +107,15 @@ export function criarSequencia<Fonte>(calar: () => void): Sequencia<Fonte> {
       calar();
 
       const minhaVez = vez;
+      const fonte = fontes[preferencia]!;
       let comecou = false;
+
+      const marcarComeco = (): void => {
+        if (comecou) return;
+        comecou = true;
+        calado = null;
+        contar(item, fonte);
+      };
 
       const seguir = (falhou: boolean): void => {
         cancelar();
@@ -85,14 +125,16 @@ export function criarSequencia<Fonte>(calar: () => void): Sequencia<Fonte> {
         }
       };
 
-      const limite = tocarFonte(fontes[preferencia]!, (sinal) => {
+      const limite = tocarFonte(fonte, (sinal) => {
         if (minhaVez !== vez) return;
-        if (sinal !== 'tocando') {
-          seguir(sinal === 'falha');
+        if (sinal === 'falha') {
+          seguir(true);
           return;
         }
-        comecou = true;
-        esperarSinal();
+        // Um som curto pode acabar sem nunca ter avisado que começou.
+        marcarComeco();
+        if (sinal === 'fim') seguir(false);
+        else esperarSinal();
       });
 
       // Sem sinal, a frase não pode travar. Se o som nem começou, a fonte falhou
@@ -107,13 +149,18 @@ export function criarSequencia<Fonte>(calar: () => void): Sequencia<Fonte> {
     };
 
     tentar(0, 0);
+    // Só depois de pedir o som novo: contar o anterior não pode atrasar o toque.
+    contarInterrompido(interrompido);
   }
 
   return {
     tocar,
     parar: () => {
+      const interrompido = calado;
+      calado = null;
       cancelar();
       calar();
+      contarInterrompido(interrompido);
     },
   };
 }

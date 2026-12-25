@@ -28,6 +28,7 @@ import { estiloDaCategoria } from '@/design-system/categorias';
 import { borda, raio } from '@/design-system/tokens';
 import { apagarMidia } from '@/data/midia';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
+import { conceitoDoDesenho } from '@/domain/catalogo';
 import { lugarDoCartao } from '@/domain/grade';
 import type { Cartao, FonteDaArte, Voz } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
@@ -211,7 +212,10 @@ export default function TelaDeCartao() {
   const artePrevia: FonteDaArte =
     arte.tipo === 'foto'
       ? arte
-      : { tipo: 'ilustracao', conceito: cartaoExistente?.conceito ?? paraConceito(rotulo) };
+      : {
+          tipo: 'ilustracao',
+          conceito: cartaoExistente ? conceitoDoDesenho(cartaoExistente) : paraConceito(rotulo),
+        };
 
   const botaoDeSalvar = (
     <BotaoAcao

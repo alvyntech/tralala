@@ -1,9 +1,9 @@
 /**
  * Peças do personagem.
  *
- * A folha de personagem do brief (§3) exige o MESMO menino nos 24 cartões:
+ * A folha de personagem do brief (§3) exige o MESMO menino em todos os cartões:
  * mesmo rosto, mesmo cabelo, mesma camiseta (AC2). Por isso o personagem não é
- * desenhado 24 vezes — é montado 24 vezes a partir destas peças. Um ajuste no
+ * desenhado de novo em cada um — é montado a partir destas peças. Um ajuste no
  * cabelo aqui muda o conjunto inteiro de uma vez.
  *
  * Sistema de coordenadas: `viewBox="0 0 320 300"`, personagem centrado em

@@ -38,7 +38,9 @@ it('aumentar a grade grava posições e ajuste em todas as pranchas, oculto junt
 
   mudarGrade(perfilId(), '3x4', CELULAR);
 
-  expect(posicoes()).toEqual(Array(4).fill([0, 1, 3, 4, 6, 7]));
+  // Falar tem mais três palavras, que continuam no alto da página 2.
+  const seis = [0, 1, 3, 4, 6, 7];
+  expect(posicoes()).toEqual([seis, seis, seis, [...seis, 12, 13, 15]]);
   expect(lerAjustes(perfilId()).grade).toBe('3x4');
 });
 
@@ -62,7 +64,8 @@ it('de automático para o formato equivalente, nenhum cartão muda', () => {
 it('parte da grade guardada, mesmo que duas mudanças venham em seguida', () => {
   mudarGrade(perfilId(), '3x3', CELULAR);
   mudarGrade(perfilId(), '2x3', CELULAR);
-  expect(posicoes()).toEqual(Array(4).fill([0, 1, 2, 3, 4, 5]));
+  const seis = [0, 1, 2, 3, 4, 5];
+  expect(posicoes()).toEqual([seis, seis, seis, [...seis, 6, 7, 8]]);
 });
 
 it('cartão novo, depois de a grade crescer, não entra no lugar vazio', () => {

@@ -13,6 +13,7 @@ import { create } from 'zustand';
 
 import { AJUSTES_PADRAO } from '@/data/mapeadores';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
+import * as palavrasRepo from '@/data/repositorios/palavras-novas.repo';
 import * as perfilRepo from '@/data/repositorios/perfil.repo';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import * as usoRepo from '@/data/repositorios/uso.repo';
@@ -26,12 +27,15 @@ interface EstadoDoApp {
   readonly perfis: readonly Perfil[];
   readonly pranchas: readonly Prancha[];
   readonly ajustes: Ajustes;
+  /** Palavras que chegaram a este perfil e o adulto ainda não sabe. */
+  readonly palavrasNovas: readonly Conceito[];
 
   iniciar: () => void;
   recarregarPranchas: () => void;
   recarregarAjustes: () => void;
   recarregarPerfis: () => void;
   trocarPerfil: (perfilId: string) => void;
+  dispensarPalavrasNovas: () => void;
   /** Registra o toque. Chamado DEPOIS de falar — nunca antes. */
   contabilizarToque: (conceito: Conceito) => void;
   contabilizarFrase: () => void;
@@ -44,6 +48,7 @@ function carregarTudo(perfilId: string) {
     perfis: perfilRepo.listarPerfis(),
     pranchas: pranchaRepo.listarPranchas(perfilId),
     ajustes: ajustesRepo.lerAjustes(perfilId),
+    palavrasNovas: palavrasRepo.palavrasParaContar(perfilId),
   };
 }
 
@@ -54,6 +59,7 @@ export const useApp = create<EstadoDoApp>((set, get) => ({
   perfis: [],
   pranchas: [],
   ajustes: AJUSTES_PADRAO,
+  palavrasNovas: [],
 
   iniciar: () => {
     const perfilId = prepararPrimeiraAbertura();
@@ -79,6 +85,11 @@ export const useApp = create<EstadoDoApp>((set, get) => ({
     perfilRepo.definirPerfilAtivo(perfilId);
     ajustesRepo.garantirAjustes(perfilId);
     set(carregarTudo(perfilId));
+  },
+
+  dispensarPalavrasNovas: () => {
+    palavrasRepo.dispensarAviso(get().perfilId);
+    set({ palavrasNovas: [] });
   },
 
   contabilizarToque: (conceito) => {

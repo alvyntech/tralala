@@ -49,6 +49,19 @@ describe('qual cartão mudo o adulto vê', () => {
     expect(depoisDeFalar(suco, sucoGravado)).toBeNull();
   });
 
+  it('nenhum, quando o cartão ouvido antes de salvar fala depois de criado', () => {
+    const rascunho: CartaoFalado = { ...suco, conceito: '' };
+    const criado: CartaoFalado = { ...sucoGravado, id: 'cartao-suco' };
+
+    expect(depoisDeFalar(rascunho, criado)).toBeNull();
+    expect(depoisDeFalar(rascunho, { ...tiaGravada, id: 'cartao-tia' })).toBe(rascunho);
+  });
+
+  it('o mesmo, quando fala outro cartão com o mesmo texto', () => {
+    const mudo: CartaoFalado = { ...suco, id: 'suco-1' };
+    expect(depoisDeFalar(mudo, { ...sucoGravado, id: 'suco-2' })).toBe(mudo);
+  });
+
   it('nenhum, quando outro cartão fala pela mesma fonte', () => {
     expect(depoisDeFalar(agua, CARTAO_DE_TESTE)).toBeNull();
     expect(depoisDeFalar(sucoGravado, { ...suco, conceito: 'bola' })).toBeNull();

@@ -35,7 +35,7 @@ O app fala quando o dedo sai da tela, então toque rápido. Meça sem Bluetooth:
 
 ## Cenários
 
-Em cada um, toque nos três cartões e depois na frase com os três. Anote se cada um falou e, se não falou, se o ⚙ ganhou o ponto e se o painel explicou.
+Em cada um, toque nos três cartões e depois na frase com os três. Anote se cada um falou e, se não falou, se o ⚙ ganhou o ponto e se o painel explicou. Antes de anotar que não avisou, espere dez segundos sem tocar em nada: o app tenta todas as vozes do cartão antes de desistir.
 
 1. **Normal.** Volume alto, sem fone.
 2. **Modo avião.** Feche o app e abra de novo sem rede.

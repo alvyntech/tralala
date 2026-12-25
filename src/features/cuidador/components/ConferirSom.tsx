@@ -11,7 +11,7 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { BotaoAcao, Secao, Superficie, Texto } from '@/design-system/components';
-import { soTemAVozDoAparelho, type CartaoFalado } from '@/domain/voz';
+import { eOCartaoMudo, soTemAVozDoAparelho, type CartaoFalado } from '@/domain/voz';
 import { falarFrase } from '@/features/fala/servico-de-fala';
 import { CARTAO_DE_TESTE, cartoesDoTeste } from '@/features/fala/teste-de-som';
 import { useApp } from '@/stores/app.store';
@@ -79,7 +79,7 @@ export function AvisoDeCartaoMudo() {
   // Como o cartão está agora: o adulto pode ter gravado a voz depois da falha.
   const salvo = pranchas
     .flatMap((prancha) => prancha.cartoes)
-    .find((cartao) => cartao.id === mudo.id);
+    .find((cartao) => eOCartaoMudo(mudo, cartao));
   const cartao = salvo ?? mudo;
   const dependeDoAparelho = soTemAVozDoAparelho(cartao);
 

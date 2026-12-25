@@ -53,6 +53,17 @@ export function soTemAVozDoAparelho(cartao: CartaoFalado): boolean {
 }
 
 /**
+ * Se `cartao` é o que ficou mudo. O adulto pode ouvir um cartão novo antes de
+ * salvar, e aí ele ainda não tem id. Sem comparar o texto, o aviso continuaria
+ * mandando gravar a voz de um cartão já criado com gravação.
+ */
+export function eOCartaoMudo(mudo: CartaoFalado, cartao: CartaoFalado): boolean {
+  return mudo.id === undefined
+    ? mudo.rotulo.trim() === cartao.rotulo.trim()
+    : mudo.id === cartao.id;
+}
+
+/**
  * Qual cartão o adulto precisa saber que ficou mudo, depois de mais uma tentativa
  * de falar. `tocou` é a fonte que saiu, ou `null` se nenhuma saiu.
  *
@@ -68,12 +79,9 @@ export function cartaoMudoDepoisDe(
   if (tocou === null) return falado;
   if (mudo === null) return null;
 
-  // Só o conceito não basta: o cartão do teste de som é FOME, e a família pode ter
-  // mudado o texto do FOME da prancha, que aí depende da voz do aparelho.
-  const mesmoCartao = mudo.id === falado.id && mudo.conceito === falado.conceito;
   const mesmaFonte =
     tocou.tipo !== 'gravada' && fontesDaVoz(mudo).some(({ tipo }) => tipo === tocou.tipo);
-  return mesmoCartao || mesmaFonte ? null : mudo;
+  return eOCartaoMudo(mudo, falado) || mesmaFonte ? null : mudo;
 }
 
 /** A velocidade com que o app começa. */

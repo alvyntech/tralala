@@ -26,7 +26,8 @@ export type TocarFonte<Fonte> = (
 
 /**
  * Conta o que aconteceu com um item: a fonte que tocou, ou `null` se ele ficou
- * mudo. Chega uma vez por item, e nunca antes de o som ser pedido.
+ * mudo. Nunca chega antes de o som ser pedido. É um aviso por item, a não ser que
+ * a fonte falhe depois de começar: aí a próxima tentativa também conta.
  */
 export type ContarResultado<Fonte> = (item: number, tocou: Fonte | null) => void;
 

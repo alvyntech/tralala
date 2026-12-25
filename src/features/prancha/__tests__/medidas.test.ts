@@ -7,11 +7,19 @@ import { describe, expect, it } from 'vitest';
 
 import { borda, espaco, letraDoRotulo as letras, toque } from '@/design-system/tokens';
 import { CATALOGO } from '@/domain/catalogo';
-import { ladoDoCartao, type Bordas } from '@/domain/grade';
+import { ladoDoCartao, tamanhoDoCartao, type Bordas } from '@/domain/grade';
 import { letraDoRotulo } from '@/domain/rotulo';
 import type { FormatoGrade } from '@/domain/tipos';
 import { AMOSTRA } from '@/features/cuidador/amostra';
-import { ALTURA_DAS_BARRAS, cartaoEmPe, espacoDoRotulo, formatosDoAparelho } from '../medidas';
+import { cartaoDaFrase } from '@/features/frase/medidas';
+import {
+  ALTURA_DAS_BARRAS,
+  LARGURA_DA_COLUNA,
+  arranjoDaTela,
+  cartaoEmPe,
+  espacoDoRotulo,
+  formatosDoAparelho,
+} from '../medidas';
 
 const bordas = (top: number, bottom: number, lado = 0): Bordas => ({
   top,
@@ -50,6 +58,35 @@ describe('formatosDoAparelho', () => {
     expect(formatosDoAparelho(deitado, bordasDeitado)).toEqual(
       formatosDoAparelho(emPe, bordasEmPe),
     );
+  });
+});
+
+describe('arranjoDaTela', () => {
+  it.each([
+    ['celular em pé', 360, 640, 'empilhado'],
+    ['tablet deitado', 1180, 820, 'empilhado'],
+    ['celular deitado', 640, 360, 'com-coluna'],
+    ['o menor iPhone, deitado', 568, 320, 'com-coluna'],
+    ['celular pequeno em meia tela', 360, 310, 'janela-pequena'],
+  ])('%s', (_, width, height, arranjo) => {
+    expect(arranjoDaTela({ width, height })).toBe(arranjo);
+  });
+
+  it('os cartões e a frase nunca somem ao lado da coluna', () => {
+    for (let width = 320; width <= 1000; width += 1) {
+      const comColuna = arranjoDaTela({ width, height: 310 }) === 'com-coluna';
+      const livre = width - (comColuna ? LARGURA_DA_COLUNA : 0);
+      // Bordas da tira, três botões e três espaços.
+      const naFrase = livre - 5 * espaco.sm - 2 * toque.confortavel - toque.minimo;
+      expect(cartaoDaFrase(8, naFrase).desenho, `${width} dp`).toBeGreaterThan(0);
+
+      const cartao = tamanhoDoCartao(
+        '2x3',
+        { width: livre, height: 310 },
+        { bordas: bordas(0, 0), barras: 74, espaco: espaco.sm },
+      );
+      expect(cartao.width, `${width} dp`).toBeGreaterThan(80 + 2 * (borda.cartaoGrande + 4));
+    }
   });
 });
 

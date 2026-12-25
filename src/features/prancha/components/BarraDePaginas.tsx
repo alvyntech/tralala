@@ -7,6 +7,9 @@
  * Os botões não saem do lugar. Na primeira e na última página o que não leva a
  * lugar nenhum fica apagado, e a lista não dá a volta: ir sempre para a frente e
  * cair no começo desmancharia o mapa que ela guarda de cabeça.
+ *
+ * Na janela pequena, em que falta altura, os botões ficam um sobre o outro, ao lado
+ * da grade, e o número sai: o botão apagado já mostra a primeira e a última página.
  */
 
 import { memo } from 'react';
@@ -20,6 +23,7 @@ export interface BarraDePaginasProps {
   readonly pagina: number;
   readonly total: number;
   readonly aoIrPara: (pagina: number) => void;
+  readonly emPe?: boolean;
 }
 
 function BotaoDePagina({
@@ -56,7 +60,7 @@ function BotaoDePagina({
   );
 }
 
-function BarraDePaginasBase({ pagina, total, aoIrPara }: BarraDePaginasProps) {
+function BarraDePaginasBase({ pagina, total, aoIrPara, emPe = false }: BarraDePaginasProps) {
   const irPara = (destino: number) => {
     aoIrPara(destino);
     // O foco do leitor de tela continua no botão, que não muda: sem o anúncio,
@@ -65,20 +69,22 @@ function BarraDePaginasBase({ pagina, total, aoIrPara }: BarraDePaginasProps) {
   };
 
   return (
-    <View className="flex-row items-center gap-2 px-2 pt-2">
+    <View className={emPe ? 'w-16 gap-2 py-2 pr-2' : 'flex-row items-center gap-2 px-2 pt-2'}>
       <BotaoDePagina
         simbolo="←"
         rotulo="Página anterior"
         desabilitado={pagina === 0}
         onPress={() => irPara(pagina - 1)}
       />
-      <Texto
-        centralizado
-        accessibilityLabel={`Página ${pagina + 1} de ${total}`}
-        className="min-w-[72px] text-xl font-extrabold tabular-nums"
-      >
-        {`${pagina + 1} / ${total}`}
-      </Texto>
+      {emPe ? null : (
+        <Texto
+          centralizado
+          accessibilityLabel={`Página ${pagina + 1} de ${total}`}
+          className="min-w-[72px] text-xl font-extrabold tabular-nums"
+        >
+          {`${pagina + 1} / ${total}`}
+        </Texto>
+      )}
       <BotaoDePagina
         simbolo="→"
         rotulo="Próxima página"

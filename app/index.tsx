@@ -15,12 +15,14 @@ import { Texto } from '@/design-system/components';
 import { contraste, superficie } from '@/design-system/tokens';
 import { limitarPagina, paginasDaPrancha } from '@/domain/grade';
 import { BarreiraParental } from '@/features/cuidador/BarreiraParental';
+import { entrar, pedirParaEntrar } from '@/features/cuidador/entrada';
 import { TiraDeFrase } from '@/features/frase/TiraDeFrase';
 import { BarraDePaginas } from '@/features/prancha/components/BarraDePaginas';
 import { GradeDeCartoes } from '@/features/prancha/components/GradeDeCartoes';
 import { SeletorDePranchas } from '@/features/prancha/components/SeletorDePranchas';
+import { LARGURA_DA_COLUNA } from '@/features/prancha/medidas';
+import { useArranjoDaTela } from '@/features/prancha/useArranjoDaTela';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
-import { useTelaBaixa } from '@/features/prancha/useTelaBaixa';
 import {
   falarFraseInteira,
   limparFrase,
@@ -42,7 +44,9 @@ interface Lugar {
 export default function TelaDaPrancha() {
   const router = useRouter();
   const grade = useGradeAtual();
-  const telaBaixa = useTelaBaixa();
+  const arranjo = useArranjoDaTela();
+  const comColuna = arranjo === 'com-coluna';
+  const janelaPequena = arranjo === 'janela-pequena';
   const altoContraste = useAltoContraste();
 
   const pronto = useApp((estado) => estado.pronto);
@@ -85,21 +89,9 @@ export default function TelaDaPrancha() {
     [],
   );
 
-  const abrirCuidador = useCallback(() => {
-    limparFrase();
-    avisarPorta('pediu-para-entrar');
-  }, [avisarPorta]);
-
   const entrarNoCuidador = useCallback(() => {
-    // Conferir o PIN demora um instante. Dois toques, ou uma resposta depois do
-    // Voltar, não podem abrir a área.
-    if (usePorta.getState().porta !== 'perguntando') return;
-    // De novo aqui: quem chegou por um link não passou pelo ⚙, e o adulto pode mudar
-    // os cartões que estão na frase.
-    limparFrase();
-    avisarPorta('respondeu-a-barreira');
-    router.push('/cuidador');
-  }, [router, avisarPorta]);
+    if (entrar()) router.push('/cuidador');
+  }, [router]);
 
   if (!pronto || !pranchaAtiva) {
     return <View className="flex-1 bg-papel" />;
@@ -113,6 +105,7 @@ export default function TelaDaPrancha() {
         aoIrPara={(destino) =>
           setLugar({ pranchaId: pranchaAtiva.id, pagina: destino, virouPagina: true })
         }
+        emPe={janelaPequena}
       />
     ) : null;
 
@@ -121,8 +114,8 @@ export default function TelaDaPrancha() {
       pranchas={pranchas}
       pranchaAtivaId={pranchaAtiva.id}
       aoTrocarPrancha={trocarPrancha}
-      aoAbrirCuidador={abrirCuidador}
-      naLateral={telaBaixa}
+      aoAbrirCuidador={pedirParaEntrar}
+      naLateral={comColuna}
     />
   );
 
@@ -135,42 +128,46 @@ export default function TelaDaPrancha() {
       style={{ flex: 1, backgroundColor: (altoContraste ? contraste : superficie).papel }}
       edges={['top', 'left', 'right', 'bottom']}
     >
-      <View className={telaBaixa ? 'flex-1 flex-row' : 'flex-1'}>
+      <View className={comColuna ? 'flex-1 flex-row' : 'flex-1'}>
         <View className="flex-1">
           <TiraDeFrase aoFalarFrase={falarFraseInteira} aoLimparFrase={limparFrase} />
 
-          {telaBaixa ? null : barraDePaginas}
+          {arranjo === 'empilhado' ? barraDePaginas : null}
 
-          {paginaVazia ? (
-            <View className="flex-1 items-center justify-center px-8">
-              <Texto tom="corpo" cor="fraca" centralizado>
-                {paginas.length > 1
-                  ? 'Esta página está sem cartões visíveis.'
-                  : 'Esta prancha está sem cartões visíveis.'}
-              </Texto>
-              <Texto tom="apoio" centralizado className="mt-2">
-                {paginas.length > 1
-                  ? 'Toque na seta → para ver os próximos.'
-                  : 'Toque no ⚙ para mostrar cartões ou criar um novo.'}
-              </Texto>
-            </View>
-          ) : (
-            <GradeDeCartoes
-              pagina={cartoesDaPagina}
-              grade={grade}
-              aoTocar={aoTocarCartao}
-              chaveDaPrancha={pranchaAtiva.id}
-              comEntrada={!lugarNaPrancha?.virouPagina}
-              telaBaixa={telaBaixa}
-            />
-          )}
+          <View className="flex-1 flex-row">
+            {paginaVazia ? (
+              <View className="flex-1 items-center justify-center px-8">
+                <Texto tom="corpo" cor="fraca" centralizado>
+                  {paginas.length > 1
+                    ? 'Esta página está sem cartões visíveis.'
+                    : 'Esta prancha está sem cartões visíveis.'}
+                </Texto>
+                <Texto tom="apoio" centralizado className="mt-2">
+                  {paginas.length > 1
+                    ? 'Toque na seta → para ver os próximos.'
+                    : 'Toque no ⚙ para mostrar cartões ou criar um novo.'}
+                </Texto>
+              </View>
+            ) : (
+              <GradeDeCartoes
+                pagina={cartoesDaPagina}
+                grade={grade}
+                aoTocar={aoTocarCartao}
+                chaveDaPrancha={pranchaAtiva.id}
+                comEntrada={!lugarNaPrancha?.virouPagina}
+                telaBaixa={arranjo !== 'empilhado'}
+              />
+            )}
+            {janelaPequena ? barraDePaginas : null}
+          </View>
         </View>
 
-        {telaBaixa ? (
+        {comColuna ? (
           <View
-            className={`w-[216px] justify-between border-l-2 bg-card ${
+            className={`justify-between border-l-2 bg-card ${
               altoContraste ? 'border-linha-contraste' : 'border-linha'
             }`}
+            style={{ width: LARGURA_DA_COLUNA }}
           >
             {/* A vaga das páginas fica mesmo sem elas, para as pranchas
                 continuarem embaixo. */}

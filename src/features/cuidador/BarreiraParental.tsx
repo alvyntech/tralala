@@ -11,18 +11,29 @@
  *
  * O nível 2 não é segurança — é fricção suficiente para uma criança de 3 anos
  * que não lê. Quem quiser segurança de verdade define o PIN, e a tela avisa.
+ *
+ * O ⚙ está ao alcance da criança, e o painel cobre os cartões. Por isso o Voltar
+ * fica fora da rolagem e nunca sai da tela: com o celular deitado, as teclas vão para
+ * o lado, e com a letra ampliada quem rola é o resto do painel.
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotaoAcao, Texto } from '@/design-system/components';
 import { duracao } from '@/design-system/tokens';
 import { conferirPin, sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
+import { useArranjoDaTela } from '@/features/prancha/useArranjoDaTela';
 import { useApp } from '@/stores/app.store';
 
 const TAMANHO_DO_PIN = 4;
+
+/** Do tamanho do conteúdo, e só rola quando ele não cabe. */
+const ROLA_SE_FALTAR = { flexGrow: 0, flexShrink: 1 } as const;
+/** O respiro entre o painel e a borda da tela. */
+const RESPIRO = 24;
 
 /** Sorteia o alvo e duas iscas, todos entre 3 e 9 (evita 1 e 2, óbvios demais). */
 function sortearDesafio(): { alvo: number; opcoes: number[] } {
@@ -41,6 +52,8 @@ export interface BarreiraParentalProps {
 
 export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParentalProps) {
   const pinDefinido = useApp((estado) => estado.ajustes.pinDefinido);
+  const ladoALado = useArranjoDaTela() === 'com-coluna';
+  const bordas = useSafeAreaInsets();
   const [desafio, setDesafio] = useState(sortearDesafio);
   const [digitado, setDigitado] = useState('');
   const [erro, setErro] = useState(false);
@@ -97,6 +110,87 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
 
   if (!aberta) return null;
 
+  const pergunta = pinDefinido ? (
+    <>
+      <Texto tom="titulo" centralizado>
+        Modo cuidador
+      </Texto>
+      <Texto tom="apoio" centralizado className="mt-2">
+        Digite o PIN de 4 dígitos.
+      </Texto>
+
+      <View className={`flex-row justify-center gap-3 ${ladoALado ? 'my-4' : 'my-6'}`}>
+        {Array.from({ length: TAMANHO_DO_PIN }, (_, i) => (
+          <View
+            key={i}
+            className={`h-4 w-4 rounded-full ${
+              i < digitado.length ? (erro ? 'bg-perigo' : 'bg-nucleo') : 'bg-linha'
+            }`}
+          />
+        ))}
+      </View>
+
+      {erro ? (
+        <Texto tom="apoio" cor="perigo" centralizado className="mb-3">
+          PIN incorreto. Tente de novo.
+        </Texto>
+      ) : null}
+    </>
+  ) : (
+    <>
+      <Texto tom="titulo" centralizado>
+        Só um instante
+      </Texto>
+      <Texto tom="corpo" centralizado className="mt-3">
+        Para continuar, toque no número {desafio.alvo}.
+      </Texto>
+    </>
+  );
+
+  const resposta = pinDefinido ? (
+    <View className="flex-row flex-wrap justify-center gap-2">
+      {teclas.map((tecla, indice) =>
+        tecla === '' ? (
+          <View key={`vazio-${indice}`} className={`w-[30%] ${ladoALado ? 'h-12' : 'h-16'}`} />
+        ) : (
+          <Pressable
+            key={tecla}
+            onPress={() =>
+              tecla === '⌫' ? setDigitado((atual) => atual.slice(0, -1)) : digitar(tecla)
+            }
+            accessibilityRole="button"
+            accessibilityLabel={tecla === '⌫' ? 'Apagar' : tecla}
+            className={`w-[30%] items-center justify-center rounded-controle border-2 border-linha bg-card active:bg-muted ${
+              ladoALado ? 'h-12' : 'h-16'
+            }`}
+          >
+            <Texto className="text-2xl font-bold">{tecla}</Texto>
+          </Pressable>
+        ),
+      )}
+    </View>
+  ) : (
+    <View className="my-6 flex-row justify-center gap-3">
+      {desafio.opcoes.map((numero) => (
+        <Pressable
+          key={numero}
+          onPress={() => void responder(numero)}
+          accessibilityRole="button"
+          accessibilityLabel={String(numero)}
+          className="h-16 w-16 items-center justify-center rounded-controle border-2 border-linha bg-card active:bg-muted"
+        >
+          <Texto className="text-2xl font-extrabold">{numero}</Texto>
+        </Pressable>
+      ))}
+    </View>
+  );
+
+  const voltar = (
+    <BotaoAcao intencao="fantasma" largura="cheia" onPress={aoFechar}>
+      Voltar
+    </BotaoAcao>
+  );
+
   return (
     <Animated.View
       entering={FadeIn.duration(duracao.transicao)}
@@ -109,90 +203,30 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
         left: 0,
         alignItems: 'center',
         justifyContent: 'center',
-        paddingHorizontal: 24,
+        // Igual dos dois lados, para o painel continuar no meio da tela.
+        paddingVertical: Math.max(bordas.top, bordas.bottom, 8),
+        paddingHorizontal: Math.max(bordas.left, bordas.right, RESPIRO),
         backgroundColor: 'rgba(34, 48, 58, 0.6)',
       }}
     >
-      <View className="w-full max-w-sm rounded-painel bg-card p-6">
-        {pinDefinido ? (
-          <>
-            <Texto tom="titulo" centralizado>
-              Modo cuidador
-            </Texto>
-            <Texto tom="apoio" centralizado className="mt-2">
-              Digite o PIN de 4 dígitos.
-            </Texto>
-
-            <View className="my-6 flex-row justify-center gap-3">
-              {Array.from({ length: TAMANHO_DO_PIN }, (_, i) => (
-                <View
-                  key={i}
-                  className={`h-4 w-4 rounded-full ${
-                    i < digitado.length
-                      ? erro
-                        ? 'bg-perigo'
-                        : 'bg-nucleo'
-                      : 'bg-linha'
-                  }`}
-                />
-              ))}
-            </View>
-
-            {erro ? (
-              <Texto tom="apoio" cor="perigo" centralizado className="mb-3">
-                PIN incorreto. Tente de novo.
-              </Texto>
-            ) : null}
-
-            <View className="flex-row flex-wrap justify-center gap-2">
-              {teclas.map((tecla, indice) =>
-                tecla === '' ? (
-                  <View key={`vazio-${indice}`} className="h-16 w-[30%]" />
-                ) : (
-                  <Pressable
-                    key={tecla}
-                    onPress={() =>
-                      tecla === '⌫' ? setDigitado((atual) => atual.slice(0, -1)) : digitar(tecla)
-                    }
-                    accessibilityRole="button"
-                    accessibilityLabel={tecla === '⌫' ? 'Apagar' : tecla}
-                    className="h-16 w-[30%] items-center justify-center rounded-controle border-2 border-linha bg-card active:bg-muted"
-                  >
-                    <Texto className="text-2xl font-bold">{tecla}</Texto>
-                  </Pressable>
-                ),
-              )}
-            </View>
-          </>
-        ) : (
-          <>
-            <Texto tom="titulo" centralizado>
-              Só um instante
-            </Texto>
-            <Texto tom="corpo" centralizado className="mt-3">
-              Para continuar, toque no número {desafio.alvo}.
-            </Texto>
-
-            <View className="my-6 flex-row justify-center gap-3">
-              {desafio.opcoes.map((numero) => (
-                <Pressable
-                  key={numero}
-                  onPress={() => void responder(numero)}
-                  accessibilityRole="button"
-                  accessibilityLabel={String(numero)}
-                  className="h-16 w-16 items-center justify-center rounded-controle border-2 border-linha bg-card active:bg-muted"
-                >
-                  <Texto className="text-2xl font-extrabold">{numero}</Texto>
-                </Pressable>
-              ))}
-            </View>
-          </>
-        )}
-
-        <BotaoAcao intencao="fantasma" largura="cheia" onPress={aoFechar}>
-          Voltar
-        </BotaoAcao>
-      </View>
+      {/* `shrink`: sem ele, o painel mais alto que a tela sairia por cima e por baixo. */}
+      {ladoALado ? (
+        <View className="w-full max-w-2xl shrink flex-row gap-4 rounded-painel bg-card p-4">
+          <View className="flex-1 justify-between">
+            <ScrollView style={ROLA_SE_FALTAR}>{pergunta}</ScrollView>
+            {voltar}
+          </View>
+          <ScrollView className="flex-1">{resposta}</ScrollView>
+        </View>
+      ) : (
+        <View className="w-full max-w-sm shrink rounded-painel bg-card p-6">
+          <ScrollView style={ROLA_SE_FALTAR}>
+            {pergunta}
+            {resposta}
+          </ScrollView>
+          {voltar}
+        </View>
+      )}
     </Animated.View>
   );
 }

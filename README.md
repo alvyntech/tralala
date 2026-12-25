@@ -37,9 +37,9 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | `npm run db:generate` | Gera as migrations depois de mexer no schema |
 
 > Os 24 cartões originais falam com áudio embarcado ([origem e licença](assets/voz/README.md)).
-> Cartões novos sem gravação e a frase inteira usam o motor nativo do aparelho. **No
-> simulador do iOS essa voz costuma não sair** — teste num aparelho de verdade, com
-> voz em português instalada. O modo cuidador avisa quando não encontra voz em pt-BR.
+> Cartões novos sem gravação usam o motor nativo do aparelho. **No simulador do iOS
+> essa voz costuma não sair** — teste num aparelho de verdade, com voz em português
+> instalada. O modo cuidador avisa quando não encontra voz em pt-BR.
 
 ---
 

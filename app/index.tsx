@@ -21,7 +21,11 @@ import { GradeDeCartoes } from '@/features/prancha/components/GradeDeCartoes';
 import { SeletorDePranchas } from '@/features/prancha/components/SeletorDePranchas';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { useTelaBaixa } from '@/features/prancha/useTelaBaixa';
-import { falarFraseInteira, useToqueNoCartao } from '@/features/prancha/useToqueNoCartao';
+import {
+  falarFraseInteira,
+  limparFrase,
+  useToqueNoCartao,
+} from '@/features/prancha/useToqueNoCartao';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
 
@@ -43,7 +47,6 @@ export default function TelaDaPrancha() {
   const tamanhoDaFrase = useApp((estado) => estado.ajustes.tamanhoDaFrase);
 
   const definirLimiteDaFrase = useFrase((estado) => estado.definirLimite);
-  const limparFrase = useFrase((estado) => estado.limpar);
 
   const { aoTocarCartao } = useToqueNoCartao();
   const [lugar, setLugar] = useState<Lugar | null>(null);
@@ -78,7 +81,7 @@ export default function TelaDaPrancha() {
   const abrirCuidador = useCallback(() => {
     limparFrase();
     setBarreiraAberta(true);
-  }, [limparFrase]);
+  }, []);
 
   const entrarNoCuidador = useCallback(() => {
     setBarreiraAberta(false);
@@ -121,7 +124,7 @@ export default function TelaDaPrancha() {
     >
       <View className={telaBaixa ? 'flex-1 flex-row' : 'flex-1'}>
         <View className="flex-1">
-          <TiraDeFrase aoFalarFrase={falarFraseInteira} />
+          <TiraDeFrase aoFalarFrase={falarFraseInteira} aoLimparFrase={limparFrase} />
 
           {telaBaixa ? null : barraDePaginas}
 

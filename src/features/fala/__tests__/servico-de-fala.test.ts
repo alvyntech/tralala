@@ -4,9 +4,17 @@
  * chamadas: em nenhum momento podem soar duas vozes.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { CartaoFalado } from '@/domain/voz';
+import { PAUSA_ENTRE_PALAVRAS_MS } from '../sequencia';
+
+interface AvisosDoSistema {
+  onStart: () => void;
+  onDone: () => void;
+  onStopped: () => void;
+  onError: () => void;
+}
 
 const som = vi.hoisted(() => ({
   sistema: null as string | null,
@@ -16,10 +24,17 @@ const som = vi.hoisted(() => ({
   reprodutoresCriados: 0,
   opcoesDoReprodutor: undefined as unknown,
   vozes: vi.fn(),
+  avisosDoSistema: undefined as unknown,
+  /** Onde o reprodutor está no áudio, em segundos. */
+  posicao: 0,
+  avisarDoReprodutor: (_situacao: object): void => undefined,
 }));
 
 vi.mock('expo-speech', () => ({
-  speak: (texto: string) => void (som.sistema = texto),
+  speak: (texto: string, avisos: unknown) => {
+    som.sistema = texto;
+    som.avisosDoSistema = avisos;
+  },
   stop: () => void (som.sistema = null),
   getAvailableVoicesAsync: som.vozes,
 }));
@@ -31,9 +46,16 @@ vi.mock('expo-audio', () => ({
     som.opcoesDoReprodutor = opcoes;
     let fonte = inicial;
     return {
+      get currentTime() {
+        return som.posicao;
+      },
+      addListener: (_evento: string, ouvinte: typeof som.avisarDoReprodutor) => {
+        som.avisarDoReprodutor = ouvinte;
+      },
       // Como o nativo: trocar a fonte de um player tocando já toca a nova.
       replace: (nova: string) => {
         fonte = nova;
+        som.posicao = 0;
         if (som.reprodutor) som.reprodutor = nova;
       },
       setPlaybackRate: (ritmo: number) => void (som.ritmo = ritmo),
@@ -62,21 +84,41 @@ const doSistema: CartaoFalado = { ...embarcado, rotulo: 'QUERO SUCO' };
 /** Tudo o que se ouve neste instante. */
 const ouvindo = () => [som.sistema, som.reprodutor].filter(Boolean);
 
+const avisosDoSistema = () => som.avisosDoSistema as AvisosDoSistema;
+const audioTocando = () => som.avisarDoReprodutor({ playing: true, didJustFinish: false });
+const avisoDeFim = { playing: false, didJustFinish: true, currentTime: 1 };
+
+/** O que está soando chega ao fim, e a pausa passa. */
+function terminarPalavra(): void {
+  if (som.sistema) {
+    som.sistema = null;
+    avisosDoSistema().onDone();
+  } else {
+    som.reprodutor = null;
+    som.posicao = 1;
+    som.avisarDoReprodutor(avisoDeFim);
+  }
+  vi.advanceTimersByTime(PAUSA_ENTRE_PALAVRAS_MS);
+}
+
 let fala: typeof import('../servico-de-fala');
 
 beforeEach(async () => {
+  vi.useFakeTimers();
   Object.assign(som, {
     sistema: null,
     reprodutor: null,
     ritmo: 0,
     recusados: [],
     reprodutoresCriados: 0,
+    posicao: 0,
   });
   som.vozes.mockResolvedValue([]);
   // O reprodutor é do módulo: cada teste começa com o app recém-aberto.
   vi.resetModules();
   fala = await import('../servico-de-fala');
 });
+afterEach(() => vi.useRealTimers());
 
 describe('um toque novo interrompe o anterior', () => {
   const casos = [
@@ -98,10 +140,109 @@ describe('um toque novo interrompe o anterior', () => {
 
   it('a frase inteira também cala o cartão que estava tocando', () => {
     fala.falarCartao(gravado, opcoes);
-    fala.falar('EU QUERO ÁGUA', opcoes);
+    fala.falarFrase([doSistema, embarcado], opcoes);
 
-    expect(ouvindo()).toEqual(['EU QUERO ÁGUA']);
+    expect(ouvindo()).toEqual(['QUERO SUCO']);
   });
+
+  it('ouvir a gravação no modo cuidador cala a frase, e ela não volta', () => {
+    fala.falarFrase([embarcado, doSistema], opcoes);
+    fala.reproduzirGravacao('mae.m4a');
+    expect(ouvindo()).toEqual(['mae.m4a']);
+
+    terminarPalavra();
+    expect(ouvindo()).toEqual([]);
+  });
+});
+
+describe('a frase inteira', () => {
+  it('mistura as três vozes, cada cartão com a que tem sozinho', () => {
+    const cartoes = [embarcado, gravado, doSistema, embarcado];
+    const sozinhos = cartoes.map((cartao) => {
+      fala.falarCartao(cartao, opcoes);
+      return ouvindo();
+    });
+
+    fala.falarFrase(cartoes, opcoes);
+    const naFrase = cartoes.map(() => {
+      const agora = ouvindo();
+      terminarPalavra();
+      return agora;
+    });
+
+    expect(naFrase).toEqual([['agua.mp3'], ['mae.m4a'], ['QUERO SUCO'], ['agua.mp3']]);
+    expect(naFrase).toEqual(sozinhos);
+    expect(ouvindo()).toEqual([]);
+  });
+
+  it('para no toque em um cartão, e o fim da palavra tocada não a retoma', () => {
+    fala.falarFrase([embarcado, gravado], opcoes);
+    fala.falarCartao(doSistema, opcoes);
+    expect(ouvindo()).toEqual(['QUERO SUCO']);
+
+    terminarPalavra();
+    expect(ouvindo()).toEqual([]);
+  });
+
+  it('pararFala cala a palavra e cancela o resto', () => {
+    fala.falarFrase([embarcado, gravado], opcoes);
+    fala.pararFala();
+    vi.advanceTimersByTime(60_000);
+
+    expect(ouvindo()).toEqual([]);
+  });
+
+  // O aviso do reprodutor não diz de qual arquivo é.
+  it('o fim atrasado do áudio anterior não pula a primeira palavra', () => {
+    fala.falarCartao(gravado, opcoes);
+    fala.falarFrase([embarcado, doSistema], opcoes);
+    som.avisarDoReprodutor(avisoDeFim);
+    vi.advanceTimersByTime(PAUSA_ENTRE_PALAVRAS_MS);
+    expect(ouvindo()).toEqual(['agua.mp3']);
+
+    terminarPalavra();
+    expect(ouvindo()).toEqual(['QUERO SUCO']);
+  });
+
+  it('o "parou" da voz interrompida não pula a primeira palavra', () => {
+    fala.falarCartao(doSistema, opcoes);
+    const antigos = avisosDoSistema();
+    fala.falarFrase([doSistema, embarcado], opcoes);
+    antigos.onStopped();
+    vi.advanceTimersByTime(PAUSA_ENTRE_PALAVRAS_MS);
+
+    expect(ouvindo()).toEqual(['QUERO SUCO']);
+  });
+
+  it('segue quando a voz do sistema dá erro', () => {
+    fala.falarFrase([doSistema, embarcado], opcoes);
+    avisosDoSistema().onError();
+
+    expect(ouvindo()).toEqual(['agua.mp3']);
+  });
+
+  it('segue num aparelho em que a voz do sistema nunca responde', () => {
+    fala.falarFrase([doSistema, embarcado], opcoes);
+    // Passa da espera da voz do sistema, mas não da do áudio seguinte.
+    vi.advanceTimersByTime(7000);
+
+    expect(ouvindo()).toEqual(['agua.mp3']);
+  });
+
+  it('segue quando o áudio começa e nunca avisa o fim', () => {
+    fala.falarFrase([gravado, doSistema], opcoes);
+    audioTocando();
+    vi.advanceTimersByTime(2000 + PAUSA_ENTRE_PALAVRAS_MS);
+
+    expect(ouvindo()).toEqual(['QUERO SUCO']);
+  });
+});
+
+it('uma gravação que não abre, sem avisar nada, dá lugar à próxima voz', () => {
+  fala.falarCartao(gravado, opcoes);
+  vi.advanceTimersByTime(2000);
+
+  expect(ouvindo()).toEqual(['agua.mp3']);
 });
 
 describe('quando uma fonte falha na hora, a próxima fala', () => {

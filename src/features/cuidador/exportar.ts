@@ -11,12 +11,11 @@ import { File, Paths } from 'expo-file-system';
 import * as faltouRepo from '@/data/repositorios/faltou.repo';
 import * as usoRepo from '@/data/repositorios/uso.repo';
 import { gerarCsv, nomeDoArquivoCsv } from '@/domain/csv';
-import { montarResumo } from '@/domain/resumo';
+import { montarResumo, palavrasNoPeriodo } from '@/domain/resumo';
 import { hoje, ultimosDias } from '@/lib/datas';
 
 export function montarCsvDoPerfil(perfilId: string, nomeDaCrianca: string): string {
-  const dia = [hoje()];
-  const semana = ultimosDias(7);
+  const registro = usoRepo.palavrasNoRegistro(perfilId);
 
   return gerarCsv({
     nomeDaCrianca,
@@ -27,21 +26,11 @@ export function montarCsvDoPerfil(perfilId: string, nomeDaCrianca: string): stri
     palavrasQueFaltaram: faltouRepo
       .listarPalavrasQueFaltaram(perfilId)
       .map((palavra) => ({ texto: palavra.texto, data: palavra.data })),
-    resumoDeHoje: montarResumo(
-      {
-        porCartao: usoRepo.toquesNoPeriodo(perfilId, dia),
-        frasesMontadas: usoRepo.frasesNoPeriodo(perfilId, dia),
-        nomeDaCrianca,
-      },
-      'hoje',
-    ),
+    resumoDeHoje: montarResumo(palavrasNoPeriodo(registro, [hoje()]), nomeDaCrianca, 'hoje'),
     resumoDaSemana: montarResumo(
-      {
-        porCartao: usoRepo.toquesNoPeriodo(perfilId, semana),
-        frasesMontadas: usoRepo.frasesNoPeriodo(perfilId, semana),
-        nomeDaCrianca,
-      },
-      'nos últimos 7 dias',
+      palavrasNoPeriodo(registro, ultimosDias(7)),
+      nomeDaCrianca,
+      'semana',
     ),
   });
 }

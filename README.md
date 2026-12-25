@@ -76,7 +76,7 @@ src/
   domain/                 Regras puras, sem React e sem banco
     tipos.ts              Cartao, Prancha, Perfil, Ajustes…
     catalogo.ts           As 4 pranchas e os 27 cartões de partida
-    resumo.ts             Resumo em linguagem natural
+    resumo.ts             Resumo em palavras, sem contagem nem comparação
     grade.ts              Grade, páginas e lugar de cada cartão
     csv.ts                Serialização do registro
   data/                   Persistência
@@ -114,6 +114,7 @@ regras dão para testar sem simulador.
 | Só grades com cartão ≥ 2 cm (v7) | token `toque.cartao`; a conta fica em `domain/grade.ts` e `features/prancha/medidas.ts` |
 | Registro por cartão **por dia** | tabela `uso_diario`, PK `(perfil, conceito, dia)` |
 | Todo cartão fala sempre (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta o uso. Se o adulto desligar a voz ao tocar, o cartão fala pela frase |
+| Nenhuma tela conta toques (v7) | os resumos dizem palavras e dias; as contagens saem só no CSV, em `domain/csv.ts` |
 | Nenhuma tela de venda (v7) | a v1 não tem compra; gravar voz e criar perfis é livre |
 | Sem animação longa | nada passa de 240 ms; `lib/movimento.ts` desliga tudo |
 | Nada sai do aparelho sozinho | export só pela folha de compartilhamento |

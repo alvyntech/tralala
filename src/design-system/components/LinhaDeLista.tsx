@@ -18,6 +18,8 @@ export interface LinhaDeListaProps {
   readonly fim?: ReactNode;
   readonly onPress?: () => void;
   readonly primeira?: boolean;
+  /** Em linha que abre e fecha: diz ao leitor de tela em qual estado ela está. */
+  readonly aberta?: boolean;
 }
 
 export function LinhaDeLista({
@@ -27,6 +29,7 @@ export function LinhaDeLista({
   fim,
   onPress,
   primeira = false,
+  aberta,
 }: LinhaDeListaProps) {
   const conteudo = (
     <View
@@ -56,6 +59,7 @@ export function LinhaDeLista({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={apoio ? `${titulo}. ${apoio}` : titulo}
+      accessibilityState={aberta === undefined ? undefined : { expanded: aberta }}
       android_ripple={{ color: '#EAF0F3' }}
     >
       {({ pressed }) => (

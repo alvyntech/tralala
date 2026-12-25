@@ -12,6 +12,5 @@ export { BotaoAcao, type BotaoAcaoProps, type IntencaoDoBotao } from './BotaoAca
 export { Etiqueta, type EtiquetaProps } from './Etiqueta';
 export { Secao, type SecaoProps } from './Secao';
 export { Campo, type CampoProps } from './Campo';
-export { BarraDeProporcao, type BarraDeProporcaoProps } from './BarraDeProporcao';
 export { EstadoVazio, type EstadoVazioProps } from './EstadoVazio';
 export { LinhaDeLista, type LinhaDeListaProps } from './LinhaDeLista';

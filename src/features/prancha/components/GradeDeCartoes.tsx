@@ -4,7 +4,7 @@
  * Duas regras do §8 mandam neste arquivo:
  * - "Posição estável: um cartão nunca muda de lugar sozinho." O lugar vem do
  *   banco. Espaço vazio é desenhado vazio, nunca preenchido pelo cartão seguinte.
- * - "Área de toque mínima 48×48 dp, com espaçamento entre cartões." O
+ * - Cartão de pelo menos 2 × 2 cm, com espaço entre eles (PRD v7 §5). O
  *   espaçamento é fixo em 8; quem encolhe é o cartão, nunca o respiro.
  *
  * A entrada em cascata dura no máximo 140 ms no total e só acontece ao trocar
@@ -14,7 +14,7 @@
  */
 
 import { memo } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { duracao } from '@/design-system/tokens';
@@ -35,6 +35,9 @@ export interface GradeDeCartoesProps {
   readonly telaBaixa: boolean;
 }
 
+/** Abaixo disto, BANHEIRO em letra grande não cabe em uma linha do cartão. */
+const LARGURA_DO_ROTULO_GRANDE = 160;
+
 function GradeDeCartoesBase({
   pagina,
   grade,
@@ -44,7 +47,11 @@ function GradeDeCartoesBase({
   telaBaixa,
 }: GradeDeCartoesProps) {
   const semMovimento = useMovimentoReduzido();
-  const rotuloCompacto = grade.colunas >= 3;
+  const { width } = useWindowDimensions();
+  // Letra pequena só onde o cartão é estreito: no tablet, três ou quatro colunas
+  // ainda dão cartão largo.
+  const rotuloCompacto =
+    grade.colunas >= 3 && (telaBaixa || width / grade.colunas < LARGURA_DO_ROTULO_GRANDE);
 
   return (
     <View className="flex-1 gap-2 p-2">

@@ -9,11 +9,18 @@
 import { and, asc, eq, max, sql } from 'drizzle-orm';
 
 import { db } from '../db/client';
-import { cartoes, pranchas } from '../db/schema';
-import { paraCartao } from '../mapeadores';
-import { proximaPosicao, separarPosicoes } from '@/domain/grade';
+import { ajustes, cartoes, pranchas } from '../db/schema';
+import { paraCartao, paraGrade } from '../mapeadores';
+import { proximaPosicao, remapearCartoes, resolverGrade, separarPosicoes } from '@/domain/grade';
 import { novoId } from '@/lib/id';
-import type { Cartao, Categoria, FonteDaArte, Prancha, Voz } from '@/domain/tipos';
+import type {
+  Cartao,
+  Categoria,
+  FonteDaArte,
+  Prancha,
+  PreferenciaGrade,
+  Voz,
+} from '@/domain/tipos';
 
 /**
  * Os cartões de uma prancha, um por lugar. Se o banco trouxer dois no mesmo
@@ -175,5 +182,45 @@ export function trocarDeLugar(pranchaId: string, umId: string, outroId: string):
 
     tx.update(cartoes).set({ posicao: outro.posicao }).where(eq(cartoes.id, um.id)).run();
     tx.update(cartoes).set({ posicao: um.posicao }).where(eq(cartoes.id, outro.id)).run();
+  });
+}
+
+/**
+ * Muda a grade do perfil e leva os cartões dele para o lugar equivalente. O
+ * ajuste e as posições entram juntos ou não entram: um sem o outro embaralharia
+ * a prancha inteira.
+ *
+ * A grade de partida é lida aqui dentro, e não recebida da tela: um aviso aberto
+ * antes de outra mudança traria a grade errada.
+ */
+export function mudarGrade(
+  perfilId: string,
+  preferencia: PreferenciaGrade,
+  ladoMenorDaTela: number,
+): void {
+  db.transaction((tx) => {
+    const guardada = tx.select().from(ajustes).where(eq(ajustes.perfilId, perfilId)).get();
+    const de = resolverGrade(paraGrade(guardada?.grade), ladoMenorDaTela);
+    const para = resolverGrade(preferencia, ladoMenorDaTela);
+
+    if (de.formato !== para.formato) {
+      tx.select({ id: pranchas.id })
+        .from(pranchas)
+        .where(eq(pranchas.perfilId, perfilId))
+        .all()
+        .forEach((prancha) => {
+          const antes = lerCartoes(tx, prancha.id);
+          remapearCartoes(antes, de, para)
+            .cartoes.filter((cartao) => !antes.includes(cartao))
+            .forEach(({ id, posicao }) =>
+              tx.update(cartoes).set({ posicao }).where(eq(cartoes.id, id)).run(),
+            );
+        });
+    }
+
+    tx.insert(ajustes)
+      .values({ perfilId, grade: preferencia })
+      .onConflictDoUpdate({ target: ajustes.perfilId, set: { grade: preferencia } })
+      .run();
   });
 }

@@ -5,6 +5,7 @@
  * duas colunas. Do lado de fora é só `arte: { tipo, ... }`.
  */
 
+import { FORMATOS_DISPONIVEIS } from '@/domain/grade';
 import type {
   Ajustes,
   Cartao,
@@ -66,15 +67,13 @@ export function paraPerfil(linha: PerfilLinha): Perfil {
   };
 }
 
-const GRADES_VALIDAS: readonly PreferenciaGrade[] = ['auto', '2x2', '2x3', '3x3'];
+export function paraGrade(valor: string | undefined): PreferenciaGrade {
+  return FORMATOS_DISPONIVEIS.find((formato) => formato === valor) ?? 'auto';
+}
 
 export function paraAjustes(linha: AjustesLinha, pinDefinido: boolean): Ajustes {
-  const grade = GRADES_VALIDAS.includes(linha.grade as PreferenciaGrade)
-    ? (linha.grade as PreferenciaGrade)
-    : 'auto';
-
   return {
-    grade,
+    grade: paraGrade(linha.grade),
     // Guardado como inteiro (95) para não depender de float no SQLite.
     velocidadeVoz: linha.velocidadeVoz / 100,
     tomVoz: linha.tomVoz / 100,

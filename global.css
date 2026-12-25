@@ -99,9 +99,10 @@
   --radius-painel: 22px;
   --radius-campo: 12px;
 
-  /* ── Alvos de toque (RNF: mínimo 48dp) ────────────────────────────────── */
+  /* ── Alvos de toque (mínimo 48dp; cartão, 2 cm) ───────────────────────── */
   --spacing-toque: 48px;
   --spacing-toque-confortavel: 56px;
+  --spacing-toque-cartao: 126px;
 
   /* ── Tipografia do rótulo (IL6: mínimo 22px, caixa alta, bold) ────────── */
   --text-rotulo: 22px;

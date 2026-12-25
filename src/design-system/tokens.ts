@@ -41,13 +41,15 @@ export const estado = {
 } as const;
 
 /**
- * Alvos de toque. RNF do PRD §8: mínimo 48×48 dp com espaçamento entre
- * cartões. `confortavel` é o padrão dos controles do modo criança, onde a
+ * Alvos de toque. PRD v7 §5: cartão de pelo menos 2 × 2 cm, com espaçamento, e
+ * os outros controles com pelo menos 48 dp. `confortavel` é o padrão dos controles do modo criança, onde a
  * motricidade fina é variável.
  */
 export const toque = {
   minimo: 48,
   confortavel: 56,
+  /** 2 cm. Decide quais grades o aparelho oferece. */
+  cartao: 126,
   /** Toque repetido no mesmo cartão dentro desta janela é ignorado. */
   debounceMs: 300,
 } as const;

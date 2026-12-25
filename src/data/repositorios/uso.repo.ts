@@ -13,6 +13,7 @@ import { asc, desc, eq, sql } from 'drizzle-orm';
 
 import { db } from '../db/client';
 import { cartoes, frasesDiarias, pranchas, usoDiario } from '../db/schema';
+import { DEFINICAO_POR_CONCEITO } from '@/domain/catalogo';
 import { hoje } from '@/lib/datas';
 import type { Conceito, DataISO, PalavraNoRegistro, UsoDoCartao } from '@/domain/tipos';
 import type { LinhaDeUsoDiario, LinhaDeUsoTotal } from '@/domain/csv';
@@ -88,7 +89,8 @@ export function palavrasNoRegistro(perfilId: string): PalavraNoRegistro[] {
 
   const palavras = [...dias].map(([conceito, datas]) => ({
     conceito,
-    rotulo: rotulos.get(conceito) ?? conceito,
+    // Sem o cartão, vale o texto do catálogo: a palavra não vira um código na tela.
+    rotulo: rotulos.get(conceito) ?? DEFINICAO_POR_CONCEITO.get(conceito)?.rotulo ?? conceito,
     dias: datas,
   }));
   return naOrdemDasPranchas(palavras, rotulos);

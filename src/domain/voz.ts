@@ -5,7 +5,7 @@
  * perguntam aqui, para o mesmo cartão nunca soar de dois jeitos.
  */
 
-import { DEFINICAO_POR_CONCEITO } from './catalogo';
+import { temRotuloOriginal } from './catalogo';
 import type { Cartao, Conceito } from './tipos';
 
 export type FonteDaVoz =
@@ -41,7 +41,7 @@ export function fontesDaVoz(cartao: CartaoFalado): readonly FonteDaVoz[] {
  * faria o cartão falar uma coisa e mostrar outra.
  */
 function temAudioEmbarcado({ conceito, rotulo, personalizado }: CartaoFalado): boolean {
-  return !personalizado && DEFINICAO_POR_CONCEITO.get(conceito)?.rotulo === rotulo.trim();
+  return !personalizado && temRotuloOriginal(conceito, rotulo);
 }
 
 /**
@@ -82,6 +82,25 @@ export function cartaoMudoDepoisDe(
   const mesmaFonte =
     tocou.tipo !== 'gravada' && fontesDaVoz(mudo).some(({ tipo }) => tipo === tocou.tipo);
   return eOCartaoMudo(mudo, falado) || mesmaFonte ? null : mudo;
+}
+
+export interface VozDoAparelho {
+  readonly identifier: string;
+  readonly language: string;
+}
+
+/**
+ * Qual voz do aparelho lê os cartões. Português do Brasil primeiro, mas antes disso
+ * uma voz que fale sem internet (RF02): o Android lista junto as que dependem dela,
+ * e com uma dessas o cartão da família ficaria mudo no modo avião. O sistema não
+ * conta qual é qual; só o nome delas traz `network`. A de rede fica para quando não
+ * há outra.
+ */
+export function escolherVoz(vozes: readonly VozDoAparelho[]): VozDoAparelho | undefined {
+  const emPortugues = vozes.filter(({ language }) => /^pt/i.test(language));
+  const locais = emPortugues.filter(({ identifier }) => !/network/i.test(identifier));
+  const candidatas = locais.length > 0 ? locais : emPortugues;
+  return candidatas.find(({ language }) => /^pt[-_]BR$/i.test(language)) ?? candidatas[0];
 }
 
 /** A velocidade com que o app começa. */

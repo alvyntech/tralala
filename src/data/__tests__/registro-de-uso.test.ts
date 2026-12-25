@@ -55,6 +55,21 @@ it('as telas recebem palavras e dias na ordem das pranchas, sem contagem', () =>
   ]);
 });
 
+it('o resumo diz a palavra que a criança ouviu, e não a que o adulto trocou', () => {
+  const resumo = () =>
+    montarCsvDoPerfil(perfilId(), 'Bento').split('\n').find((l) => l.startsWith('resumo_hoje'));
+  const daAgua = eq(cartoes.conceito, 'agua');
+  expect(resumo()).toContain('pediu água');
+
+  db.update(cartoes).set({ rotulo: 'QUERO SUCO' }).where(daAgua).run();
+  expect(resumo()).toContain('usou o cartão QUERO SUCO');
+  expect(resumo()).not.toContain('água');
+
+  // Sem o cartão, resta o que o catálogo sabe da palavra.
+  db.delete(cartoes).where(daAgua).run();
+  expect(resumo()).toContain('pediu água');
+});
+
 it('a ordem é a da prancha, e acompanha o cartão que o adulto mudou de lugar', () => {
   const conceitos = () => palavrasNoRegistro(perfilId()).map(({ conceito }) => conceito);
   // FOME vem antes de ÁGUA na prancha, e depois dela na ordem alfabética.

@@ -4,8 +4,16 @@ App de **CAA (Comunicação Aumentativa e Alternativa)** que dá voz a crianças
 falantes ou com fala emergente. A criança toca em um cartão ilustrado, o app fala
 em voz alta, e a família passa a entender pedidos que antes viravam frustração.
 
-Esta é a **v1** do roadmap: o app React Native que sucede o protótipo web da v0
-(`docs/prototype/v0.html`).
+O app React Native implementa a **v1** descrita na [especificação v6](docs/prd-tralala-v6.md).
+O [PRD v7 — Fala Aberta](docs/prd-tralala-v7.md) orienta a próxima publicação no Brasil.
+
+**[Protótipo v7 em HTML único](docs/prototype/tralala-v7.html)** · [Roteiro de teste](docs/prototype/README.md) · [Protótipo histórico v0](docs/prototype/v0.html)
+
+No GitHub, clique em **Download raw file** e abra o HTML no navegador. Para editar,
+use [index.html](docs/prototype/index.html) com a pasta completa. A v7 demonstra
+fala sem restrição de plano, cópia local e impressão A4. O app Expo ainda aplica
+a regra de acesso da v6. A [comparação por requisito](docs/prd-tralala-v7.md#9-o-que-já-existe-e-o-que-falta)
+mostra o que falta implementar.
 
 ---
 
@@ -83,7 +91,7 @@ src/
 
 components/ui/            gluestack-ui (copy-paste da biblioteca)
 drizzle/                  Migrations geradas
-docs/                     PRD, glossário, decisões (adr/), design/ e a v0 (prototype/)
+docs/                     PRDs, glossário, decisões (adr/), design/ e protótipos (prototype/)
 ```
 
 **Regra de dependência:** `app/` → `features/` → `domain/` + `data/`.
@@ -92,11 +100,11 @@ regras comerciais dão para testar sem simulador.
 
 ---
 
-## Decisões que o PRD manda e o código cumpre
+## Comportamento do aplicativo nativo na v6
 
 | Requisito | Onde vive |
 |---|---|
-| Toque → fala em < 150 ms | `features/prancha/useToqueNoCartao.ts` — fala antes de gravar |
+| Meta de iniciar a voz em < 150 ms | `features/prancha/useToqueNoCartao.ts` — fala antes de gravar |
 | Debounce de 300 ms no mesmo cartão | mesmo arquivo |
 | Posição do cartão nunca muda sozinha | ordem vem do banco; a grade não reordena |
 | Alvo de toque ≥ 48 dp | token `toque.minimo`, utility `min-h-toque` |
@@ -120,15 +128,14 @@ e não passa por essa tabela.
 
 ---
 
-## O que ainda não está ligado
+## Antes de publicar a v1
 
-- **Cobrança real.** A tela de assinatura funciona ponta a ponta, mas o botão
-  simula a resposta da loja. O IAP (RevenueCat ou StoreKit/Play Billing) entra na
-  v1.1, junto com restaurar compras.
-- **Conta e backup em nuvem.** O schema já separa o que é do perfil e o que é do
-  aparelho, mas não há Supabase ligado.
-- **Política de privacidade publicada.** Obrigatória antes do envio às lojas, e
-  exigida com regime reforçado por se tratar de dado de criança (LGPD art. 14).
+- **Comunicação livre.** Remover a restrição após o primeiro mês e a oferta de
+  compra simulada. Eventuais recursos pagos ficam na área do cuidador.
+- **Áudio e transferência local.** Integrar gravações aprovadas e restauração
+  por arquivo. Conta, login e nuvem ficam para uma etapa posterior.
+- **Privacidade e validação.** Concluir a página pública e as verificações em
+  aparelho, com as famílias e as fonoaudiólogas previstas na v7.
 
 ---
 

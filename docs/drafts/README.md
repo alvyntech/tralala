@@ -10,6 +10,7 @@ Number the files in reading order (`01-architecture.md`, `02-features.md`) and l
 |---|---|
 | [revisao-vocabulario.md](revisao-vocabulario.md) (pt-BR) | The 27 starting words, and the form for the review by two speech therapists, plus the new wording of the caregiver history screens. The three newest words are in the app as **Proposed** |
 | [validacao-de-som.md](validacao-de-som.md) (pt-BR) | How to test sound and response time on real devices, with a blank results table |
+| [versoes-de-teste.md](versoes-de-teste.md) (pt-BR) | How to build and send test versions to TestFlight and Google Play, and how to check that an update keeps the data |
 
 ## Status labels
 

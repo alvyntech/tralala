@@ -149,6 +149,8 @@ e não passa por essa tabela.
   e testar a cópia completa entre dois aparelhos, inclusive de Android para iPhone.
   A v1 não tem conta, login, nuvem nem compra. Qualquer uma delas depende de uma
   decisão posterior (PRD v7 §2).
+- **Versão instalável.** Gerar e enviar os builds de teste, pelo
+  [roteiro das lojas](docs/drafts/versoes-de-teste.md).
 - **Privacidade e validação.** Escrever a política de privacidade (a
   [página pública](site/README.md) já está no ar) e concluir as verificações em aparelho, com as
   famílias e as fonoaudiólogas previstas na v7.

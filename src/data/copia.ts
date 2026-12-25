@@ -153,6 +153,8 @@ export async function criarCopia(origem: OrigemDaCopia): Promise<CopiaPronta> {
     return { uri: arquivo.uri, midiasAusentes: ausentes };
   } catch (erro) {
     limparCopiasTemporarias();
+    // A recusa manda baixar o arquivo de novo, e aqui o adulto não baixou nada.
+    if (erro instanceof Recusa && erro.motivo === 'danificada') throw new Error(erro.message);
     throw erro;
   }
 }

@@ -552,6 +552,14 @@ describe('arquivo temporário', () => {
     await expect(prepararCopia(CELULAR)).rejects.toThrow('sem-espaco');
   });
 
+  it('dado quebrado ao guardar não manda o adulto baixar o arquivo de novo', async () => {
+    db.run(sql`DELETE FROM pranchas WHERE perfil_id = ${bento}`);
+    const erro = await prepararCopia(CELULAR).catch((e: unknown) => e);
+    expect(erro).toBeInstanceOf(Error);
+    expect(explicarFalha(erro)).toBe('Não deu certo. Tente de novo.');
+    expect(copias()).toEqual([]);
+  });
+
   it('o arquivo de outro app, no Android, é lido e nunca apagado', async () => {
     const deFora = porArquivo('content://com.android.providers/document/12', await exportar());
     await abrirCopia(deFora, CELULAR);

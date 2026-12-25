@@ -31,8 +31,6 @@ export default function TelaDoCuidador() {
   const resumos = useResumos();
   const voz = diagnosticoDeVoz();
 
-  const conquistados = resumos.usoPorCartao.filter((uso) => uso.livreParaSempre).length;
-
   return (
     <Pagina>
       {voz.carregado && !voz.temPortugues ? (
@@ -80,11 +78,7 @@ export default function TelaDoCuidador() {
           <LinhaDeLista
             primeira
             titulo="Uso por cartão"
-            apoio={
-              conquistados > 0
-                ? `${conquistados} ${conquistados === 1 ? 'cartão já é livre' : 'cartões já são livres'} para sempre`
-                : 'Toques, dias distintos e o que já ficou livre'
-            }
+            apoio="Toques e dias de uso"
             onPress={() => router.push('/cuidador/uso')}
           />
           <LinhaDeLista
@@ -138,7 +132,7 @@ export default function TelaDoCuidador() {
             <>
               <Texto tom="apoio" className="mt-3">
                 O Tralalá custa R$ {PRECO_MENSAL},00 por mês para se manter de pé.
-                Nada que a criança já usa desaparece se você não assinar.
+                Todos os cartões falam sempre, com ou sem assinatura.
               </Texto>
               <BotaoAcao
                 intencao="principal"

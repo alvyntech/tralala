@@ -1,9 +1,8 @@
 /**
  * Registro de uso — RF20 a RF23.
  *
- * "Exige instrumentação desde o começo" (§6.2): sem histórico não há regra de
- * vocabulário conquistado. Por isso o registro grava antes de qualquer outra
- * coisa e nunca é apagado por um downgrade.
+ * O registro só informa o cuidador. Ele não decide se um cartão fala (PRD v7,
+ * RF05) e só é apagado quando o cuidador pede.
  *
  * `registrarToque` roda no caminho crítico do toque → fala. É `INSERT ... ON
  * CONFLICT DO UPDATE` síncrono numa tabela com chave primária composta: uma
@@ -14,7 +13,6 @@ import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 
 import { db } from '../db/client';
 import { cartoes, frasesDiarias, pranchas, usoDiario } from '../db/schema';
-import { conquistado } from '@/domain/acesso';
 import { hoje, ultimosDias } from '@/lib/datas';
 import type { Conceito, DataISO, UsoDoCartao } from '@/domain/tipos';
 import type { ToquesAgregados } from '@/domain/resumo';
@@ -42,21 +40,6 @@ export function registrarFraseMontada(perfilId: string, data: DataISO = hoje()):
       set: { frases: sql`${frasesDiarias.frases} + 1` },
     })
     .run();
-}
-
-/** Dias DISTINTOS de uso por conceito — entrada direta da regra da §6.2. */
-export function diasDeUsoPorConceito(perfilId: string): Map<Conceito, number> {
-  const linhas = db
-    .select({
-      conceito: usoDiario.conceito,
-      dias: sql<number>`count(distinct ${usoDiario.data})`,
-    })
-    .from(usoDiario)
-    .where(eq(usoDiario.perfilId, perfilId))
-    .groupBy(usoDiario.conceito)
-    .all();
-
-  return new Map(linhas.map((linha) => [linha.conceito, Number(linha.dias)]));
 }
 
 /** Rótulo atual de cada conceito, para os resumos não mostrarem slug cru. */
@@ -145,16 +128,12 @@ export function usoPorCartao(perfilId: string): UsoDoCartao[] {
     .groupBy(usoDiario.conceito)
     .orderBy(desc(sql`sum(${usoDiario.toques})`))
     .all()
-    .map((linha) => {
-      const diasDistintos = Number(linha.dias);
-      return {
-        conceito: linha.conceito,
-        rotulo: rotulos.get(linha.conceito) ?? linha.conceito,
-        toques: Number(linha.toques),
-        diasDistintos,
-        livreParaSempre: conquistado(diasDistintos),
-      };
-    });
+    .map((linha) => ({
+      conceito: linha.conceito,
+      rotulo: rotulos.get(linha.conceito) ?? linha.conceito,
+      toques: Number(linha.toques),
+      diasDistintos: Number(linha.dias),
+    }));
 }
 
 /** Linhas cruas para o CSV (RF23). */
@@ -181,7 +160,6 @@ export function usoTotalCompleto(perfilId: string): LinhaDeUsoTotal[] {
     rotulo: uso.rotulo,
     toques: uso.toques,
     diasDistintos: uso.diasDistintos,
-    livreParaSempre: uso.livreParaSempre,
   }));
 }
 
@@ -198,8 +176,8 @@ export function frasesPorDiaCompleto(perfilId: string): { data: DataISO; frases:
 /**
  * Apaga o registro de uso do perfil.
  *
- * Consequência que precisa ser dita na tela antes de confirmar: isto zera os
- * dias distintos, e com eles o vocabulário já conquistado.
+ * A tela precisa dizer antes de confirmar: toques, dias distintos e frases se
+ * perdem, sem volta. Os cartões não mudam.
  */
 export function apagarRegistro(perfilId: string): void {
   db.transaction((tx) => {

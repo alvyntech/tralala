@@ -3,7 +3,7 @@
  *
  * Estado global aqui é como uma variável do Figma: muda em um lugar e todas as
  * telas acompanham. Só entra o que mais de uma tela precisa — prancha aberta,
- * ajustes, plano e dias de uso.
+ * ajustes e plano.
  *
  * O banco continua sendo a fonte de verdade. Este store é um espelho em
  * memória, para o render não precisar consultar o SQLite a cada frame.
@@ -18,12 +18,9 @@ import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import * as planoRepo from '@/data/repositorios/plano.repo';
 import * as usoRepo from '@/data/repositorios/uso.repo';
 import { prepararPrimeiraAbertura } from '@/data/seed';
-import { avaliarAcesso } from '@/domain/acesso';
 import { situacaoDoPlano } from '@/domain/plano';
 import type {
-  AcessoAoCartao,
   Ajustes,
-  Cartao,
   Conceito,
   Perfil,
   Prancha,
@@ -39,12 +36,6 @@ interface EstadoDoApp {
   readonly pranchas: readonly Prancha[];
   readonly ajustes: Ajustes;
   readonly plano: SituacaoDoPlano;
-  /** Dias distintos de uso por conceito — entrada da regra da §6.2. */
-  readonly diasDeUso: ReadonlyMap<Conceito, number>;
-  /** Conceitos já tocados hoje, para saber quando um dia novo é contado. */
-  readonly tocadosHoje: ReadonlySet<Conceito>;
-  /** Dia de referência do `tocadosHoje`; vira à meia-noite. */
-  readonly diaCorrente: string;
 
   iniciar: () => void;
   recarregarPranchas: () => void;
@@ -55,7 +46,6 @@ interface EstadoDoApp {
   /** Registra o toque. Chamado DEPOIS de falar — nunca antes. */
   contabilizarToque: (conceito: Conceito) => void;
   contabilizarFrase: () => void;
-  acessoDoCartao: (cartao: Cartao) => AcessoAoCartao;
 }
 
 function carregarTudo(perfilId: string) {
@@ -66,7 +56,6 @@ function carregarTudo(perfilId: string) {
     pranchas: pranchaRepo.listarPranchas(perfilId),
     ajustes: ajustesRepo.lerAjustes(perfilId),
     plano: situacaoDoPlano(planoRepo.lerPlano()),
-    diasDeUso: usoRepo.diasDeUsoPorConceito(perfilId),
   };
 }
 
@@ -78,13 +67,10 @@ export const useApp = create<EstadoDoApp>((set, get) => ({
   pranchas: [],
   ajustes: AJUSTES_PADRAO,
   plano: { tipo: 'periodo-gratuito', terminaEm: hoje(), diasRestantes: 30 },
-  diasDeUso: new Map(),
-  tocadosHoje: new Set(),
-  diaCorrente: hoje(),
 
   iniciar: () => {
     const perfilId = prepararPrimeiraAbertura();
-    set({ ...carregarTudo(perfilId), pronto: true, diaCorrente: hoje() });
+    set({ ...carregarTudo(perfilId), pronto: true });
   },
 
   recarregarPranchas: () => {
@@ -109,43 +95,15 @@ export const useApp = create<EstadoDoApp>((set, get) => ({
   trocarPerfil: (perfilId) => {
     perfilRepo.definirPerfilAtivo(perfilId);
     ajustesRepo.garantirAjustes(perfilId);
-    set({ ...carregarTudo(perfilId), tocadosHoje: new Set(), diaCorrente: hoje() });
+    set(carregarTudo(perfilId));
   },
 
   contabilizarToque: (conceito) => {
-    const { perfilId, diaCorrente, tocadosHoje, diasDeUso } = get();
-    const dia = hoje();
-
-    usoRepo.registrarToque(perfilId, conceito, dia);
-
-    // Virou o dia: o conjunto de "já tocados hoje" recomeça.
-    if (dia !== diaCorrente) {
-      set({
-        diaCorrente: dia,
-        tocadosHoje: new Set([conceito]),
-        diasDeUso: new Map(diasDeUso).set(conceito, (diasDeUso.get(conceito) ?? 0) + 1),
-      });
-      return;
-    }
-
-    // Toque repetido no mesmo dia não muda nada do que a tela mostra.
-    if (tocadosHoje.has(conceito)) return;
-
-    // Primeiro toque do conceito hoje: é um dia distinto a mais. É aqui, e só
-    // aqui, que um cartão pode passar a ser livre para sempre.
-    set({
-      tocadosHoje: new Set(tocadosHoje).add(conceito),
-      diasDeUso: new Map(diasDeUso).set(conceito, (diasDeUso.get(conceito) ?? 0) + 1),
-    });
+    usoRepo.registrarToque(get().perfilId, conceito);
   },
 
   contabilizarFrase: () => {
     usoRepo.registrarFraseMontada(get().perfilId);
-  },
-
-  acessoDoCartao: (cartao) => {
-    const { plano, diasDeUso } = get();
-    return avaliarAcesso(cartao, { plano, diasDeUsoPorConceito: diasDeUso });
   },
 }));
 

@@ -1,49 +1,32 @@
 /**
- * Uso por cartão — RF20 e a leitura da regra da §6.2.
+ * Uso por cartão — RF20.
  *
- * A coluna que importa é "dias", não "toques": criança pequena toca 20 vezes
- * seguidas por exploração, e contagem bruta desbloquearia o catálogo inteiro na
- * primeira semana. Dias separados distinguem "descobriu o botão" de "usa para
- * pedir" — e a tela precisa deixar isso claro, senão o cuidador acha que é bug.
+ * "Dias" fica ao lado de "toques" porque criança pequena toca 20 vezes seguidas
+ * por exploração: dias separados distinguem "descobriu o botão" de "usa para
+ * pedir". É informação para o adulto. Nada aqui avalia a criança nem muda o que
+ * o cartão faz.
  */
 
 import { View } from 'react-native';
 
 import {
   EstadoVazio,
-  Etiqueta,
   Secao,
   Superficie,
   Texto,
 } from '@/design-system/components';
-import { DIAS_PARA_CONQUISTAR, diasParaConquistar } from '@/domain/acesso';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { useResumos } from '@/features/cuidador/useResumos';
 
 export default function TelaDeUso() {
   const { usoPorCartao } = useResumos();
-  const conquistados = usoPorCartao.filter((uso) => uso.livreParaSempre);
 
   return (
     <Pagina>
       <Secao
-        titulo="Como um cartão fica livre"
-        descricao={`Um cartão usado em ${DIAS_PARA_CONQUISTAR} dias diferentes fica livre para sempre, mesmo sem assinatura. Toque repetido no mesmo dia conta uma vez só.`}
+        titulo="Desde o início"
+        descricao="Vários toques no mesmo dia contam como um dia só. É só um registro: todo cartão fala sempre."
       >
-        <Superficie destaque="sucesso">
-          <Texto tom="corpo">
-            {conquistados.length === 0
-              ? 'Nenhum cartão conquistado ainda. Cada dia novo de uso conta.'
-              : `${conquistados.length} ${
-                  conquistados.length === 1
-                    ? 'cartão já é livre para sempre'
-                    : 'cartões já são livres para sempre'
-                }. Nada disso desaparece se você não assinar.`}
-          </Texto>
-        </Superficie>
-      </Secao>
-
-      <Secao titulo="Desde o início">
         {usoPorCartao.length === 0 ? (
           <EstadoVazio
             titulo="Nenhum toque registrado ainda"
@@ -61,40 +44,26 @@ export default function TelaDeUso() {
               <Texto tom="secao" className="w-10 text-right">
                 Dias
               </Texto>
-              <View className="w-20" />
             </View>
 
-            {usoPorCartao.map((uso, indice) => {
-              const faltam = diasParaConquistar(uso.diasDistintos);
-
-              return (
-                <View
-                  key={uso.conceito}
-                  className={`min-h-toque flex-row items-center gap-3 px-4 py-2.5 ${
-                    indice === 0 ? '' : 'border-t border-linha-fraca'
-                  }`}
-                >
-                  <Texto tom="corpo" numberOfLines={2} className="flex-1 text-sm">
-                    {uso.rotulo}
-                  </Texto>
-                  <Texto tom="corpo" className="w-14 text-right text-sm tabular-nums">
-                    {uso.toques}
-                  </Texto>
-                  <Texto tom="corpo" className="w-10 text-right text-sm tabular-nums">
-                    {uso.diasDistintos}
-                  </Texto>
-                  <View className="w-20 items-end">
-                    {uso.livreParaSempre ? (
-                      <Etiqueta intencao="sucesso">livre</Etiqueta>
-                    ) : (
-                      <Texto tom="legenda" cor="tenue">
-                        {faltam === 1 ? 'falta 1 dia' : `faltam ${faltam} dias`}
-                      </Texto>
-                    )}
-                  </View>
-                </View>
-              );
-            })}
+            {usoPorCartao.map((uso, indice) => (
+              <View
+                key={uso.conceito}
+                className={`min-h-toque flex-row items-center gap-3 px-4 py-2.5 ${
+                  indice === 0 ? '' : 'border-t border-linha-fraca'
+                }`}
+              >
+                <Texto tom="corpo" numberOfLines={2} className="flex-1 text-sm">
+                  {uso.rotulo}
+                </Texto>
+                <Texto tom="corpo" className="w-14 text-right text-sm tabular-nums">
+                  {uso.toques}
+                </Texto>
+                <Texto tom="corpo" className="w-10 text-right text-sm tabular-nums">
+                  {uso.diasDistintos}
+                </Texto>
+              </View>
+            ))}
           </Superficie>
         )}
       </Secao>

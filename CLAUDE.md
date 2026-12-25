@@ -20,10 +20,11 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
    qualquer escrita no banco. Meta do PRD §9: começar a voz em < 150 ms.
 2. **Posição do cartão é sagrada.** A ordem vem do banco. Nenhum componente
    reordena, filtra por relevância ou "melhora" a disposição.
-3. **Registro por dia, nunca só total.** A regra do vocabulário conquistado
-   (§7.2) conta dias distintos. `uso_diario` tem PK `(perfil, conceito, dia)`.
-   **Conceito é chave**: nunca renomeie nem apague um conceito — isso apaga
-   palavras que a criança já conquistou (PRD §14.5).
+3. **Registro por dia, nunca só total.** `uso_diario` tem PK
+   `(perfil, conceito, dia)` e só informa o cuidador: nunca decide se um cartão
+   fala. Todo cartão fala sempre, em qualquer plano (PRD v7, RF05).
+   **Conceito é chave**: nunca renomeie nem apague um conceito — isso solta o
+   histórico e o desenho da palavra que a criança já usa (PRD v7 §6).
 4. **Nenhuma tela de venda no modo criança** (MO7). Assinatura só existe dentro
    de `app/cuidador/`, atrás da barreira parental.
 5. **Nada sai do aparelho sozinho** (RF24). Sem analytics, sem SDK de marketing.
@@ -88,7 +89,7 @@ toca em nenhuma prancha.
 ## Verificar antes de dar por pronto
 
 ```bash
-npm run typecheck && npm run lint && npx expo export --platform ios --output-dir /tmp/tralala-check
+npm run typecheck && npm run lint && npm test && npx expo export --platform ios --output-dir /tmp/tralala-check
 ```
 
 Bundle que compila não prova que a voz sai: TTS não funciona no simulador do iOS.

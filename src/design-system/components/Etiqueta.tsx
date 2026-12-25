@@ -1,5 +1,5 @@
 /**
- * Etiqueta curta de estado: "livre", "faltam 2 dias", "plano completo".
+ * Etiqueta curta de estado: "em uso", "pendente", "6 cartões".
  *
  * Sempre acompanhada de texto, nunca só de cor — daltonismo é comum entre os
  * cuidadores tanto quanto entre qualquer outro público.

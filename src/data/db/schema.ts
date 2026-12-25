@@ -55,18 +55,18 @@ export const cartoes = sqliteTable(
     vozUri: text('voz_uri'),
     ordem: integer('ordem').notNull().default(0),
     oculto: integer('oculto', { mode: 'boolean' }).notNull().default(false),
-    /** Necessidade básica de MO3: nunca bloqueada. */
+    /** Necessidade básica. Herdada da v6; não decide se o cartão fala. */
     basico: integer('basico', { mode: 'boolean' }).notNull().default(false),
-    /** Criado pela família (RF07). Sobrevive a downgrade (MO8). */
+    /** Criado pela família (RF07). */
     personalizado: integer('personalizado', { mode: 'boolean' }).notNull().default(false),
   },
   (tabela) => [index('idx_cartoes_prancha').on(tabela.pranchaId, tabela.ordem)],
 );
 
 /**
- * Toques por cartão POR DIA (RF20). É a tabela que sustenta a regra do
- * vocabulário conquistado — contagem bruta não serviria, por isso a chave
- * primária é (perfil, conceito, dia).
+ * Toques por cartão POR DIA (RF20). Guarda o histórico em dias distintos, que
+ * um total não reconstrói — por isso a chave primária é (perfil, conceito, dia).
+ * É só registro: não libera nem bloqueia cartão (PRD v7 §6).
  */
 export const usoDiario = sqliteTable(
   'uso_diario',

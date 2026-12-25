@@ -39,7 +39,10 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 > Os 27 cartões originais falam com áudio embarcado ([origem e licença](assets/voz/README.md)).
 > Cartões novos sem gravação usam o motor nativo do aparelho. **No simulador do iOS
 > essa voz costuma não sair** — teste num aparelho de verdade, com voz em português
-> instalada. O modo cuidador avisa quando não encontra voz em pt-BR.
+> instalada. O modo cuidador avisa quando não encontra voz em pt-BR e quando um
+> cartão fica mudo. O app não consegue ler o volume do aparelho: com o volume no zero,
+> nada avisa, e por isso o teste de som está sempre no painel. Roteiro para testar em
+> aparelho: [validação de som](docs/drafts/validacao-de-som.md).
 
 ---
 
@@ -51,7 +54,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | Rotas | Expo Router 6 | Cada arquivo em `app/` é uma tela |
 | UI | gluestack-ui v5 + NativeWind v5 + Tailwind v4 | Componentes copy-paste, tokens em CSS |
 | Banco | expo-sqlite + Drizzle ORM | Local-first, como o PRD §8 pede |
-| Estado | Zustand | Dois stores pequenos, sem boilerplate |
+| Estado | Zustand | Três stores pequenos, sem boilerplate |
 | Animação | Reanimated 4 | Micro-feedback curto, nunca decorativo |
 | Voz | expo-audio (áudio embarcado e gravação) + expo-speech (TTS) | Offline, sem custo por uso |
 | Desenho | react-native-svg | As 27 ilustrações são componentes, não arquivos |
@@ -86,7 +89,7 @@ src/
     frase/                Tira de frase
     fala/                 Serviço de voz
     cuidador/             Barreira parental, mídia, exportação
-  stores/                 Zustand (app e frase)
+  stores/                 Zustand (app, frase e som)
   lib/                    Datas, ids, movimento reduzido
 
 components/ui/            gluestack-ui (copy-paste da biblioteca)

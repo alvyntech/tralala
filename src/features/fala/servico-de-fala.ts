@@ -38,6 +38,7 @@ import {
   type CartaoFalado,
   type FonteDaVoz,
 } from '@/domain/voz';
+import { useSom } from '@/stores/som.store';
 import { AUDIO_POR_CONCEITO } from './audios-embarcados';
 import { criarSequencia, type Sinal } from './sequencia';
 
@@ -56,9 +57,13 @@ const ESPERA_DO_AUDIO_MS = 2000;
 const ESPERA_DO_SISTEMA_MS = 4000;
 const ESPERA_POR_LETRA_MS = 200;
 
+/**
+ * Quanto esperar pela lista de vozes. Num Android sem motor de voz ela nunca
+ * chega, e o adulto ficaria sem saber que falta a voz.
+ */
+const ESPERA_DA_LISTA_DE_VOZES_MS = 5000;
+
 let vozEscolhida: string | undefined;
-let vozesCarregadas = false;
-let temVozEmPortugues = false;
 
 /** Reprodutor único, para os áudios embarcados e as gravações da família. */
 let reprodutor: AudioPlayer | null = null;
@@ -97,16 +102,23 @@ export async function prepararFala(): Promise<void> {
 
   prepararAudiosEmbarcados();
 
+  const { definirSemVozEmPortugues } = useSom.getState();
+  const semResposta = setTimeout(
+    () => definirSemVozEmPortugues(true),
+    ESPERA_DA_LISTA_DE_VOZES_MS,
+  );
+
   try {
     const vozes = await Speech.getAvailableVoicesAsync();
     const emPtBr = vozes.find((voz) => /^pt[-_]BR$/i.test(voz.language));
     const emPt = vozes.find((voz) => /^pt/i.test(voz.language));
     vozEscolhida = (emPtBr ?? emPt)?.identifier;
-    temVozEmPortugues = Boolean(emPtBr ?? emPt);
+    // Vale também para a lista que chega atrasada: ela corrige o aviso.
+    definirSemVozEmPortugues(!(emPtBr ?? emPt));
   } catch {
-    temVozEmPortugues = false;
+    definirSemVozEmPortugues(true);
   } finally {
-    vozesCarregadas = true;
+    clearTimeout(semResposta);
   }
 }
 
@@ -165,14 +177,6 @@ function aoMudarOAudio(player: AudioPlayer, situacao: AudioStatus): void {
   if (!avisoAtrasado) avisarDoReprodutor('fim');
 }
 
-/**
- * Se o aparelho tem voz em português instalada. Quando não tem, o modo cuidador
- * avisa — mudo sem explicação é o pior estado possível para este app.
- */
-export function diagnosticoDeVoz(): { carregado: boolean; temPortugues: boolean } {
-  return { carregado: vozesCarregadas, temPortugues: temVozEmPortugues };
-}
-
 /** Fala o cartão pela primeira fonte de voz que funcionar. */
 export function falarCartao(cartao: CartaoFalado, opcoes: OpcoesDeFala): void {
   falarFrase([cartao], opcoes);
@@ -181,11 +185,15 @@ export function falarCartao(cartao: CartaoFalado, opcoes: OpcoesDeFala): void {
 /**
  * Fala os cartões na ordem, cada um com a mesma voz que tem sozinho (RF02).
  * Chamar de novo recomeça do primeiro.
+ *
+ * Cartão que fica mudo vai para o `som.store`, que avisa o adulto. O app só sabe
+ * que o som foi pedido e começou: com o volume no zero, para ele está tudo bem.
  */
 export function falarFrase(cartoes: readonly CartaoFalado[], opcoes: OpcoesDeFala): void {
   sequencia.tocar(
     cartoes.map((cartao) => fontesDaVoz(cartao)),
     (fonte, avisar) => tocarFonte(fonte, opcoes, avisar),
+    (item, tocou) => useSom.getState().contarFala(cartoes[item]!, tocou),
   );
 }
 

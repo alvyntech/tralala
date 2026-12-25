@@ -312,6 +312,7 @@ export default function TelaDeCartao() {
         onPress={() =>
           falarCartao(
             {
+              id: cartaoExistente?.id,
               conceito: cartaoExistente?.conceito ?? '',
               rotulo: rotulo.trim(),
               personalizado: cartaoExistente?.personalizado ?? true,

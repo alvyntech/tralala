@@ -16,6 +16,7 @@ import {
   Texto,
 } from '@/design-system/components';
 import * as usoRepo from '@/data/repositorios/uso.repo';
+import { BACKUP_DO_APARELHO } from '@/domain/sobre';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 import { exportarCsv, montarCsvDoPerfil } from '@/features/cuidador/exportar';
 import { useResumos } from '@/features/cuidador/useResumos';
@@ -91,9 +92,8 @@ export default function TelaDeRegistro() {
       <Secao titulo="Privacidade">
         <Superficie destaque="resumo">
           <Texto tom="apoio">
-            O registro fica só neste aparelho. Ele sai daqui quando você exporta e escolhe
-            para onde mandar — nunca sozinho. O Tralalá não usa nenhum rastreamento de
-            terceiros.
+            O Tralalá não envia o registro para ninguém: quem copia, exporta e escolhe
+            para onde mandar é você. {BACKUP_DO_APARELHO}
           </Texto>
         </Superficie>
       </Secao>

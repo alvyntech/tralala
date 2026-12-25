@@ -13,7 +13,8 @@ No GitHub, clique em **Download raw file** e abra o HTML no navegador. Para edit
 use [index.html](docs/prototype/index.html) com a pasta completa. A v7 demonstra
 fala sem restrição de plano, cópia local e impressão A4. No app Expo,
 nenhum cartão é bloqueado. A [comparação por requisito](docs/prd-tralala-v7.md#9-o-que-já-existe-e-o-que-falta)
-mostra o que falta implementar.
+retrata o app no ponto de partida da v7, e não o de hoje. O que ainda falta está em
+[Antes de publicar a v1](#antes-de-publicar-a-v1) e nas issues.
 
 ---
 
@@ -119,7 +120,7 @@ regras dão para testar sem simulador.
 | Todo cartão fala sempre (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta o uso. Se o adulto desligar a voz ao tocar, o cartão fala pela frase |
 | Nenhuma tela conta toques (v7) | os resumos dizem palavras e dias; as contagens saem só no CSV, em `domain/csv.ts` |
 | Nenhuma tela de venda (v7) | a v1 não tem compra; gravar voz e criar perfis é livre |
-| Sem animação longa | nada passa de 240 ms; `lib/movimento.ts` desliga tudo |
+| Sem animação longa | nada passa de 240 ms; `lib/movimento.ts` desliga tudo. A exceção é a abertura: até 1,2 s, sai ao toque e só segue o movimento reduzido do sistema, porque roda antes de o banco abrir |
 | Nada sai do aparelho sozinho | export só pela folha de compartilhamento |
 | Área do cuidador só depois da barreira, até por link | `app/cuidador/_layout.tsx`; a regra está em `domain/porta-do-cuidador.ts` |
 

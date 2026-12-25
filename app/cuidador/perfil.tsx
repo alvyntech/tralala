@@ -24,14 +24,20 @@ import {
 import * as perfilRepo from '@/data/repositorios/perfil.repo';
 import { criarPerfilComCatalogo } from '@/data/seed';
 import { Pagina } from '@/features/cuidador/components/Pagina';
+import { pararFala } from '@/features/fala/servico-de-fala';
 import { useApp } from '@/stores/app.store';
+
+/** A voz de uma criança não continua falando no perfil da outra. */
+function trocarPerfil(perfilId: string): void {
+  pararFala();
+  useApp.getState().trocarPerfil(perfilId);
+}
 
 export default function TelaDePerfil() {
   const perfil = useApp((estado) => estado.perfil);
   const perfilId = useApp((estado) => estado.perfilId);
   const perfis = useApp((estado) => estado.perfis);
   const recarregarPerfis = useApp((estado) => estado.recarregarPerfis);
-  const trocarPerfil = useApp((estado) => estado.trocarPerfil);
 
   const [nome, setNome] = useState(perfil?.nome ?? '');
   const [nomeNovo, setNomeNovo] = useState('');
@@ -55,7 +61,7 @@ export default function TelaDePerfil() {
     const novoPerfilId = criarPerfilComCatalogo(texto);
     setNomeNovo('');
     trocarPerfil(novoPerfilId);
-  }, [nomeNovo, trocarPerfil]);
+  }, [nomeNovo]);
 
   const apagar = useCallback(
     (id: string, nomeDoPerfil: string) => {
@@ -76,7 +82,7 @@ export default function TelaDePerfil() {
         ],
       );
     },
-    [trocarPerfil],
+    [],
   );
 
   return (

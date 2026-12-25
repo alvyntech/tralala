@@ -16,6 +16,9 @@
  * 4. A sessão de áudio fica aberta. Além de poupar a reabertura a cada toque, no
  *    iOS pausar o player com a sessão automática a fecha 100 ms depois, e isso
  *    cortaria a voz do sistema que acabou de começar.
+ *
+ * O cartão e a frase saem pela mesma `sequencia`, que decide a ordem e a
+ * interrupção. Aqui fica só o contato com os dois motores de som.
  */
 
 import { Asset } from 'expo-asset';
@@ -24,6 +27,7 @@ import {
   setAudioModeAsync,
   setIsAudioActiveAsync,
   type AudioPlayer,
+  type AudioStatus,
 } from 'expo-audio';
 import * as Speech from 'expo-speech';
 
@@ -35,8 +39,22 @@ import {
   type FonteDaVoz,
 } from '@/domain/voz';
 import { AUDIO_POR_CONCEITO } from './audios-embarcados';
+import { criarSequencia, type Sinal } from './sequencia';
 
 const IDIOMA = 'pt-BR';
+
+/**
+ * Quanto esperar por um sinal do reprodutor. Tocando, ele avisa a cada 500 ms; no
+ * iOS, um arquivo que não abre nunca avisa nada.
+ */
+const ESPERA_DO_AUDIO_MS = 2000;
+
+/**
+ * A voz do sistema pode demorar a acordar no primeiro uso, e alguns motores só
+ * avisam o começo e o fim. Por isso a espera é longa e cresce com o texto.
+ */
+const ESPERA_DO_SISTEMA_MS = 4000;
+const ESPERA_POR_LETRA_MS = 200;
 
 let vozEscolhida: string | undefined;
 let vozesCarregadas = false;
@@ -44,6 +62,13 @@ let temVozEmPortugues = false;
 
 /** Reprodutor único, para os áudios embarcados e as gravações da família. */
 let reprodutor: AudioPlayer | null = null;
+
+type Avisar = (sinal: Sinal) => void;
+
+/** Quem quer saber do áudio que está no reprodutor. */
+let avisarDoReprodutor: Avisar = () => undefined;
+
+const sequencia = criarSequencia<FonteDaVoz>(calar);
 
 /** Onde está cada áudio embarcado, para o toque não precisar procurar. */
 const enderecos = new Map<Conceito, string>();
@@ -121,7 +146,23 @@ function enderecoDoAudio(conceito: Conceito): string | null {
 }
 
 function criarReprodutor(uri: string): AudioPlayer {
-  return createAudioPlayer(uri, { keepAudioSessionActive: true });
+  const novo = createAudioPlayer(uri, { keepAudioSessionActive: true });
+  novo.addListener('playbackStatusUpdate', (situacao) => aoMudarOAudio(novo, situacao));
+  return novo;
+}
+
+function aoMudarOAudio(player: AudioPlayer, situacao: AudioStatus): void {
+  if (!situacao.didJustFinish) {
+    if (situacao.playing) avisarDoReprodutor('tocando');
+    return;
+  }
+
+  // O aviso não diz de qual arquivo é, e o fim do áudio anterior pode chegar com
+  // o novo já no reprodutor. Nesse caso o player está de volta ao começo, longe
+  // de onde o aviso diz que o áudio acabou. A folga é larga porque a duração de
+  // um MP3 pode ser só uma estimativa.
+  const avisoAtrasado = player.currentTime < situacao.currentTime / 2;
+  if (!avisoAtrasado) avisarDoReprodutor('fim');
 }
 
 /**
@@ -134,54 +175,81 @@ export function diagnosticoDeVoz(): { carregado: boolean; temPortugues: boolean 
 
 /** Fala o cartão pela primeira fonte de voz que funcionar. */
 export function falarCartao(cartao: CartaoFalado, opcoes: OpcoesDeFala): void {
-  fontesDaVoz(cartao).some((fonte) => falarPelaFonte(fonte, opcoes));
+  falarFrase([cartao], opcoes);
 }
 
-/** Devolve `false` se a fonte falhou na hora. */
-function falarPelaFonte(fonte: FonteDaVoz, opcoes: OpcoesDeFala): boolean {
+/**
+ * Fala os cartões na ordem, cada um com a mesma voz que tem sozinho (RF02).
+ * Chamar de novo recomeça do primeiro.
+ */
+export function falarFrase(cartoes: readonly CartaoFalado[], opcoes: OpcoesDeFala): void {
+  sequencia.tocar(
+    cartoes.map((cartao) => fontesDaVoz(cartao)),
+    (fonte, avisar) => tocarFonte(fonte, opcoes, avisar),
+  );
+}
+
+/** Reproduz só a gravação da família (RF09), sem outra voz no lugar se falhar. */
+export function reproduzirGravacao(uri: string): void {
+  sequencia.tocar([[{ tipo: 'gravada', uri }]], (_, avisar) => tocarAudio(uri, 1, avisar));
+}
+
+/**
+ * Cala tudo, inclusive o que falta da frase. Todo som novo também cala o
+ * anterior, em vez de enfileirar ou tocar junto. Uma criança que toca cinco
+ * cartões quer o quinto, não uma fila.
+ */
+export function pararFala(): void {
+  sequencia.parar();
+}
+
+/** Devolve quanto esperar por um sinal, ou `null` se a fonte falhou na hora. */
+function tocarFonte(fonte: FonteDaVoz, opcoes: OpcoesDeFala, avisar: Avisar): number | null {
   switch (fonte.tipo) {
     case 'gravada':
-      return reproduzirGravacao(fonte.uri);
+      // Sempre no ritmo em que foi gravada.
+      return tocarAudio(fonte.uri, 1, avisar);
     case 'embarcada':
-      return reproduzirEmbarcado(fonte.conceito, opcoes.velocidade);
+      return tocarEmbarcado(fonte.conceito, opcoes.velocidade, avisar);
     case 'sistema':
-      falar(fonte.texto, opcoes);
-      return true;
+      return falarPeloSistema(fonte.texto, opcoes, avisar);
   }
 }
 
 /** Fala um texto pelo motor nativo, offline e sem custo por uso (RF10). */
-export function falar(texto: string, opcoes: OpcoesDeFala): void {
-  if (texto.trim().length === 0) return;
+function falarPeloSistema(texto: string, opcoes: OpcoesDeFala, avisar: Avisar): number | null {
+  if (texto.trim().length === 0) return null;
 
-  pararFala();
-  Speech.speak(texto, {
-    language: IDIOMA,
-    voice: vozEscolhida,
-    rate: opcoes.velocidade,
-    pitch: opcoes.tom,
-  });
-}
-
-/**
- * Reproduz o áudio gravado pela família (RF09), sempre como foi gravado. Devolve
- * `false` se o reprodutor recusou o arquivo na hora.
- */
-export function reproduzirGravacao(uri: string): boolean {
-  return tocar(uri, 1);
-}
-
-function reproduzirEmbarcado(conceito: Conceito, velocidade: number): boolean {
   try {
-    const endereco = enderecoDoAudio(conceito);
-    return endereco !== null && tocar(endereco, ritmoDoAudioEmbarcado(velocidade));
+    Speech.speak(texto, {
+      language: IDIOMA,
+      voice: vozEscolhida,
+      rate: opcoes.velocidade,
+      pitch: opcoes.tom,
+      onStart: () => avisar('tocando'),
+      onBoundary: () => avisar('tocando'),
+      onDone: () => avisar('fim'),
+      onStopped: () => avisar('fim'),
+      onError: () => avisar('falha'),
+    });
+    return ESPERA_DO_SISTEMA_MS + (texto.length * ESPERA_POR_LETRA_MS) / opcoes.velocidade;
   } catch {
-    return false;
+    return null;
   }
 }
 
-function tocar(uri: string, ritmo: number): boolean {
-  pararFala();
+function tocarEmbarcado(conceito: Conceito, velocidade: number, avisar: Avisar): number | null {
+  try {
+    const endereco = enderecoDoAudio(conceito);
+    if (endereco === null) return null;
+    return tocarAudio(endereco, ritmoDoAudioEmbarcado(velocidade), avisar);
+  } catch {
+    return null;
+  }
+}
+
+function tocarAudio(uri: string, ritmo: number, avisar: Avisar): number | null {
+  avisarDoReprodutor = avisar;
 
   try {
     if (reprodutor) reprodutor.replace(uri);
@@ -191,18 +259,13 @@ function tocar(uri: string, ritmo: number): boolean {
     // carregado, não para o player. "medium" é o algoritmo próprio para voz.
     reprodutor.setPlaybackRate(ritmo, 'medium');
     reprodutor.play();
-    return true;
+    return ESPERA_DO_AUDIO_MS;
   } catch {
-    return false;
+    return null;
   }
 }
 
-/**
- * Cala tudo. Todo som novo passa por aqui: toque novo interrompe o anterior em
- * vez de enfileirar ou tocar junto. Uma criança que toca cinco cartões quer o
- * quinto, não uma fila.
- */
-export function pararFala(): void {
+function calar(): void {
   Speech.stop();
   try {
     reprodutor?.pause();

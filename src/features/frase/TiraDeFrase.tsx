@@ -27,6 +27,7 @@ import { ESPACO_NA_FRASE, cartaoDaFrase } from './medidas';
 
 export interface TiraDeFraseProps {
   readonly aoFalarFrase: () => void;
+  readonly aoLimparFrase: () => void;
 }
 
 function Controle({
@@ -75,11 +76,10 @@ function Lixeira() {
   );
 }
 
-function TiraDeFraseBase({ aoFalarFrase }: TiraDeFraseProps) {
+function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
   const cartoes = useFrase((estado) => estado.cartoes);
   const limite = useFrase((estado) => estado.limite);
   const apagarUltimo = useFrase((estado) => estado.apagarUltimo);
-  const limpar = useFrase((estado) => estado.limpar);
   const semMovimento = useMovimentoReduzido();
   const [larguraLivre, setLarguraLivre] = useState(0);
 
@@ -92,7 +92,7 @@ function TiraDeFraseBase({ aoFalarFrase }: TiraDeFraseProps) {
     <View className="flex-row items-stretch gap-2 border-b-2 border-linha bg-card px-2">
       <Controle
         rotulo="Limpar a frase inteira"
-        onPress={limpar}
+        onPress={aoLimparFrase}
         largura="w-toque"
         desabilitado={vazia}
       >

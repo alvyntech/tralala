@@ -44,7 +44,7 @@ export const useFrase = create<EstadoDaFrase>((set, get) => ({
   limpar: () => set({ cartoes: [] }),
 }));
 
-/** Texto que o botão ▶ manda para a voz. */
+/** A frase escrita, para o leitor de tela. A voz fala cartão por cartão. */
 export function textoDaFrase(cartoes: readonly Cartao[]): string {
   return cartoes.map((cartao) => cartao.rotulo).join(' ');
 }

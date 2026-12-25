@@ -5,13 +5,14 @@
  * áudio, vibração e SQLite — vira dublê, e cada dublê anota a sua vez em `ordem`.
  */
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { CATALOGO } from '@/domain/catalogo';
 import type { Cartao, Prancha } from '@/domain/tipos';
+import { PAUSA_ENTRE_PALAVRAS_MS } from '@/features/fala/sequencia';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
-import { criarToqueNoCartao } from '../useToqueNoCartao';
+import { criarToqueNoCartao, falarFraseInteira, limparFrase } from '../useToqueNoCartao';
 
 const dubles = vi.hoisted(() => {
   const ordem: string[] = [];
@@ -24,6 +25,9 @@ const dubles = vi.hoisted(() => {
     registrarToque: vi.fn(
       (_perfilId: string, conceito: string) => void ordem.push(`grava:${conceito}`),
     ),
+    registrarFraseMontada: vi.fn(() => void ordem.push('grava:frase')),
+    avisarDoReprodutor: (_situacao: object): void => undefined,
+    pausar: vi.fn(),
     listarPranchas: vi.fn(),
   };
 });
@@ -35,7 +39,11 @@ vi.mock('expo-audio', () => ({
     return {
       replace: (nova: string) => void (dubles.fonte = nova),
       setPlaybackRate: vi.fn(),
-      pause: vi.fn(),
+      pause: dubles.pausar,
+      currentTime: 1,
+      addListener: (_evento: string, ouvinte: typeof dubles.avisarDoReprodutor) => {
+        dubles.avisarDoReprodutor = ouvinte;
+      },
       play: dubles.tocarAudio,
     };
   },
@@ -62,7 +70,10 @@ vi.mock('@/data/repositorios/perfil.repo', () => ({
 vi.mock('@/data/repositorios/prancha.repo', () => ({ listarPranchas: dubles.listarPranchas }));
 // Sem nenhuma leitura de uso no dublê: se o toque voltar a consultar o
 // histórico para decidir se fala, estes testes quebram.
-vi.mock('@/data/repositorios/uso.repo', () => ({ registrarToque: dubles.registrarToque }));
+vi.mock('@/data/repositorios/uso.repo', () => ({
+  registrarToque: dubles.registrarToque,
+  registrarFraseMontada: dubles.registrarFraseMontada,
+}));
 
 const pranchas: Prancha[] = CATALOGO.map((prancha, ordem) => ({
   id: prancha.id,
@@ -91,6 +102,7 @@ function cartaoDe(conceito: string): Cartao {
 }
 
 beforeEach(() => {
+  vi.useFakeTimers();
   vi.clearAllMocks();
   dubles.ordem.length = 0;
   dubles.tocarAudio.mockImplementation(() => void dubles.ordem.push(`audio:${dubles.fonte}`));
@@ -98,6 +110,7 @@ beforeEach(() => {
   useFrase.setState({ cartoes: [], limite: 4 });
   useApp.getState().iniciar();
 });
+afterEach(() => vi.useRealTimers());
 
 describe('todo cartão fala', () => {
   it('fala um cartão nunca usado no primeiro toque', () => {
@@ -162,4 +175,70 @@ it('ignora a repetição no mesmo cartão, mas não o toque em outro', () => {
     'audio:quero.mp3',
     'audio:quero.mp3',
   ]);
+});
+
+describe('a frase inteira', () => {
+  const montar = (...conceitos: string[]) =>
+    useFrase.setState({ cartoes: conceitos.map(cartaoDe) });
+  const terminarPalavra = () => {
+    dubles.avisarDoReprodutor({ playing: false, didJustFinish: true, currentTime: 1 });
+    vi.advanceTimersByTime(PAUSA_ENTRE_PALAVRAS_MS);
+  };
+
+  it('começa a falar antes de contabilizar e segue na ordem dos cartões', () => {
+    montar('eu', 'quero', 'agua');
+    falarFraseInteira();
+    expect(dubles.ordem).toEqual(['audio:eu.mp3', 'grava:frase']);
+
+    terminarPalavra();
+    terminarPalavra();
+    expect(dubles.ordem.slice(2)).toEqual(['audio:quero.mp3', 'audio:agua.mp3']);
+  });
+
+  it('com um cartão só, fala e não conta como frase', () => {
+    montar('agua');
+    falarFraseInteira();
+    terminarPalavra();
+
+    expect(dubles.ordem).toEqual(['audio:agua.mp3']);
+  });
+
+  it('para no toque em um cartão, mesmo com a tira cheia', () => {
+    montar('eu', 'quero', 'mais', 'agua');
+    falarFraseInteira();
+    criarToqueNoCartao()(cartaoDe('dor'));
+    terminarPalavra();
+
+    expect(dubles.ordem.filter((passo) => passo.startsWith('audio:'))).toEqual([
+      'audio:eu.mp3',
+      'audio:dor.mp3',
+    ]);
+    expect(useFrase.getState().cartoes).toHaveLength(4);
+  });
+
+  it('limpar a frase cala a voz e não deixa a próxima palavra sair', () => {
+    montar('eu', 'quero');
+    falarFraseInteira();
+    dubles.pausar.mockClear();
+    limparFrase();
+    expect(dubles.pausar).toHaveBeenCalledTimes(1);
+
+    terminarPalavra();
+    expect(dubles.ordem).toEqual(['audio:eu.mp3', 'grava:frase']);
+    expect(useFrase.getState().cartoes).toEqual([]);
+  });
+
+  it('continua escrita quando nada toca', () => {
+    dubles.tocarAudio.mockImplementation(() => {
+      throw new Error('arquivo ilegível');
+    });
+    dubles.speak.mockImplementation(() => {
+      throw new Error('sem voz');
+    });
+    montar('eu', 'quero');
+
+    expect(falarFraseInteira).not.toThrow();
+    expect(useFrase.getState().cartoes).toHaveLength(2);
+    dubles.speak.mockImplementation((texto) => void dubles.ordem.push(`fala:${texto}`));
+  });
 });

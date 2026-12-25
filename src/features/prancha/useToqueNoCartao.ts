@@ -18,7 +18,7 @@ import * as Haptics from 'expo-haptics';
 
 import { toque as tokensDeToque } from '@/design-system/tokens';
 import type { Cartao } from '@/domain/tipos';
-import { falar, falarCartao } from '@/features/fala/servico-de-fala';
+import { falarCartao, falarFrase, pararFala } from '@/features/fala/servico-de-fala';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
 
@@ -68,17 +68,23 @@ export function useToqueNoCartao(): ResultadoDoToque {
   return { aoTocarCartao, falarSomente };
 }
 
-/** Fala a frase inteira e conta como frase montada (RF21). */
+/**
+ * Fala a frase inteira e conta como frase montada (RF21). Como no toque, a voz
+ * começa antes de gravar.
+ */
 export function falarFraseInteira(): void {
   const { cartoes } = useFrase.getState();
   if (cartoes.length === 0) return;
 
   const { velocidadeVoz, tomVoz } = useApp.getState().ajustes;
-  falar(cartoes.map((cartao) => cartao.rotulo).join(' '), {
-    velocidade: velocidadeVoz,
-    tom: tomVoz,
-  });
+  falarFrase(cartoes, { velocidade: velocidadeVoz, tom: tomVoz });
 
   // Uma frase de um cartão só é o mesmo que tocar o cartão — não conta.
   if (cartoes.length > 1) useApp.getState().contabilizarFrase();
+}
+
+/** Limpa a tira e cala a frase: o que saiu da tela não pode continuar falando. */
+export function limparFrase(): void {
+  pararFala();
+  useFrase.getState().limpar();
 }

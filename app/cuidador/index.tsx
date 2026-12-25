@@ -173,6 +173,15 @@ export default function TelaDoCuidador() {
       </Secao>
 
       <TesteDeSom />
+
+      <Superficie preenchimento="nenhum" className="overflow-hidden">
+        <LinhaDeLista
+          primeira
+          titulo="Sobre o Tralalá"
+          apoio="O que ele não coleta, versão, créditos e contato"
+          onPress={() => router.push('/cuidador/sobre')}
+        />
+      </Superficie>
     </Pagina>
   );
 }

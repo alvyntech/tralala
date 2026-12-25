@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Texto } from '@/design-system/components';
@@ -29,6 +29,7 @@ import {
 import { useAltoContraste } from '@/lib/contraste';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
+import { usePorta } from '@/stores/porta.store';
 
 /** Onde a criança está. A página vale só para a prancha em que foi aberta. */
 interface Lugar {
@@ -52,7 +53,11 @@ export default function TelaDaPrancha() {
 
   const { aoTocarCartao } = useToqueNoCartao();
   const [lugar, setLugar] = useState<Lugar | null>(null);
-  const [barreiraAberta, setBarreiraAberta] = useState(false);
+  const barreiraAberta = usePorta((estado) => estado.porta === 'perguntando');
+  const avisarPorta = usePorta((estado) => estado.avisar);
+
+  // A criança está na prancha: a área do adulto volta a pedir a barreira.
+  useFocusEffect(useCallback(() => avisarPorta('chegou-a-prancha'), [avisarPorta]));
 
   useEffect(() => {
     definirLimiteDaFrase(tamanhoDaFrase);
@@ -82,13 +87,19 @@ export default function TelaDaPrancha() {
 
   const abrirCuidador = useCallback(() => {
     limparFrase();
-    setBarreiraAberta(true);
-  }, []);
+    avisarPorta('pediu-para-entrar');
+  }, [avisarPorta]);
 
   const entrarNoCuidador = useCallback(() => {
-    setBarreiraAberta(false);
+    // Conferir o PIN demora um instante. Dois toques, ou uma resposta depois do
+    // Voltar, não podem abrir a área.
+    if (usePorta.getState().porta !== 'perguntando') return;
+    // De novo aqui: quem chegou por um link não passou pelo ⚙, e o adulto pode mudar
+    // os cartões que estão na frase.
+    limparFrase();
+    avisarPorta('respondeu-a-barreira');
     router.push('/cuidador');
-  }, [router]);
+  }, [router, avisarPorta]);
 
   if (!pronto || !pranchaAtiva) {
     return <View className="flex-1 bg-papel" />;
@@ -174,7 +185,7 @@ export default function TelaDaPrancha() {
       <BarreiraParental
         aberta={barreiraAberta}
         aoLiberar={entrarNoCuidador}
-        aoFechar={() => setBarreiraAberta(false)}
+        aoFechar={() => avisarPorta('desistiu')}
       />
     </SafeAreaView>
   );

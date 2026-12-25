@@ -10,7 +10,7 @@ import { borda, espaco, toque } from '@/design-system/tokens';
 import { TABLET, formatosQueCabem, ladoMenor, type Bordas, type Tela } from '@/domain/grade';
 import type { FormatoGrade } from '@/domain/tipos';
 
-/** `TiraDeFrase`: p-2 em cima e embaixo, controle e linha. */
+/** `TiraDeFrase`: my-2 do controle, o controle e a linha. */
 const FRASE = 2 * espaco.sm + toque.confortavel + borda.controle;
 /** `BarraDePaginas`: pt-2 e botão. Conta sempre, porque um cartão a mais a abre. */
 const PAGINAS = espaco.sm + toque.confortavel;

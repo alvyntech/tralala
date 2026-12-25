@@ -26,12 +26,14 @@ python3 -m http.server 8000 --directory site
 - `npm test` confere o aviso, o contato, os links e se nada é carregado de fora.
 - Não escreva depoimento, número, data de lançamento, promessa de resultado, diagnóstico nem terapia.
 
-## O que falta para publicar
+## Publicar
 
-O workflow `.github/workflows/site.yml` publica esta pasta quando a `main` recebe mudança em `site/`, ou quando alguém o aciona à mão. Até o passo 1, ele falha.
+O site fica na máquina `alvyntech-web` (Google Cloud), junto com o alvyntech.com e atrás da Cloudflare. O servidor, o domínio e os cabeçalhos são configurados em `deploy/`, no repositório `alvyntech/site`.
 
-1. **Ligar o Pages.** No repositório, em Settings → Pages → Build and deployment, escolha **GitHub Actions**.
-2. **Criar o registro no DNS** de `alvyntech.com`: tipo `CNAME`, nome `tralala`, destino `alvyntech.github.io`.
-3. **Informar o domínio.** Em Settings → Pages → Custom domain, escreva `tralala.alvyntech.com`. Publicando por Actions, o GitHub não lê o arquivo `CNAME`: ele fica aqui como registro do endereço.
-4. Quando o certificado sair, ligue **Enforce HTTPS**.
-5. Acione o workflow à mão e abra as duas páginas. Confira também se o e-mail `tralala@alvyntech.com` recebe mensagens.
+Com `gcloud auth login` feito e a mudança commitada:
+
+```bash
+bash scripts/publicar-site.sh
+```
+
+A página diz que o site não mede visitas nem usa script. Quem garante isso é o servidor, com uma CSP sem scripts e `no-transform`, que impede a Cloudflare de injetar a medição dela. O script de publicação confere os dois.

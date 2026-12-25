@@ -116,7 +116,15 @@ export interface ToquesNoDia {
   readonly toques: number;
 }
 
-/** Consolidado de um cartão desde o início. */
+/** O que as telas mostram do registro: a palavra e os dias, sem contagem. */
+export interface PalavraNoRegistro {
+  readonly conceito: Conceito;
+  readonly rotulo: string;
+  /** Dias em que ela apareceu, do mais recente para o mais antigo. */
+  readonly dias: readonly DataISO[];
+}
+
+/** Consolidado de um cartão desde o início. As contagens só saem no CSV. */
 export interface UsoDoCartao {
   readonly conceito: Conceito;
   readonly rotulo: string;

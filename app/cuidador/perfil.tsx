@@ -1,9 +1,8 @@
 /**
  * Perfis das crianças que usam este aparelho. Qualquer família cria mais de um.
  *
- * O nome não é enfeite: ele entra nos resumos. "Pediu água 40 vezes" vira
- * "O Bento pediu água 40 vezes", e é assim que o cuidador manda para a
- * fonoaudióloga.
+ * O nome não é enfeite: ele entra nos resumos. "A criança, hoje: pediu água" vira
+ * "Bento, hoje: pediu água", e é assim que o cuidador manda para a fonoaudióloga.
  *
  * Cada perfil tem o próprio registro de uso e o próprio conjunto de cartões.
  * Apagar um leva tudo isso junto.

@@ -47,7 +47,7 @@ export default function TelaDePalavrasQueFaltaram() {
     <Pagina>
       <Secao
         titulo="Anotar agora"
-        descricao="Anote na hora, com a palavra que ela tentou pedir. É o dado que decide quais cartões entram na próxima versão."
+        descricao="Anote na hora, com a palavra que ela quis dizer. É o dado que decide quais cartões entram na próxima versão."
       >
         <Campo
           rotulo="O que ela quis pedir?"
@@ -67,7 +67,7 @@ export default function TelaDePalavrasQueFaltaram() {
         </BotaoAcao>
       </Secao>
 
-      <Secao titulo={`Anotadas (${lista.length})`}>
+      <Secao titulo="Anotadas">
         {lista.length === 0 ? (
           <EstadoVazio
             titulo="Nada anotado ainda"

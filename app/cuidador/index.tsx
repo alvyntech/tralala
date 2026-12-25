@@ -1,8 +1,9 @@
 /**
  * Hub do modo cuidador.
  *
- * O resumo de hoje vem primeiro, antes de qualquer menu: é a única informação
- * que o cuidador abre o app para ver. Acima dele só entra aviso, e só quando há.
+ * As palavras de hoje vêm primeiro, antes de qualquer menu: é o que o cuidador abre
+ * o app para ver. São palavras, e não totais: número em destaque convida a medir a
+ * criança (PRD v7 §8.2). Acima delas só entra aviso, e só quando há.
  * O de cartão mudo vem antes de todos: sem som, a criança fica sem voz.
  * Logo depois vem o cartão novo com foto, que ele costuma fazer com pressa e uma
  * mão só. O resto é navegação.
@@ -38,7 +39,7 @@ export default function TelaDoCuidador() {
   const dispensarPalavrasNovas = useApp((estado) => estado.dispensarPalavrasNovas);
   const { capacidade } = useGradeAtual();
   const aviso = avisoDePalavrasNovas(pranchas, palavrasNovas, capacidade);
-  const resumos = useResumos();
+  const { palavrasDeHoje } = useResumos();
   // Com um cartão mudo, o aviso dele já fala da voz que falta.
   const avisarFaltaDeVoz = useSom(
     (estado) => estado.semVozEmPortugues && estado.cartaoMudo === null,
@@ -91,21 +92,7 @@ export default function TelaDoCuidador() {
 
       <Secao titulo="Hoje">
         <Superficie destaque="resumo">
-          <Texto tom="corpo">{resumos.hoje.texto}</Texto>
-          <View className="mt-3 flex-row gap-6 border-t border-linha pt-3">
-            <View>
-              <Texto tom="numero">{resumos.hoje.totalDeToques}</Texto>
-              <Texto tom="legenda">toques</Texto>
-            </View>
-            <View>
-              <Texto tom="numero">{resumos.hoje.cartoesDiferentes}</Texto>
-              <Texto tom="legenda">cartões diferentes</Texto>
-            </View>
-            <View>
-              <Texto tom="numero">{resumos.hoje.frasesMontadas}</Texto>
-              <Texto tom="legenda">frases montadas</Texto>
-            </View>
-          </View>
+          <Texto tom="corpo">{palavrasDeHoje}</Texto>
         </Superficie>
         <BotaoAcao
           intencao="contorno"
@@ -143,7 +130,7 @@ export default function TelaDoCuidador() {
           <LinhaDeLista
             primeira
             titulo="Uso por cartão"
-            apoio="Toques e dias de uso"
+            apoio="Os dias em que cada palavra apareceu"
             onPress={() => router.push('/cuidador/uso')}
           />
           <LinhaDeLista

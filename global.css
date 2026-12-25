@@ -3,6 +3,9 @@
 @import "tailwindcss/utilities.css";
 @import "nativewind/theme";
 
+/* A página pública tem o próprio CSS. As classes dela não entram no app. */
+@source not "./site";
+
 /* ═══════════════════════════════════════════════════════════════════════════
    TRALALÁ — tokens de cor
    Fonte de verdade em src/design-system/tokens.ts (valores crus para SVG e

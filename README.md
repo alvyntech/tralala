@@ -35,6 +35,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | `npm run lint` | Roda o ESLint |
 | `npm test` | Roda os testes (Vitest, em Node, sem simulador) |
 | `npm run db:generate` | Gera as migrations depois de mexer no schema |
+| `npm run licencas` | Refaz a tela de licenças depois de mudar as dependências |
 
 > Os 27 cartões originais falam com áudio embarcado ([origem e licença](assets/voz/README.md)).
 > Cartões novos sem gravação usam o motor nativo do aparelho. **No simulador do iOS
@@ -54,7 +55,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | Rotas | Expo Router 6 | Cada arquivo em `app/` é uma tela |
 | UI | gluestack-ui v5 + NativeWind v5 + Tailwind v4 | Componentes copy-paste, tokens em CSS |
 | Banco | expo-sqlite + Drizzle ORM | Local-first, como o PRD §8 pede |
-| Estado | Zustand | Três stores pequenos, sem boilerplate |
+| Estado | Zustand | Quatro stores pequenos, sem boilerplate |
 | Animação | Reanimated 4 | Micro-feedback curto, nunca decorativo |
 | Voz | expo-audio (áudio embarcado e gravação) + expo-speech (TTS) | Offline, sem custo por uso |
 | Desenho | react-native-svg | As 27 ilustrações são componentes, não arquivos |
@@ -89,9 +90,10 @@ src/
     frase/                Tira de frase
     fala/                 Serviço de voz
     cuidador/             Barreira parental, mídia, exportação
-  stores/                 Zustand (app, frase e som)
+  stores/                 Zustand (app, frase, som e porta do cuidador)
   lib/                    Datas, ids, movimento reduzido
 
+site/                     Página pública, HTML e CSS à mão. Ver site/README.md
 components/ui/            gluestack-ui (copy-paste da biblioteca)
 drizzle/                  Migrations geradas
 docs/                     PRDs, glossário, decisões (adr/), design/ e protótipos (prototype/)
@@ -118,6 +120,7 @@ regras dão para testar sem simulador.
 | Nenhuma tela de venda (v7) | a v1 não tem compra; gravar voz e criar perfis é livre |
 | Sem animação longa | nada passa de 240 ms; `lib/movimento.ts` desliga tudo |
 | Nada sai do aparelho sozinho | export só pela folha de compartilhamento |
+| Área do cuidador só depois da barreira, até por link | `app/cuidador/_layout.tsx`; a regra está em `domain/porta-do-cuidador.ts` |
 
 ---
 
@@ -138,8 +141,9 @@ e não passa por essa tabela.
 - **Áudio e transferência local.** Ouvir e aprovar as 27 vozes embarcadas
   e testar a cópia completa entre dois aparelhos, inclusive de Android para iPhone.
   Conta, login e nuvem ficam para uma etapa posterior.
-- **Privacidade e validação.** Concluir a página pública e as verificações em
-  aparelho, com as famílias e as fonoaudiólogas previstas na v7.
+- **Privacidade e validação.** Publicar a [página pública](site/README.md), escrever a
+  política de privacidade e concluir as verificações em aparelho, com as
+  famílias e as fonoaudiólogas previstas na v7.
 
 ---
 

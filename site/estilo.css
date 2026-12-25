@@ -1,0 +1,632 @@
+/* As cores são as de src/design-system/tokens.ts e categorias.ts. Mudou lá, mude aqui. */
+
+@font-face {
+  font-family: Nunito;
+  src: url("fontes/nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+
+:root {
+  --noite: #1c2a4a;
+  --papel: #f7f9fa;
+  --branco: #fff;
+  --tinta: #22303a;
+  --tinta-fraca: #4f5f6a;
+  --linha: #d7dee3;
+  --muted: #f0f5f7;
+  --amarelo: #f5c258;
+  --roxo: #6b5b95;
+  --roxo-suave: #edeaf4;
+  --link: #325a8f;
+  --lado: clamp(16px, 5vw, 56px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font: 500 1.125rem/1.6 Nunito, system-ui, sans-serif;
+  overflow-wrap: break-word;
+  -webkit-text-size-adjust: 100%;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 1.4rem + 3.9vw, 4.25rem);
+  line-height: 1.04;
+}
+
+h2 {
+  font-size: clamp(1.75rem, 1.35rem + 1.7vw, 2.75rem);
+  line-height: 1.12;
+}
+
+p {
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+p + p {
+  margin-top: 1em;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* Anel duplo: aparece no fundo claro e no escuro. */
+:focus-visible,
+.pranchas input:focus-visible + span {
+  outline: 3px solid var(--noite);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--amarelo);
+  border-radius: 6px;
+}
+
+.largura {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: var(--lado);
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pular {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  left: 8px;
+  padding: 12px 16px;
+  background: var(--branco);
+  color: var(--tinta);
+  transform: translateY(-200%);
+}
+
+.pular:focus {
+  transform: none;
+}
+
+/* O site não tem animação nenhuma: não há o que reduzir para quem pede menos
+   movimento. Se um dia entrar alguma, ela fica dentro de
+   `@media (prefers-reduced-motion: no-preference)`. */
+
+/* ── Topo ───────────────────────────────────────────────────────────────── */
+
+.abertura,
+.apresentacao {
+  background: var(--noite);
+  color: var(--branco);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding-block: 20px;
+}
+
+.topo img {
+  width: 112px;
+}
+
+.topo a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  color: inherit;
+  font-weight: 700;
+}
+
+.apresentacao {
+  padding-block: clamp(12px, 3vw, 40px) 0;
+  /* A prancha fica metade no azul da abertura, metade na página. */
+  background: linear-gradient(var(--noite) calc(100% - 220px), var(--papel) 0);
+}
+
+.chamada p {
+  margin-top: 1.25rem;
+  max-width: 46ch;
+}
+
+.chamada .situacao {
+  padding-left: 16px;
+  border-left: 5px solid var(--amarelo);
+}
+
+/* ── A prancha, como no app ─────────────────────────────────────────────── */
+
+.necessidades { --forte: #e07b39; --suave: #fbede1; --sobre: #07090e; }
+.emocoes { --forte: #3e6fb0; --suave: #e7eff9; --sobre: #fff; }
+.diaadia { --forte: #2e8b57; --suave: #e8f4ec; --sobre: #07090e; }
+.nucleo { --forte: #6b5b95; --suave: #edeaf4; --sobre: #fff; }
+
+.demonstracao {
+  width: 100%;
+  max-width: 500px;
+  margin: 36px auto 0;
+}
+
+figcaption {
+  margin-top: 14px;
+  color: var(--tinta-fraca);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.prancha {
+  overflow: hidden;
+  background: var(--papel);
+  color: var(--tinta);
+  border: 2px solid var(--linha);
+  border-radius: 28px;
+}
+
+.frase {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  background: var(--branco);
+  border-bottom: 2px solid var(--linha);
+}
+
+.na-frase {
+  width: 56px;
+  padding: 1px;
+  border: 2px solid var(--roxo);
+  border-radius: 12px;
+}
+
+.ouvir {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-left: auto;
+  border-radius: 14px;
+  background: var(--roxo);
+  color: var(--branco);
+}
+
+/* Todas na mesma célula: trocar de prancha não muda a altura da página. */
+.paginas-empilhadas {
+  display: grid;
+}
+
+.pagina {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  visibility: hidden;
+}
+
+.prancha:has([value="preciso"]:checked) #cartoes-preciso,
+.prancha:has([value="sinto"]:checked) #cartoes-sinto,
+.prancha:has([value="dia"]:checked) #cartoes-dia,
+.prancha:has([value="falar"]:checked) #cartoes-falar {
+  visibility: visible;
+}
+
+/* Navegador antigo, sem :has(): fica a primeira prancha, sem os botões. */
+@supports not selector(:has(*)) {
+  #cartoes-preciso {
+    visibility: visible;
+  }
+
+  .pranchas {
+    display: none;
+  }
+}
+
+.paginas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: none;
+  padding: 8px 8px 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.paginas > span {
+  flex: 1;
+}
+
+.paginas > [aria-hidden] {
+  padding-block: 6px;
+  border-radius: 14px;
+  background: var(--muted);
+}
+
+.grade {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  padding: 8px;
+  list-style: none;
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px;
+  background: var(--branco);
+  border: 5px solid var(--forte);
+  border-radius: 20px;
+}
+
+.cartao img {
+  width: min(100%, 176px);
+  margin-block: auto;
+}
+
+.cartao span {
+  display: grid;
+  place-items: center;
+  min-height: 2.2em;
+  padding-bottom: 2px;
+  font-size: clamp(0.9375rem, 0.55rem + 1.9vw, 1.375rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.pranchas {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-top: 2px solid var(--linha);
+  background: var(--branco);
+}
+
+.pranchas label {
+  position: relative;
+  flex: 1;
+  cursor: pointer;
+}
+
+/* Por cima do botão, e não escondido num canto: o toque e o leitor acham o lugar. */
+.pranchas input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pranchas label span {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: 52px;
+  padding: 4px;
+  border: 3px solid var(--forte);
+  border-radius: 14px;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.pranchas input:checked + span {
+  background: var(--forte);
+  color: var(--sobre);
+}
+
+.pranchas input:focus-visible + span {
+  border-radius: 14px;
+}
+
+/* ── O lugar não muda ───────────────────────────────────────────────────── */
+
+main > section {
+  padding-block: clamp(56px, 8vw, 112px);
+}
+
+section h2 + p {
+  margin-top: 1.25rem;
+}
+
+.comparacao {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(12px, 3vw, 32px);
+}
+
+.miniatura {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 6px;
+  background: var(--branco);
+  border: 2px solid var(--linha);
+  border-radius: 20px;
+  list-style: none;
+}
+
+.miniatura li {
+  aspect-ratio: 1.08;
+  display: grid;
+  place-items: center;
+  border: 3px solid #e07b39;
+  border-radius: 12px;
+}
+
+.miniatura img {
+  width: 88%;
+}
+
+.miniatura .vazio {
+  border: 2px dashed #8fa3b0;
+}
+
+.lugar figure {
+  margin-top: 32px;
+}
+
+/* ── Dizer não ──────────────────────────────────────────────────────────── */
+
+.recusa {
+  background: var(--roxo-suave);
+}
+
+.recusa ul {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 32px;
+  list-style: none;
+}
+
+.recusa .cartao span {
+  min-height: 1.6em;
+}
+
+/* ── Listas de termo e explicação ───────────────────────────────────────── */
+
+dl {
+  margin-block: 28px;
+  border-top: 2px solid var(--linha);
+}
+
+dl > div {
+  padding-block: 16px;
+  border-bottom: 2px solid var(--linha);
+}
+
+dt {
+  font-weight: 800;
+}
+
+dd {
+  max-width: 62ch;
+}
+
+/* ── Privacidade, na página inicial ─────────────────────────────────────── */
+
+.privacidade {
+  background: var(--noite);
+  color: var(--branco);
+}
+
+.botao {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: var(--amarelo);
+  color: var(--noite);
+  font-weight: 800;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.botao:hover {
+  text-decoration: underline;
+}
+
+.privacidade a:focus-visible,
+.abertura a:focus-visible {
+  outline-color: var(--branco);
+  box-shadow: none;
+}
+
+/* ── Rodapé ─────────────────────────────────────────────────────────────── */
+
+.rodape {
+  padding-block: 40px 56px;
+  border-top: 2px solid var(--linha);
+  background: var(--branco);
+}
+
+.rodape .aviso {
+  font-weight: 800;
+}
+
+.rodape ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 28px;
+  margin-block: 16px;
+  list-style: none;
+}
+
+.rodape li a {
+  display: inline-block;
+  padding-block: 10px;
+}
+
+.creditos {
+  color: var(--tinta-fraca);
+  font-size: 1rem;
+}
+
+/* ── O que este app não coleta ──────────────────────────────────────────── */
+
+.texto {
+  padding-block: clamp(40px, 7vw, 88px);
+}
+
+.texto > * {
+  max-width: 800px;
+}
+
+.texto h1 {
+  font-size: clamp(2.25rem, 1.6rem + 2.9vw, 3.5rem);
+}
+
+.texto h2 {
+  font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+}
+
+.texto h3 {
+  margin-top: 24px;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.texto section {
+  padding-block: clamp(40px, 6vw, 64px) 0;
+}
+
+.texto section > ul {
+  margin-top: 1.25rem;
+  padding-left: 1.25em;
+}
+
+.texto li + li {
+  margin-top: 0.35em;
+}
+
+.entrada {
+  margin-top: 1.25rem;
+  font-size: 1.3125rem;
+  line-height: 1.5;
+}
+
+.entrada + .nota {
+  margin-top: 1.5rem;
+  padding-left: 16px;
+  border-left: 5px solid var(--linha);
+  color: var(--tinta-fraca);
+  font-size: 1rem;
+}
+
+/* ── Telas maiores ──────────────────────────────────────────────────────── */
+
+@media (min-width: 700px) {
+  .topo img {
+    width: 168px;
+  }
+
+  dl > div {
+    display: grid;
+    grid-template-columns: minmax(200px, 2fr) 5fr;
+    gap: 24px;
+  }
+
+  .recusa ul {
+    max-width: 560px;
+  }
+}
+
+@media (min-width: 1000px) {
+  .apresentacao > .largura,
+  .lugar,
+  .recusa > .largura {
+    display: grid;
+    align-items: center;
+    column-gap: clamp(40px, 6vw, 88px);
+  }
+
+  .apresentacao > .largura {
+    grid-template-columns: 1fr minmax(0, 480px);
+    align-items: start;
+  }
+
+  .chamada {
+    padding-top: 56px;
+  }
+
+  .demonstracao {
+    margin-top: 0;
+  }
+
+  .lugar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lugar figure {
+    margin-top: 0;
+  }
+
+  .recusa > .largura {
+    grid-template-columns: 5fr 4fr;
+  }
+
+  .recusa ul {
+    max-width: none;
+    margin-bottom: 0;
+  }
+}

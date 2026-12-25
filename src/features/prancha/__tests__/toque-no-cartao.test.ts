@@ -36,6 +36,7 @@ vi.mock('expo-audio', () => ({
   })),
   setAudioModeAsync: vi.fn(),
 }));
+vi.mock('expo-file-system', () => ({}));
 vi.mock('expo-haptics', () => ({
   impactAsync: vi.fn(async () => undefined),
   ImpactFeedbackStyle: { Light: 'light' },
@@ -117,6 +118,19 @@ describe('todo cartão fala', () => {
 
     expect(dubles.criarReprodutor).toHaveBeenCalledWith('file:///passear.m4a');
     expect(dubles.ordem).toEqual(['audio', 'grava:passear']);
+  });
+
+  it('fala com a voz do aparelho se o reprodutor recusa a gravação', () => {
+    dubles.tocarAudio.mockImplementationOnce(() => {
+      throw new Error('arquivo ilegível');
+    });
+
+    criarToqueNoCartao()({
+      ...cartaoDe('passear'),
+      voz: { tipo: 'gravada', uri: 'file:///passear.m4a' },
+    });
+
+    expect(dubles.ordem).toEqual(['fala:QUERO PASSEAR', 'grava:passear']);
   });
 });
 

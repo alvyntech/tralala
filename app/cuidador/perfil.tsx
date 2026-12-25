@@ -61,7 +61,7 @@ export default function TelaDePerfil() {
     (id: string, nomeDoPerfil: string) => {
       Alert.alert(
         `Apagar o perfil ${nomeDoPerfil || 'sem nome'}?`,
-        'Isto apaga os cartões, as fotos e todo o registro de uso deste perfil. Não dá para desfazer.',
+        'Isto apaga os cartões, as fotos, as gravações e todo o registro de uso deste perfil. Não dá para desfazer.',
         [
           { text: 'Cancelar', style: 'cancel' },
           {

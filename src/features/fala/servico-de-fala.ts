@@ -79,18 +79,26 @@ export function falar(texto: string, opcoes: OpcoesDeFala): void {
   });
 }
 
-/** Reproduz o áudio gravado pela família (RF09). */
-export function reproduzirGravacao(uri: string): void {
+/**
+ * Reproduz o áudio gravado pela família (RF09). Devolve `false` se o reprodutor
+ * recusou o arquivo na hora, para quem chamou falar com a voz do aparelho.
+ */
+export function reproduzirGravacao(uri: string): boolean {
   Speech.stop();
 
-  if (!reprodutor) {
-    reprodutor = createAudioPlayer(uri);
-  } else {
-    reprodutor.replace(uri);
-  }
+  try {
+    if (!reprodutor) {
+      reprodutor = createAudioPlayer(uri);
+    } else {
+      reprodutor.replace(uri);
+    }
 
-  reprodutor.seekTo(0);
-  reprodutor.play();
+    reprodutor.seekTo(0);
+    reprodutor.play();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function pararFala(): void {

@@ -9,7 +9,7 @@
  * cena em `cenas.tsx`. Nenhuma prancha muda.
  */
 
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { View } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Circle, G, Text as SvgText } from 'react-native-svg';
@@ -55,6 +55,8 @@ function Inicial({ texto, cor }: { texto: string; cor: string }) {
 export interface IlustracaoProps {
   readonly arte: FonteDaArte;
   readonly categoria: Categoria;
+  /** Conceito do cartão, para desenhar no lugar de uma foto que não abre. */
+  readonly conceito?: string;
   /** Rótulo do cartão — só usado como fallback quando não há desenho nem foto. */
   readonly rotulo?: string;
   /** Círculo de fundo no tom da categoria (brief §3 — anatomia do cartão). */
@@ -66,6 +68,7 @@ export interface IlustracaoProps {
 function IlustracaoBase({
   arte,
   categoria,
+  conceito,
   rotulo = '',
   comCirculo = true,
   esmaecida = false,
@@ -73,7 +76,10 @@ function IlustracaoBase({
   const estilo = estiloDaCategoria(categoria);
   const opacidade = esmaecida ? 0.38 : 1;
 
-  if (arte.tipo === 'foto') {
+  // Guarda qual foto falhou, e não só que falhou: uma foto nova tenta de novo.
+  const [fotoComErro, setFotoComErro] = useState<string | null>(null);
+
+  if (arte.tipo === 'foto' && arte.uri !== fotoComErro) {
     return (
       <View
         className="aspect-square w-full items-center justify-center overflow-hidden rounded-full"
@@ -81,6 +87,7 @@ function IlustracaoBase({
       >
         <Image
           source={{ uri: arte.uri }}
+          onError={() => setFotoComErro(arte.uri)}
           contentFit="cover"
           style={{ width: '100%', height: '100%' }}
           accessibilityIgnoresInvertColors
@@ -90,7 +97,7 @@ function IlustracaoBase({
     );
   }
 
-  const cena = buscarCena(arte.conceito);
+  const cena = buscarCena(arte.tipo === 'foto' ? (conceito ?? '') : arte.conceito);
 
   return (
     <Svg viewBox="0 0 320 300" width="100%" height="100%" opacity={opacidade}>

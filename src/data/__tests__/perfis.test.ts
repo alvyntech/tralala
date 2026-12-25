@@ -18,6 +18,7 @@ import { useApp } from '@/stores/app.store';
 vi.mock('@/data/db/client', () => import('@/data/__tests__/banco-em-memoria'));
 vi.mock('expo-crypto', async () => ({ randomUUID: (await import('node:crypto')).randomUUID }));
 vi.mock('expo-secure-store', () => ({}));
+vi.mock('expo-file-system', () => import('@/data/__tests__/arquivos-em-memoria'));
 
 const cartoesDe = (perfilId: string) =>
   listarPranchas(perfilId).flatMap((prancha) => prancha.cartoes);

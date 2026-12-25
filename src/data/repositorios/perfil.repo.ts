@@ -8,8 +8,10 @@
 import { asc, eq } from 'drizzle-orm';
 
 import { db } from '../db/client';
-import { estadoDoApp, perfis } from '../db/schema';
+import { cartoes, estadoDoApp, perfis, pranchas } from '../db/schema';
 import { paraPerfil } from '../mapeadores';
+import { apagarMidia, uriDaMidia } from '../midia';
+import { ehCaminhoDeMidia, paraCaminhoRelativo } from '@/domain/midia';
 import { novoId } from '@/lib/id';
 import type { Perfil } from '@/domain/tipos';
 
@@ -26,7 +28,7 @@ export function buscarPerfil(id: string): Perfil | null {
 
 export function criarPerfil(nome: string, avatar: string | null = null): Perfil {
   const id = novoId();
-  db.insert(perfis).values({ id, nome, avatar }).run();
+  db.insert(perfis).values({ id, nome, avatar: avatar && paraCaminhoRelativo(avatar) }).run();
   return buscarPerfil(id)!;
 }
 
@@ -35,12 +37,34 @@ export function renomearPerfil(id: string, nome: string): void {
 }
 
 export function definirAvatar(id: string, avatar: string | null): void {
-  db.update(perfis).set({ avatar }).where(eq(perfis.id, id)).run();
+  db.update(perfis)
+    .set({ avatar: avatar && paraCaminhoRelativo(avatar) })
+    .where(eq(perfis.id, id))
+    .run();
 }
 
-/** Apagar um perfil leva junto pranchas, cartões e todo o registro dele. */
+/**
+ * Apagar um perfil leva junto pranchas, cartões, todo o registro dele e os
+ * arquivos de foto e voz. Os arquivos saem por último: se o banco falhar, os
+ * cartões continuam inteiros.
+ */
 export function apagarPerfil(id: string): void {
+  const guardadas = db
+    .select({ foto: cartoes.arteUri, voz: cartoes.vozUri })
+    .from(cartoes)
+    .innerJoin(pranchas, eq(cartoes.pranchaId, pranchas.id))
+    .where(eq(pranchas.perfilId, id))
+    .all()
+    .flatMap(({ foto, voz }) => [foto, voz]);
+  const perfil = db.select().from(perfis).where(eq(perfis.id, id)).get();
+
   db.delete(perfis).where(eq(perfis.id, id)).run();
+
+  // Só o que está nas pastas de mídia do app. O avatar pode ser um conceito, e
+  // endereço desconhecido não é nosso para apagar.
+  [...guardadas, perfil?.avatar].forEach((guardado) => {
+    if (guardado && ehCaminhoDeMidia(guardado)) apagarMidia(uriDaMidia(guardado));
+  });
 }
 
 export function perfilAtivoId(): string | null {

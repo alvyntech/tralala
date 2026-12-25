@@ -48,10 +48,15 @@ export const cartoes = sqliteTable(
     categoria: text('categoria').notNull(),
     /** 'ilustracao' (desenho embarcado, resolvido pelo conceito) ou 'foto'. */
     arteTipo: text('arte_tipo').notNull().default('ilustracao'),
-    /** uri local da foto quando arteTipo = 'foto'. Nunca sai do aparelho sozinha. */
+    /**
+     * Caminho da foto quando arteTipo = 'foto', a partir da pasta de documentos do
+     * app (`cartoes/fotos/x.jpg`). Nunca o endereço completo, que muda quando o
+     * iPhone atualiza o app. Nunca sai do aparelho sozinha.
+     */
     arteUri: text('arte_uri'),
     /** 'sintetizada' (motor do aparelho) ou 'gravada' (áudio da família). */
     vozTipo: text('voz_tipo').notNull().default('sintetizada'),
+    /** Caminho da gravação (`cartoes/audios/x.m4a`), relativo como `arteUri`. */
     vozUri: text('voz_uri'),
     /**
      * Sobra da primeira versão, quando o lugar saía da ordem dos visíveis. Não é

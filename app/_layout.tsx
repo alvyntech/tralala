@@ -23,13 +23,11 @@ import { db } from '@/data/db/client';
 import { sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
 import { Texto } from '@/design-system/components';
 import { prepararFala } from '@/features/fala/servico-de-fala';
+import { FUNDO_DA_ABERTURA } from '@/screens/abertura';
 import { CortinaDeAbertura } from '@/screens/CortinaDeAbertura';
 import { useApp } from '@/stores/app.store';
 
 void SplashNativa.preventAutoHideAsync();
-
-/** O azul da marca. A splash nativa usa o mesmo, para a troca não piscar. */
-const FUNDO_DA_ABERTURA = '#1C2A4A';
 
 function FalhaAoAbrir({ mensagem }: { mensagem: string }) {
   return (
@@ -71,7 +69,7 @@ export default function LayoutRaiz() {
 
   // A splash nativa sai já no primeiro render: quem cobre a abertura daqui em
   // diante é a cortina da marca, que é animada e sabe quando o banco ficou
-  // pronto. Como as duas têm o mesmo fundo, a troca não aparece.
+  // pronto. As duas têm o mesmo fundo e as peças no mesmo lugar: a troca não aparece.
   useEffect(() => {
     void SplashNativa.hideAsync();
   }, []);

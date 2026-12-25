@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Aba do navegador: canto arredondado no próprio desenho, que aqui ninguém corta. -->
+  <rect width="128" height="128" rx="28" fill="#1C2A4A"/>
+  <g transform="translate(64 64) scale(0.95) translate(-51.5 -54)" fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13,21 V87" stroke="#8FC7E8"/>
+    <g transform="translate(31 0)" stroke="#F5C258">
+      <path d="M13,64 A23,23 0 1,0 59,64 A23,23 0 1,0 13,64"/>
+      <path d="M59,41 V87"/>
+    </g>
+  </g>
+</svg>

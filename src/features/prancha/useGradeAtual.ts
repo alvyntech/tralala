@@ -10,10 +10,10 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { Dimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ladoMenor, resolverGrade, type Grade } from '@/domain/grade';
+import { ladoMenor, resolverGrade, type Grade, type Tela } from '@/domain/grade';
 import type { FormatoGrade } from '@/domain/tipos';
 import { useApp } from '@/stores/app.store';
-import { formatosDoAparelho } from './medidas';
+import { cartaoEmPe, formatosDoAparelho } from './medidas';
 
 function aoMudarDeTela(avisar: () => void) {
   const assinatura = Dimensions.addEventListener('change', avisar);
@@ -36,6 +36,12 @@ export function useGradeAtual(): Grade {
   const preferencia = useApp((estado) => estado.ajustes.grade);
 
   return useMemo(() => resolverGrade(preferencia, lado), [preferencia, lado]);
+}
+
+/** O tamanho que o cartão tem hoje na prancha, com o aparelho em pé. */
+export function useTamanhoDoCartao(): Tela {
+  const tela = useSyncExternalStore(aoMudarDeTela, () => Dimensions.get('screen'));
+  return cartaoEmPe(useGradeAtual().formato, tela, useSafeAreaInsets());
 }
 
 /** Os formatos com cartão de pelo menos 2 cm neste aparelho. */

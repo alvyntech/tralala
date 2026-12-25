@@ -12,7 +12,7 @@ O [PRD v7 — Fala Aberta](docs/prd-tralala-v7.md) orienta a próxima publicaç�
 No GitHub, clique em **Download raw file** e abra o HTML no navegador. Para editar,
 use [index.html](docs/prototype/index.html) com a pasta completa. A v7 demonstra
 fala sem restrição de plano, cópia local e impressão A4. No app Expo,
-todo cartão também fala sempre. A [comparação por requisito](docs/prd-tralala-v7.md#9-o-que-já-existe-e-o-que-falta)
+nenhum cartão é bloqueado. A [comparação por requisito](docs/prd-tralala-v7.md#9-o-que-já-existe-e-o-que-falta)
 mostra o que falta implementar.
 
 ---
@@ -113,7 +113,7 @@ regras dão para testar sem simulador.
 | Alvo de toque ≥ 48 dp | token `toque.minimo`, utility `min-h-toque` |
 | Só grades com cartão ≥ 2 cm (v7) | token `toque.cartao`; a conta fica em `domain/grade.ts` e `features/prancha/medidas.ts` |
 | Registro por cartão **por dia** | tabela `uso_diario`, PK `(perfil, conceito, dia)` |
-| Todo cartão fala sempre (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta o uso |
+| Todo cartão fala sempre (v7) | `features/prancha/useToqueNoCartao.ts` — o toque não consulta o uso. Se o adulto desligar a voz ao tocar, o cartão fala pela frase |
 | Nenhuma tela de venda (v7) | a v1 não tem compra; gravar voz e criar perfis é livre |
 | Sem animação longa | nada passa de 240 ms; `lib/movimento.ts` desliga tudo |
 | Nada sai do aparelho sozinho | export só pela folha de compartilhamento |

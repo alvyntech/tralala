@@ -8,6 +8,7 @@
  */
 
 import { FORMATOS_DISPONIVEIS } from '../grade';
+import { TAMANHOS_DO_TEXTO } from '../rotulo';
 import type { Categoria, FormatoGrade, PreferenciaGrade } from '../tipos';
 
 export const FORMATO_DA_COPIA = 'tralala';
@@ -15,7 +16,8 @@ export const FORMATO_DA_COPIA = 'tralala';
 /**
  * Suba o número quando um app antigo não puder mais ler o arquivo direito, e
  * continue aceitando os anteriores. Coluna nova no banco também precisa entrar
- * aqui, senão se perde na troca de aparelho.
+ * aqui, senão se perde na troca de aparelho. Se ela tem um valor padrão, use
+ * `ouPadrao`: a cópia feita antes dela continua valendo, com o mesmo número.
  */
 export const VERSAO_DA_COPIA = 1;
 
@@ -73,6 +75,12 @@ const ouNada =
   <T>(leitor: Leitor<T>): Leitor<T | null> =>
   (valor, onde) =>
     valor === null ? null : leitor(valor, onde);
+
+/** Para campo que as primeiras cópias não têm. Presente e errado, recusa igual. */
+const ouPadrao =
+  <T>(leitor: Leitor<T>, padrao: T): Leitor<T> =>
+  (valor, onde) =>
+    valor === undefined ? padrao : leitor(valor, onde);
 
 const casa =
   (padrao: RegExp): Leitor<string> =>
@@ -193,6 +201,9 @@ const tabelas = objeto({
       tomVoz: inteiro(80, 120),
       tamanhoDaFrase: inteiro(2, 8),
       reduzirMovimento: booleano,
+      vozAoTocar: ouPadrao(booleano, true),
+      altoContraste: ouPadrao(booleano, false),
+      tamanhoDoTexto: ouPadrao(umDe(TAMANHOS_DO_TEXTO), 'normal'),
     }),
   ),
   usoDiario: lista(

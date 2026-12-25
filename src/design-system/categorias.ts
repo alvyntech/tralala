@@ -8,10 +8,18 @@
  */
 
 import type { Categoria } from '@/domain/tipos';
+import { contraste } from './tokens';
 
-export interface EstiloCategoria {
+const BRANCO = '#FFFFFF';
+
+export interface CoresDaCategoria {
   /** Cor da borda do cartão e do chip da prancha. */
   readonly forte: string;
+  /** Texto sobre a cor forte: branco, ou quase preto onde o branco não se lê. */
+  readonly sobreForte: string;
+}
+
+export interface EstiloCategoria extends CoresDaCategoria {
   /** Fundo do círculo da ilustração e do estado pressionado. */
   readonly suave: string;
   /** Classe Tailwind da borda — usada quando o componente é estilizado por classe. */
@@ -25,6 +33,7 @@ export interface EstiloCategoria {
 export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
   necessidades: {
     forte: '#E07B39',
+    sobreForte: contraste.tinta,
     suave: '#FBEDE1',
     classeBorda: 'border-necessidades',
     classeFundo: 'bg-necessidades-suave',
@@ -32,6 +41,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
   },
   emocoes: {
     forte: '#3E6FB0',
+    sobreForte: BRANCO,
     suave: '#E7EFF9',
     classeBorda: 'border-emocoes',
     classeFundo: 'bg-emocoes-suave',
@@ -39,6 +49,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
   },
   diaadia: {
     forte: '#2E8B57',
+    sobreForte: contraste.tinta,
     suave: '#E8F4EC',
     classeBorda: 'border-diaadia',
     classeFundo: 'bg-diaadia-suave',
@@ -46,6 +57,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
   },
   nucleo: {
     forte: '#6B5B95',
+    sobreForte: BRANCO,
     suave: '#EDEAF4',
     classeBorda: 'border-nucleo',
     classeFundo: 'bg-nucleo-suave',
@@ -53,6 +65,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
   },
   personalizados: {
     forte: '#B5546F',
+    sobreForte: BRANCO,
     suave: '#F8E8ED',
     classeBorda: 'border-personalizados',
     classeFundo: 'bg-personalizados-suave',
@@ -62,4 +75,21 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
 
 export function estiloDaCategoria(categoria: Categoria): EstiloCategoria {
   return CATEGORIAS[categoria];
+}
+
+/**
+ * O mesmo matiz, mais escuro: a criança procura a palavra pela cor, então laranja
+ * continua laranja. O laranja escurece menos que os outros para não virar marrom.
+ */
+export const CATEGORIAS_EM_CONTRASTE: Record<Categoria, CoresDaCategoria> = {
+  necessidades: { forte: '#A6511A', sobreForte: BRANCO },
+  emocoes: { forte: '#325A8F', sobreForte: BRANCO },
+  diaadia: { forte: '#21653F', sobreForte: BRANCO },
+  nucleo: { forte: '#5F5184', sobreForte: BRANCO },
+  personalizados: { forte: '#8F3E54', sobreForte: BRANCO },
+};
+
+/** As cores da prancha da criança, que seguem o alto contraste. */
+export function coresDaCategoria(categoria: Categoria, altoContraste: boolean): CoresDaCategoria {
+  return (altoContraste ? CATEGORIAS_EM_CONTRASTE : CATEGORIAS)[categoria];
 }

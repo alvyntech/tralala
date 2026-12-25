@@ -30,6 +30,14 @@ export const superficie = {
   linhaFraca: '#EAF0F3',
 } as const;
 
+/** O que muda na prancha com o alto contraste. O fundo do cartão já é branco. */
+export const contraste = {
+  papel: '#FFFFFF',
+  tinta: '#07090E',
+  tintaFraca: '#2B363C',
+  linha: '#3D4B53',
+} as const;
+
 /** Estados de feedback do modo cuidador. */
 export const estado = {
   sucesso: '#1F6B45',
@@ -52,6 +60,16 @@ export const toque = {
   cartao: 126,
   /** Toque repetido no mesmo cartão dentro desta janela é ignorado. */
   debounceMs: 300,
+} as const;
+
+/**
+ * Letra do rótulo, por `TamanhoDoTexto`. O PRD v7 pede 22 px ou mais. É o tamanho
+ * desejado: `domain/rotulo.ts` diminui onde a palavra não couber inteira.
+ */
+export const letraDoRotulo = {
+  normal: 22,
+  grande: 26,
+  maior: 30,
 } as const;
 
 /** Raios de canto. */

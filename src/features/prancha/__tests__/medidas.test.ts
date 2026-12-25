@@ -5,9 +5,12 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { espaco, toque } from '@/design-system/tokens';
+import { borda, espaco, letraDoRotulo as letras, toque } from '@/design-system/tokens';
+import { CATALOGO } from '@/domain/catalogo';
 import { ladoDoCartao, type Bordas } from '@/domain/grade';
-import { ALTURA_DAS_BARRAS, formatosDoAparelho } from '../medidas';
+import { letraDoRotulo } from '@/domain/rotulo';
+import type { FormatoGrade } from '@/domain/tipos';
+import { ALTURA_DAS_BARRAS, cartaoEmPe, espacoDoRotulo, formatosDoAparelho } from '../medidas';
 
 const bordas = (top: number, bottom: number, lado = 0): Bordas => ({
   top,
@@ -66,5 +69,48 @@ describe('ladoDoCartao', () => {
 
   it('o alvo é de 2 cm', () => {
     expect(toque.cartao).toBe(126);
+  });
+});
+
+describe('o rótulo no cartão', () => {
+  const ROTULOS = CATALOGO.flatMap(({ cartoes }) => cartoes.map(({ rotulo }) => rotulo));
+  const menorLetra = (cartao: { width: number; height: number }, espessura: number) =>
+    Math.min(
+      ...ROTULOS.map(
+        (rotulo) =>
+          letraDoRotulo(rotulo, letras.normal, espacoDoRotulo(cartao, espessura, false)).tamanho,
+      ),
+    );
+
+  /** O PRD pede 22 px. Em três ou mais colunas estreitas, a palavra não cabe assim. */
+  it.each<[string, number, number, Bordas, FormatoGrade, number]>([
+    ['Android pequeno', 360, 640, bordas(24, 48), '2x2', 22],
+    ['Android pequeno', 360, 640, bordas(24, 48), '2x3', 22],
+    ['iPhone comum', 390, 844, bordas(47, 34), '2x3', 22],
+    ['iPhone comum', 390, 844, bordas(47, 34), '2x4', 22],
+    ['iPhone grande', 430, 932, bordas(59, 34), '3x3', 17],
+    ['iPhone grande', 430, 932, bordas(59, 34), '3x4', 17],
+    ['tablet', 768, 1024, bordas(24, 20), '3x3', 22],
+    ['tablet', 768, 1024, bordas(20, 0), '4x4', 22],
+    ['iPad Air', 820, 1180, bordas(24, 20), '6x4', 17],
+  ])('%s de %i x %i, %o, %s: letra de %i ou mais', (_, width, height, borda_, formato, minima) => {
+    const cartao = cartaoEmPe(formato, { width, height }, borda_);
+    expect(menorLetra(cartao, borda.cartao)).toBeGreaterThanOrEqual(minima);
+    expect(menorLetra(cartao, borda.cartaoGrande)).toBeGreaterThanOrEqual(minima);
+  });
+
+  it('na maior letra, com o sistema também ampliado, sobra lugar para o desenho', () => {
+    const cartao = { width: toque.cartao, height: toque.cartao };
+    const espacoLivre = espacoDoRotulo(cartao, borda.cartaoGrande, false);
+    ROTULOS.forEach((rotulo) => {
+      const { entrelinha } = letraDoRotulo(rotulo, letras.maior * 2, espacoLivre);
+      expect(entrelinha).toBeLessThanOrEqual(espacoLivre.altura);
+    });
+    expect(espacoLivre.altura).toBeLessThanOrEqual(cartao.height / 2);
+  });
+
+  it('a amostra dos ajustes é a mesma com o aparelho em pé ou deitado', () => {
+    const emPe = cartaoEmPe('2x3', { width: 390, height: 844 }, bordas(47, 34));
+    expect(cartaoEmPe('2x3', { width: 844, height: 390 }, bordas(0, 21, 47))).toEqual(emPe);
   });
 });

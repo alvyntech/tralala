@@ -13,6 +13,7 @@ import { memo } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 
 import { Texto } from '@/design-system/components';
+import { useAltoContraste } from '@/lib/contraste';
 
 export interface BarraDePaginasProps {
   /** Página atual, a partir de zero. */
@@ -33,6 +34,8 @@ function BotaoDePagina({
   desabilitado: boolean;
   onPress: () => void;
 }) {
+  const altoContraste = useAltoContraste();
+
   return (
     <Pressable
       onPress={onPress}
@@ -41,8 +44,8 @@ function BotaoDePagina({
       accessibilityLabel={rotulo}
       accessibilityState={{ disabled: desabilitado }}
       className={`h-toque-confortavel flex-1 items-center justify-center rounded-controle bg-muted ${
-        desabilitado ? 'opacity-35' : ''
-      }`}
+        altoContraste ? 'border-2 border-linha-contraste' : ''
+      } ${desabilitado ? 'opacity-35' : ''}`}
     >
       {({ pressed }) => (
         <Texto className={`text-2xl font-extrabold ${pressed ? 'opacity-60' : ''}`}>

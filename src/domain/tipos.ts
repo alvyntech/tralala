@@ -80,6 +80,9 @@ export type FormatoGrade = '2x2' | '2x3' | '2x4' | '3x3' | '3x4' | '4x4' | '6x4'
 /** `auto` decide pelo tamanho da tela; o resto é escolha explícita do cuidador. */
 export type PreferenciaGrade = FormatoGrade | 'auto';
 
+/** Tamanho do rótulo do cartão. O cartão não muda de tamanho nem de lugar. */
+export type TamanhoDoTexto = 'normal' | 'grande' | 'maior';
+
 export interface Ajustes {
   readonly grade: PreferenciaGrade;
   /** Velocidade da fala, entre 0.5 e 1.4. */
@@ -92,6 +95,11 @@ export interface Ajustes {
   readonly tamanhoDaFrase: number;
   /** Respeitar a preferência de "reduzir movimento" do sistema. */
   readonly reduzirMovimento: boolean;
+  /** Desligada, tocar no cartão não fala. A frase continua falando. */
+  readonly vozAoTocar: boolean;
+  /** Reforça texto, bordas e fundo da prancha, no mesmo matiz de cada categoria. */
+  readonly altoContraste: boolean;
+  readonly tamanhoDoTexto: TamanhoDoTexto;
 }
 
 /** Uma anotação do cuidador: o que a criança quis pedir e não tinha cartão (RF22). */

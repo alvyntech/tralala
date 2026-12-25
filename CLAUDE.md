@@ -23,7 +23,8 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
    a disposição. Cartão oculto guarda o lugar, e girar a tela não muda a grade.
 3. **Registro por dia, nunca só total.** `uso_diario` tem PK
    `(perfil, conceito, dia)` e só informa o cuidador: nunca decide se um cartão
-   fala. Todo cartão fala sempre (PRD v7, RF05).
+   fala. Todo cartão fala sempre (PRD v7, RF05). Se o adulto desligar a voz ao
+   tocar (RF06), ele fala pela frase.
    **Conceito é chave**: nunca renomeie nem apague um conceito — isso solta o
    histórico e o desenho da palavra que a criança já usa (PRD v7 §6).
 4. **Nenhuma tela de venda no modo criança** (MO7). A v1 não vende nada; oferta

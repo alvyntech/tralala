@@ -12,7 +12,7 @@ import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Texto } from '@/design-system/components';
-import { superficie } from '@/design-system/tokens';
+import { contraste, superficie } from '@/design-system/tokens';
 import { limitarPagina, paginasDaPrancha } from '@/domain/grade';
 import { BarreiraParental } from '@/features/cuidador/BarreiraParental';
 import { TiraDeFrase } from '@/features/frase/TiraDeFrase';
@@ -26,6 +26,7 @@ import {
   limparFrase,
   useToqueNoCartao,
 } from '@/features/prancha/useToqueNoCartao';
+import { useAltoContraste } from '@/lib/contraste';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
 
@@ -41,6 +42,7 @@ export default function TelaDaPrancha() {
   const router = useRouter();
   const grade = useGradeAtual();
   const telaBaixa = useTelaBaixa();
+  const altoContraste = useAltoContraste();
 
   const pronto = useApp((estado) => estado.pronto);
   const pranchas = useApp((estado) => estado.pranchas);
@@ -119,7 +121,7 @@ export default function TelaDaPrancha() {
     // className nele é descartado em silêncio — e sem `flex: 1` a tela encolhe
     // até o conteúdo e a grade colapsa.
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: superficie.papel }}
+      style={{ flex: 1, backgroundColor: (altoContraste ? contraste : superficie).papel }}
       edges={['top', 'left', 'right', 'bottom']}
     >
       <View className={telaBaixa ? 'flex-1 flex-row' : 'flex-1'}>
@@ -154,7 +156,11 @@ export default function TelaDaPrancha() {
         </View>
 
         {telaBaixa ? (
-          <View className="w-[216px] justify-between border-l-2 border-linha bg-card">
+          <View
+            className={`w-[216px] justify-between border-l-2 bg-card ${
+              altoContraste ? 'border-linha-contraste' : 'border-linha'
+            }`}
+          >
             {/* A vaga das páginas fica mesmo sem elas, para as pranchas
                 continuarem embaixo. */}
             <View>{barraDePaginas}</View>

@@ -5,38 +5,43 @@
  * é o botão" (brief §1). Por isso a ilustração ocupa quase toda a altura e o
  * rótulo mora no rodapé, sem competir.
  *
- * Anatomia do brief §3: borda de 5–6 px na cor da categoria, círculo de fundo
- * no tom suave, personagem centrado, rótulo em caixa alta embaixo.
+ * Anatomia do brief §3: borda de 5 px na cor da categoria (6 no alto contraste),
+ * círculo de fundo no tom suave, personagem centrado, rótulo em caixa alta embaixo.
  *
  * Animação: só um recuo de escala de 90 ms no toque. É confirmação tátil, não
  * enfeite — §8 proíbe qualquer coisa que compita com o cartão.
  */
 
 import { memo, useCallback } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, View, useWindowDimensions } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 
-import { estiloDaCategoria } from '@/design-system/categorias';
-import { borda, duracao, raio } from '@/design-system/tokens';
+import { coresDaCategoria } from '@/design-system/categorias';
+import { borda, duracao, letraDoRotulo as letras, raio } from '@/design-system/tokens';
 import { Texto } from '@/design-system/components';
 import { conceitoDoDesenho } from '@/domain/catalogo';
+import { LINHAS_DO_ROTULO, letraDoRotulo } from '@/domain/rotulo';
 import type { Cartao } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
+import { useAltoContraste } from '@/lib/contraste';
 import { useMovimentoReduzido } from '@/lib/movimento';
+import { useApp } from '@/stores/app.store';
+import { espacoDoRotulo } from '../medidas';
 
 export interface CartaoDeFalaProps {
   readonly cartao: Cartao;
   readonly aoTocar: (cartao: Cartao) => void;
-  /** Tamanho do rótulo. Cai um degrau quando o cartão é estreito. */
-  readonly rotuloCompacto?: boolean;
+  /** O tamanho do cartão, em dp. Só decide a letra: quem dá o tamanho é a grade. */
+  readonly largura: number;
+  readonly altura: number;
   /**
    * Rótulo ao lado do desenho, para o cartão largo e baixo do celular deitado.
    * Embaixo, ele tomaria quase toda a altura e o desenho sumiria. A largura
-   * mínima é a de uma palavra como BANHEIRO: em 3 colunas, o desenho cede.
+   * mínima está em `medidas.ts`: em 3 colunas, o desenho cede.
    */
   readonly rotuloAoLado?: boolean;
 }
@@ -44,10 +49,22 @@ export interface CartaoDeFalaProps {
 function CartaoDeFalaBase({
   cartao,
   aoTocar,
-  rotuloCompacto = false,
+  largura,
+  altura,
   rotuloAoLado = false,
 }: CartaoDeFalaProps) {
-  const estilo = estiloDaCategoria(cartao.categoria);
+  const altoContraste = useAltoContraste();
+  const vozAoTocar = useApp((estado) => estado.ajustes.vozAoTocar);
+  const tamanhoDoTexto = useApp((estado) => estado.ajustes.tamanhoDoTexto);
+  const { fontScale } = useWindowDimensions();
+  const espessura = altoContraste ? borda.cartaoGrande : borda.cartao;
+  // A letra ampliada do sistema entra na conta aqui, e não no `Text`: assim ela
+  // cresce até onde a palavra cabe, em vez de empurrar o desenho para fora.
+  const letra = letraDoRotulo(
+    cartao.rotulo,
+    letras[tamanhoDoTexto] * fontScale,
+    espacoDoRotulo({ width: largura, height: altura }, espessura, rotuloAoLado),
+  );
   const semMovimento = useMovimentoReduzido();
   const escala = useSharedValue(1);
 
@@ -77,15 +94,15 @@ function CartaoDeFalaBase({
         style={{
           flex: 1,
           borderRadius: raio.cartao,
-          borderWidth: borda.cartao,
-          borderColor: estilo.forte,
+          borderWidth: espessura,
+          borderColor: coresDaCategoria(cartao.categoria, altoContraste).forte,
         }}
         className={`items-center overflow-hidden bg-card p-1 ${
           rotuloAoLado ? 'flex-row' : 'justify-end'
         }`}
         accessibilityRole="button"
         accessibilityLabel={cartao.rotulo}
-        accessibilityHint="Toque para falar"
+        accessibilityHint={vozAoTocar ? 'Toque para falar' : 'Toque para pôr na frase'}
       >
         <View
           className={`items-center justify-center ${
@@ -102,12 +119,14 @@ function CartaoDeFalaBase({
 
         <Texto
           tom="rotulo"
-          numberOfLines={2}
+          cor={altoContraste ? 'contraste' : 'padrao'}
+          numberOfLines={LINHAS_DO_ROTULO}
+          allowFontScaling={false}
+          // Segurança para a palavra que nem na menor letra cabe.
           adjustsFontSizeToFit
           minimumFontScale={0.75}
-          className={`px-1 ${rotuloAoLado ? 'min-w-[80px] flex-1' : 'pb-1'} ${
-            rotuloCompacto ? 'text-rotulo-p' : 'text-rotulo'
-          }`}
+          style={{ fontSize: letra.tamanho, lineHeight: letra.entrelinha }}
+          className={rotuloAoLado ? 'min-w-[80px] flex-1' : 'pb-1'}
         >
           {cartao.rotulo}
         </Texto>

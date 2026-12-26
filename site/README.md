@@ -6,6 +6,7 @@ A página pública, em <https://tralala.alvyntech.com>. HTML e CSS escritos à m
 |---|---|
 | `index.html` | A página inicial |
 | `privacidade/index.html` | “O que este app não coleta”, que a tela Sobre do app abre |
+| `politica-de-privacidade/index.html` | A política de privacidade. As fichas das lojas e a tela Sobre apontam para este endereço |
 | `estilo.css` | As cores repetem `src/design-system/tokens.ts` e `categorias.ts` |
 | `desenhos/` | Os desenhos dos cartões, exportados do app. Não edite à mão |
 | `marca.svg` | Cópia de `assets/brand/tralala-linha-unica.svg` |
@@ -21,17 +22,19 @@ python3 -m http.server 8000 --directory site
 
 ## Ao mudar
 
-- **A página de privacidade descreve o código.** Mudou o que o app guarda, uma permissão, um jeito de exportar ou de apagar, mude a página e a lista `O_QUE_NAO_COLETA` em `src/domain/sobre.ts`. Subiu a versão do app, releia a página inteira contra o código.
+- **A página de privacidade descreve o código.** Mudou o que o app guarda, uma permissão, um jeito de exportar ou de apagar, mude a página e a lista `O_QUE_NAO_COLETA` em `src/domain/sobre.ts`. Subiu a versão do app, releia a página inteira contra o código. Se a mudança alcança o que chega até nós ou sai do aparelho, mude também a política e a data dela.
 - **Mudou um desenho no app,** rode `npm test -- -u desenhos-do-site` para exportar de novo.
 - `npm test` confere o aviso, o contato, os links e se nada é carregado de fora.
 - Não escreva depoimento, número, data de lançamento, promessa de resultado, diagnóstico nem terapia.
 
-## O que falta para publicar
+## Publicar
 
-O workflow `.github/workflows/site.yml` publica esta pasta quando a `main` recebe mudança em `site/`, ou quando alguém o aciona à mão. Até o passo 1, ele falha.
+O site fica na máquina `alvyntech-web` (Google Cloud), junto com o alvyntech.com e atrás da Cloudflare. O servidor, o domínio e os cabeçalhos são configurados em `deploy/`, no repositório `alvyntech/site`.
 
-1. **Ligar o Pages.** No repositório, em Settings → Pages → Build and deployment, escolha **GitHub Actions**.
-2. **Criar o registro no DNS** de `alvyntech.com`: tipo `CNAME`, nome `tralala`, destino `alvyntech.github.io`.
-3. **Informar o domínio.** Em Settings → Pages → Custom domain, escreva `tralala.alvyntech.com`. Publicando por Actions, o GitHub não lê o arquivo `CNAME`: ele fica aqui como registro do endereço.
-4. Quando o certificado sair, ligue **Enforce HTTPS**.
-5. Acione o workflow à mão e abra as duas páginas. Confira também se o e-mail `tralala@alvyntech.com` recebe mensagens.
+Com `gcloud auth login` feito e a mudança commitada:
+
+```bash
+bash scripts/publicar-site.sh
+```
+
+A página diz que o site não mede visitas nem usa script. Quem garante isso é o servidor, com uma CSP sem scripts e `no-transform`, que impede a Cloudflare de injetar a medição dela. O script de publicação confere os dois.

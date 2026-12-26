@@ -7,7 +7,7 @@
 | Documento | Versão 7.0, adaptada de `prd-tralala-fala-aberta.md` da Alvyn Tech. Atualiza a [v6](prd-tralala-v6.md) para a próxima publicação. |
 | Produto | Tralalá, aplicativo móvel da linha Fala Aberta. A v1 é a versão do aplicativo. |
 | Lançamento proposto | Brasil, pt-BR, iOS e Android. Teste fechado no T1 de 2027, publicação e impressão no T2, evolução a partir do T3. União Europeia e Canadá ficam fora da distribuição inicial. |
-| Estado | Requisitos de produto e [protótipo interativo](prototype/index.html). A implementação Expo ainda segue decisões da v6. A §9 lista as diferenças. |
+| Estado | Requisitos de produto e [protótipo interativo](prototype/index.html). O app Expo segue a v7. A §9 retrata o ponto de partida, antes dessa mudança. |
 | Histórico | [v4.1](prd-tralala-v4.md) · [v5.0](prd-tralala-v5.md) · [v6.0](prd-tralala-v6.md) · [protótipo v0](prototype/v0.html) |
 
 ## 0. O que muda para a família
@@ -164,13 +164,15 @@ Não medir tempo de tela da criança, número de toques ou “palavras aprendida
 
 A tabela separa o código nativo encontrado no repositório do comportamento proposto. Um fluxo demonstrado no navegador não conclui o requisito no aplicativo.
 
+**Esta tabela é um retrato do ponto de partida da v7, e não do app de hoje.** O bloqueio por plano, a assinatura simulada e a abertura de 6 s, por exemplo, já saíram. O estado atual está no [README](../README.md) e nas [issues](https://github.com/alvyntech/tralala/issues).
+
 | Requisito da v7 | Referências da v6 | Estado no app Expo e trabalho pendente |
 |---|---|---|
 | RF01 · Prancha | RF01–05, RF08, §16.2 | [Catálogo](../src/domain/catalogo.ts) com quatro pranchas e 24 conceitos. A [tela](../app/index.tsx) filtra ocultos e corta a lista na capacidade da grade. Implementar posições vazias, acesso às outras páginas, frase escrita e vocabulário revisado. |
 | RF02 · Voz | RF09–11, RF26 | O [serviço de fala](../src/features/fala/servico-de-fala.ts) usa síntese ou gravação. A [frase](../src/features/prancha/useToqueNoCartao.ts) usa texto concatenado. Integrar os clipes aprovados, alternativa offline e reprodução mista. Medir no aparelho. |
 | RF03 · Fotos | RF07–09, RF15 | Há edição, fotos, gravações e perfis locais. Validar o caminho da câmera e galeria, compressão, substituição e acesso sem plano. |
 | RF04 · Transferência | RF16, RF20–25, RF27–31, §11 | O CSV atual cobre uso. Implementar cópia completa com mídia e restauração sem perda. Cadastro, login, sessão e exclusão de conta ficam fora da v1. |
-| RF05 · Acesso | MO1–09, RF06, RF17–19, §16.3 | [Acesso](../src/domain/acesso.ts) ainda depende de plano e dias. O toque em cartão bloqueado ainda retorna sem falar. Remover a restrição de comunicação e retirar a oferta simulada antes de publicar. |
+| RF05 · Acesso | MO1–09, RF06, RF17–19, §16.3 | [Acesso](https://github.com/alvyntech/tralala/blob/6ec50be/src/domain/acesso.ts) ainda depende de plano e dias. O toque em cartão bloqueado ainda retorna sem falar. Remover a restrição de comunicação e retirar a oferta simulada antes de publicar. |
 | RF06 · Cuidador | RF02, RF11–13 | Há [barreira e PIN](../src/features/cuidador/BarreiraParental.tsx). Completar ajustes sensoriais e testar a leitura com texto ampliado. |
 | RF07 · Impressão | §8, itens adiados | Entregar PDF no app, testar A4 em papel e conferir créditos. A prévia web usa a impressão do navegador. |
 | RF08 · Abertura | RF14, RF24, §16.6 | A [cortina](../src/screens/CortinaDeAbertura.tsx) ainda prevê 6 s. Resolver a espera, concluir a identidade, publicar a página de privacidade e conferir as fichas das lojas. |

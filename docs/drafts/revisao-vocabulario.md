@@ -12,6 +12,36 @@ Com as 24 de antes, a criança pedia bem, mas tinha pouco para responder e comen
 | PAUSA | Pedir para parar um pouco, antes de a situação ficar difícil. ACABOU diz que terminou, e não que ela quer voltar depois. |
 | GOSTEI | Comentar o que aconteceu, sem pedir nada. |
 
+## Preparar a revisão
+
+As duas fonoaudiólogas avaliam **separadas**, para uma não influenciar a outra. Uma sessão de cerca de 90 minutos cobre este documento inteiro, inclusive os [textos do histórico](#textos-do-histórico-no-modo-cuidador).
+
+**Antes**
+
+- [ ] Ter o app instalado num celular. A versão instalável depende da [issue #24](https://github.com/alvyntech/tralala/issues/24). O protótipo não substitui: o desenho de PAUSA nele é outro
+- [ ] Combinar se o trabalho é pago e quanto tempo leva
+- [ ] Perguntar se a profissional aceita ter nome e CRFa publicados. **Este repositório é público.** Sem autorização, guarde os dados em lugar privado e escreva aqui só "Fonoaudióloga 1"
+
+**Convite, para mandar por mensagem**
+
+> Oi, [nome]! Estamos fazendo o Tralalá, um app gratuito de comunicação alternativa em português para crianças de 2 a 5 anos que ainda não falam ou falam pouco. A criança toca num desenho e o celular fala a palavra.
+>
+> Antes de publicar, queremos que duas fonoaudiólogas avaliem as 27 palavras iniciais, os desenhos, as vozes e os textos que a família lê. É uma conversa de cerca de 90 minutos, com o app na mão e sem criança presente. [Condições do trabalho.]
+>
+> Você teria um horário nas próximas semanas?
+
+**Na sessão**
+
+| Tempo | O que fazer |
+|---|---|
+| 10 min | Apresentar o app e deixar a profissional explorar sem explicação |
+| 45 min | Passar pelas 27 palavras. Primeiro mostrar só o desenho e perguntar o que ele diz; depois ler o texto e ouvir a voz |
+| 10 min | Perguntas sobre as palavras novas e o conjunto |
+| 20 min | Textos do histórico |
+| 5 min | Parecer e próximos passos |
+
+**Depois.** Se as duas concordam, abra uma issue para cada ajuste. Se discordam, leve os dois motivos à outra antes de decidir. Se pedirem nova rodada, avalie de novo só o que mudou.
+
 ## O que avaliar
 
 Em cada cartão, no aparelho:
@@ -27,6 +57,14 @@ Perguntas sobre as palavras novas:
 - O T com as mãos é conhecido o bastante, ou outro gesto comunica melhor? O protótipo usava duas palmas abertas, parecidas demais com as de NÃO QUERO.
 - NÃO e NÃO QUERO juntos ajudam ou confundem?
 - Só GOSTEI para comentar basta, ou falta o contrário?
+
+Perguntas sobre o conjunto:
+
+- ESTOU BRAVO, ESTOU CANSADO e ESTOU CALMO estão no masculino. Como atender as meninas: outra versão do cartão ou um texto sem gênero, como ESTOU COM RAIVA? Hoje o adulto pode mudar o texto, mas o cartão perde a voz original e passa a usar a do aparelho, se não houver gravação.
+- Alguma palavra essencial para essa idade ficou de fora?
+- A mistura de frases (QUERO ÁGUA) com palavras soltas (QUERO, MAIS) ajuda ou confunde na hora de montar uma frase?
+
+Na voz, ouça com atenção EU, MAIS, OLÁ e NÃO, porque falas muito curtas saem piores, e o começo de MAIS, NÃO QUERO e GOSTEI. O motivo está no [README das vozes](../../assets/voz/README.md#o-que-falta).
 
 ## O que pode mudar depois
 
@@ -91,8 +129,8 @@ Em branco até cada profissional preencher.
 
 | | |
 |---|---|
-| Nome | |
-| Registro profissional (CRFa) | |
+| Nome, se autorizar a publicação | |
+| CRFa, se autorizar a publicação | |
 | Data | |
 | Versão do app avaliada | |
 | Parecer: aprovado, aprovado com ajustes ou nova rodada | |
@@ -103,8 +141,8 @@ Em branco até cada profissional preencher.
 
 | | |
 |---|---|
-| Nome | |
-| Registro profissional (CRFa) | |
+| Nome, se autorizar a publicação | |
+| CRFa, se autorizar a publicação | |
 | Data | |
 | Versão do app avaliada | |
 | Parecer: aprovado, aprovado com ajustes ou nova rodada | |
@@ -143,7 +181,9 @@ Em "Parecer", escreva **ok** ou o que mudar. As palavras e o nome são exemplos.
 | Registro | O arquivo CSV traz o histórico completo: os toques de cada cartão por dia, as frases montadas e as palavras que faltaram. As contagens só aparecem nele. Abre no Excel e no Google Planilhas. | | |
 | Registro, ao apagar | Apagar remove todo o histórico de uso | | |
 | Registro, ao confirmar | Isto apaga os dias de uso e as contagens de toques e frases. Os cartões continuam falando. Não dá para desfazer. | | |
-| Palavra que faltou | Anote na hora, com a palavra que ela quis dizer. | | |
+| Painel, linha "Palavra que faltou" | O que ela quis pedir e não tinha cartão | | |
+| Palavra que faltou | Anote na hora, com a palavra que ela quis dizer. Serve para você criar o cartão depois. | | |
+| Palavra que faltou, sem anotação | Nada anotado ainda. Na próxima vez que ela pedir algo que não tem cartão, anote aqui. | | |
 
 Perguntas:
 

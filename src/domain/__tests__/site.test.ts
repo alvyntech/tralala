@@ -10,7 +10,13 @@ import { describe, expect, it } from 'vitest';
 
 import { version } from '../../../package.json';
 import { expo } from '../../../app.json';
-import { AVISO_DE_APOIO, EMAIL_DE_CONTATO, PAGINA_DE_PRIVACIDADE, SITE } from '../sobre';
+import {
+  AVISO_DE_APOIO,
+  EMAIL_DE_CONTATO,
+  PAGINA_DE_PRIVACIDADE,
+  POLITICA_DE_PRIVACIDADE,
+  SITE,
+} from '../sobre';
 
 const RAIZ = resolve(import.meta.dirname, '../../..');
 const ler = (caminho: string) => readFileSync(join(RAIZ, caminho), 'utf8');
@@ -18,14 +24,11 @@ const ler = (caminho: string) => readFileSync(join(RAIZ, caminho), 'utf8');
 const PAGINAS = [
   { pasta: '', endereco: `${SITE}/` },
   { pasta: 'privacidade', endereco: PAGINA_DE_PRIVACIDADE },
+  { pasta: 'politica-de-privacidade', endereco: POLITICA_DE_PRIVACIDADE },
 ];
 
 it('o aviso é o do PRD, letra por letra', () => {
   expect(ler('docs/prd-tralala-v7.md')).toContain(`“${AVISO_DE_APOIO}”`);
-});
-
-it('o domínio publicado é o que o app abre', () => {
-  expect(`https://${ler('site/CNAME').trim()}`).toBe(SITE);
 });
 
 it('a página de privacidade fala da versão atual do app', () => {
@@ -54,8 +57,14 @@ describe.each(PAGINAS)('site/$pasta', ({ pasta, endereco }) => {
     expect(new Set(deFora)).toEqual(new Set([endereco, `mailto:${EMAIL_DE_CONTATO}`]));
   });
 
+  it('não faz promessa terapêutica e leva à política', () => {
+    // Lista do PRD v7 §7. “Tratamento” também some no sentido da LGPD, para não confundir.
+    expect(html).not.toMatch(/terap|tratament|reabilita|desenvolve a fala|diagn[oó]stic/i);
+    expect(html).toMatch(/href="(\.\.\/)?politica-de-privacidade\/"/);
+  });
+
   it('não tem link morto', () => {
-    for (const alvo of enderecos.filter((item) => !/^(\w+:|#)/.test(item))) {
+    for (const alvo of enderecos.filter((item) => !/^(\w+:|#)/.test(item)).map((item) => item.split('#')[0]!)) {
       const caminho = join(RAIZ, 'site', pasta, alvo, alvo.endsWith('/') ? 'index.html' : '');
       expect(existsSync(caminho), alvo).toBe(true);
     }

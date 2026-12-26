@@ -9,6 +9,8 @@ export const AVISO_DE_APOIO =
 
 export const SITE = 'https://tralala.alvyntech.com';
 export const PAGINA_DE_PRIVACIDADE = `${SITE}/privacidade/`;
+/** O endereço que as fichas das lojas citam. Não mude sem mudar lá. */
+export const POLITICA_DE_PRIVACIDADE = `${SITE}/politica-de-privacidade/`;
 export const EMAIL_DE_CONTATO = 'tralala@alvyntech.com';
 
 /** O app não impede este caminho. Toda tela que fala do que fica no aparelho diz isto. */

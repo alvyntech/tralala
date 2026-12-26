@@ -4,8 +4,10 @@ App de **CAA (Comunicação Aumentativa e Alternativa)** que dá voz a crianças
 falantes ou com fala emergente. A criança toca em um cartão ilustrado, o app fala
 em voz alta, e a família passa a entender pedidos que antes viravam frustração.
 
-O app React Native implementa a **v1** descrita na [especificação v6](docs/prd-tralala-v6.md).
-O [PRD v7 — Fala Aberta](docs/prd-tralala-v7.md) orienta a próxima publicação no Brasil.
+O app React Native é a **v1**, em preparação para a publicação no Brasil, e segue o
+[PRD v7 — Fala Aberta](docs/prd-tralala-v7.md). As versões anteriores do PRD ficam em
+`docs/` como histórico. Todo cartão fala sempre, sem assinatura, conta nem nuvem
+([ADR 0001](docs/adr/0001-todo-cartao-fala-sempre.md)).
 
 **[Protótipo v7 em HTML único](docs/prototype/tralala-v7.html)** · [Roteiro de teste](docs/prototype/README.md) · [Protótipo histórico v0](docs/prototype/v0.html)
 
@@ -47,6 +49,9 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 > nada avisa, e por isso o teste de som está sempre no painel. Roteiro para testar em
 > aparelho: [validação de som](docs/drafts/validacao-de-som.md).
 
+Cada pull request roda tipos, lint, testes e bundle em separado, no GitHub Actions
+([verificar.yml](.github/workflows/verificar.yml)).
+
 ---
 
 ## Stack
@@ -56,7 +61,7 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 | App | Expo SDK 54 + React Native 0.81 | Fixado pelo projeto |
 | Rotas | Expo Router 6 | Cada arquivo em `app/` é uma tela |
 | UI | gluestack-ui v5 + NativeWind v5 + Tailwind v4 | Componentes copy-paste, tokens em CSS |
-| Banco | expo-sqlite + Drizzle ORM | Local-first, como o PRD §8 pede |
+| Banco | expo-sqlite + Drizzle ORM | Dados locais, como o PRD v7 §6 pede |
 | Estado | Zustand | Quatro stores pequenos, sem boilerplate |
 | Animação | Reanimated 4 | Micro-feedback curto, nunca decorativo |
 | Voz | expo-audio (áudio embarcado e gravação) + expo-speech (TTS) | Offline, sem custo por uso |
@@ -107,7 +112,7 @@ regras dão para testar sem simulador.
 
 ---
 
-## Comportamento do aplicativo nativo na v6
+## Comportamento do aplicativo nativo
 
 | Requisito | Onde vive |
 |---|---|
@@ -142,10 +147,14 @@ e não passa por essa tabela.
 
 - **Áudio e transferência local.** Ouvir e aprovar as 27 vozes embarcadas
   e testar a cópia completa entre dois aparelhos, inclusive de Android para iPhone.
-  Conta, login e nuvem ficam para uma etapa posterior.
-- **Privacidade e validação.** Publicar a [página pública](site/README.md), escrever a
-  política de privacidade e concluir as verificações em aparelho, com as
-  famílias e as fonoaudiólogas previstas na v7.
+  A v1 não tem conta, login, nuvem nem compra. Qualquer uma delas depende de uma
+  decisão posterior (PRD v7 §2).
+- **Versão instalável.** Gerar e enviar os builds de teste, pelo
+  [roteiro das lojas](docs/drafts/versoes-de-teste.md).
+- **Privacidade e validação.** Passar a
+  [política de privacidade](https://tralala.alvyntech.com/politica-de-privacidade/) por
+  revisão jurídica, preencher as [fichas das lojas](docs/drafts/fichas-das-lojas.md) e
+  concluir as verificações em aparelho, com as famílias e as fonoaudiólogas previstas na v7.
 
 ---
 

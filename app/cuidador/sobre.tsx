@@ -25,6 +25,7 @@ import {
   EMAIL_DE_CONTATO,
   O_QUE_NAO_COLETA,
   PAGINA_DE_PRIVACIDADE,
+  POLITICA_DE_PRIVACIDADE,
 } from '@/domain/sobre';
 import { Pagina } from '@/features/cuidador/components/Pagina';
 
@@ -116,6 +117,18 @@ export default function TelaSobre() {
             falha="O navegador não abriu. Copie o endereço e abra em outro lugar."
           />
         </View>
+      </Secao>
+
+      <Secao
+        titulo="Política de privacidade"
+        descricao="Quem responde pelo app e quais são os seus direitos."
+      >
+        <EnderecoDeFora
+          endereco={POLITICA_DE_PRIVACIDADE}
+          link={POLITICA_DE_PRIVACIDADE}
+          acao="Ler a política"
+          falha="O navegador não abriu. Copie o endereço e abra em outro lugar."
+        />
       </Secao>
 
       <Secao

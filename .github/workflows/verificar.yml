@@ -1,0 +1,42 @@
+# As quatro verificações do CLAUDE.md, cada uma com o próprio resultado no pull request.
+# O nome de cada uma é o que a proteção dos branches exige: mudou aqui, mude lá.
+name: Verificar
+
+on: pull_request
+
+permissions:
+  contents: read
+
+# Um push novo no mesmo pull request substitui a verificação anterior.
+concurrency:
+  group: verificar-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verificar:
+    name: ${{ matrix.nome }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # Um erro de lint não pode esconder um teste quebrado.
+      fail-fast: false
+      matrix:
+        include:
+          - nome: Tipos
+            comando: npm run typecheck
+          - nome: Lint
+            comando: npm run lint
+          - nome: Testes
+            comando: npm test
+          - nome: Bundle
+            comando: npx expo export --platform ios --platform android --output-dir "$RUNNER_TEMP/bundle"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: ${{ matrix.comando }}

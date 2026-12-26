@@ -12,6 +12,7 @@ A página pública, em <https://tralala.alvyntech.com>. HTML e CSS escritos à m
 | `marca.svg` | Cópia de `assets/brand/tralala-linha-unica.svg` |
 | `icone.svg`, `icone-180.png` | O ícone do app, para a aba e a tela de início. Saem de `npm run icones`: não edite à mão |
 | `compartilhar.png` | A imagem de quando alguém manda o link, 1200 × 630 |
+| `sitemap.xml`, `robots.txt` | A lista de páginas para os buscadores e o arquivo que aponta para ela |
 | `fontes/` | Nunito, com a licença OFL |
 
 ## Ver no computador
@@ -24,6 +25,7 @@ python3 -m http.server 8000 --directory site
 
 - **A página de privacidade descreve o código.** Mudou o que o app guarda, uma permissão, um jeito de exportar ou de apagar, mude a página e a lista `O_QUE_NAO_COLETA` em `src/domain/sobre.ts`. Subiu a versão do app, releia a página inteira contra o código. Se a mudança alcança o que chega até nós ou sai do aparelho, mude também a política e a data dela.
 - **Mudou um desenho no app,** rode `npm test -- -u desenhos-do-site` para exportar de novo.
+- **Criou uma página,** inclua o endereço em `sitemap.xml` e em `PAGINAS`, no `site.test.ts`.
 - `npm test` confere o aviso, o contato, os links e se nada é carregado de fora.
 - Não escreva depoimento, número, data de lançamento, promessa de resultado, diagnóstico nem terapia.
 

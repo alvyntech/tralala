@@ -4,8 +4,8 @@
  * e não tem link morto.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { version } from '../../../package.json';
@@ -39,6 +39,17 @@ it('a página de privacidade fala da versão atual do app', () => {
 
 it('a marca do site é a do app', () => {
   expect(ler('site/marca.svg')).toBe(ler('assets/brand/tralala-linha-unica.svg'));
+});
+
+it('o sitemap lista todas as páginas, e o robots.txt aponta para ele', () => {
+  const pastas = readdirSync(join(RAIZ, 'site'), { recursive: true, encoding: 'utf8' })
+    .filter((arquivo) => basename(arquivo) === 'index.html')
+    .map((arquivo) => dirname(arquivo).replace(/^\.$/, ''));
+  expect(pastas.sort()).toEqual(PAGINAS.map(({ pasta }) => pasta).sort());
+
+  const listados = [...ler('site/sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((achado) => achado[1]);
+  expect(listados).toEqual(PAGINAS.map(({ endereco }) => endereco));
+  expect(ler('site/robots.txt')).toContain(`Sitemap: ${SITE}/sitemap.xml`);
 });
 
 describe.each(PAGINAS)('site/$pasta', ({ pasta, endereco }) => {

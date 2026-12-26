@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- Fonte de docs/design/media/social-preview.png (1280 × 640). Como gerar: docs/design/README.md -->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Tralalá: imagem de compartilhamento do repositório</title>
+  <style>
+    @font-face { font-family: Nunito; src: url('../../../site/fontes/nunito.woff2') format('woff2'); font-weight: 200 1000; }
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 1280px; height: 640px; overflow: hidden; background: #1C2A4A; color: #FFF; font-family: Nunito, sans-serif; }
+    main { display: grid; grid-template-columns: 588px 512px; justify-content: space-between; align-items: center; height: 100%; padding: 0 64px 0 72px; }
+    .marca { display: block; width: 330px; height: auto; margin-left: -6px; }
+    h1 { margin-top: 40px; font-size: 72px; font-weight: 900; line-height: 1.12; letter-spacing: -0.01em; }
+    p { margin-top: 28px; font-size: 29px; font-weight: 700; line-height: 1.35; color: #C9D6EA; }
+    ul { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0; list-style: none; }
+    li { display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 252px; padding: 10px 8px 12px; border: 6px solid var(--cor); border-radius: 22px; background: #FFF; }
+    li img { width: 192px; height: 180px; }
+    li span { font-size: 24px; font-weight: 800; line-height: 1; color: #22303A; text-transform: uppercase; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <div>
+      <img class="marca" src="../../../site/marca.svg" alt="Tralalá">
+      <h1>A criança toca<br>no desenho.<br>O app fala.</h1>
+      <p>Comunicação alternativa (CAA)<br>em português do Brasil</p>
+    </div>
+    <ul>
+      <li style="--cor: #E07B39"><img src="../../../site/desenhos/agua.svg" alt=""><span>Quero água</span></li>
+      <li style="--cor: #3E6FB0"><img src="../../../site/desenhos/feliz.svg" alt=""><span>Estou feliz</span></li>
+      <li style="--cor: #2E8B57"><img src="../../../site/desenhos/brincar.svg" alt=""><span>Quero brincar</span></li>
+      <li style="--cor: #6B5B95"><img src="../../../site/desenhos/nao.svg" alt=""><span>Não</span></li>
+    </ul>
+  </main>
+</body>
+</html>

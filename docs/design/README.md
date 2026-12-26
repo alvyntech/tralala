@@ -18,4 +18,10 @@ Create a subfolder when you have the first file for it.
 - Remove personal data from screenshots before you add them.
 - Check that the license allows us to use any third-party font, icon or image, and note the source.
 
+## Repository social preview
+
+`media/social-preview.png` (1280 × 640) is the image GitHub shows when someone shares the repository link. It also opens the root README. Its source is `assets/social-preview.html`, which uses the drawings, logo and font from `site/`.
+
+To change it, edit the HTML, open it in Chrome with a 1280 × 640 viewport at 1x scale, and capture the screenshot over the PNG. Then upload the PNG in the repository's **Settings → General → Social preview**, because GitHub does not read it from the code.
+
 Interactive screens go in [`prototype/`](../prototype/README.md).

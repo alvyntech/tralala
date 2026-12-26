@@ -19,7 +19,9 @@ O app não consegue ler o volume do aparelho sem uma dependência nativa nova. P
 
 ## Antes de começar
 
-- Use pelo menos um Android de entrada e um iPhone, com o app instalado em versão de release. Em desenvolvimento, os áudios vêm pela rede e a medida não vale.
+- Use pelo menos um Android de entrada e um iPhone, e um tablet para os cenários, como pede o [PRD v7 §8.1](../prd-tralala-v7.md#81-antes-da-publicação--t1-de-2027).
+- Instale uma versão de release: no Android, o APK do build `preview`; no iPhone, o TestFlight ([roteiro](versoes-de-teste.md)). Em desenvolvimento, os áudios vêm pela rede e a medida não vale.
+- Em **Ajustes**, deixe a voz ao tocar ligada e a velocidade no padrão.
 - Prepare três cartões: um original (**QUERO ÁGUA**), um novo sem gravação (**QUERO SUCO**) e um com a sua gravação. Cada um usa uma fonte de voz diferente.
 - Use dados de teste, fora da rotina da criança.
 
@@ -38,7 +40,7 @@ O app fala quando o dedo sai da tela, então toque rápido. Meça sem Bluetooth:
 Em cada um, toque nos três cartões e depois na frase com os três. Anote se cada um falou e, se não falou, se o ⚙ ganhou o ponto e se o painel explicou. Antes de anotar que não avisou, espere dez segundos sem tocar em nada: o app tenta todas as vozes do cartão antes de desistir.
 
 1. **Normal.** Volume alto, sem fone.
-2. **Modo avião.** Feche o app e abra de novo sem rede.
+2. **Modo avião.** Feche o app e abra de novo sem rede. Atenção a **QUERO SUCO**: algumas vozes do sistema precisam da internet.
 3. **iPhone no modo silencioso.** Os cartões com áudio devem falar. Falta confirmar se a voz do sistema, em **QUERO SUCO**, também fala.
 4. **Fone com fio.** Conecte e desconecte com o app aberto.
 5. **Bluetooth.** Conecte, toque, desligue a caixa ou o fone e toque de novo.
@@ -50,26 +52,81 @@ Em cada um, toque nos três cartões e depois na frase com os três. Anote se ca
 
 ## Resultados: do toque até o som
 
-Uma linha por aparelho e cartão.
+Copie as três linhas para cada aparelho a mais.
 
-| Data | Aparelho | Sistema e versão | Versão do app | Cartão | Primeiro toque (ms) | Mediana (ms) | Pior (ms) |
-|---|---|---|---|---|---|---|---|
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
-| | | | | | | | |
+| Data | Aparelho | Sistema e versão | Versão do app | Cartão | Primeiro toque (ms) | Mediana (ms) | Pior (ms) | Menos de 150 ms? |
+|---|---|---|---|---|---|---|---|---|
+| | Android de entrada:  | | | Original | | | | |
+| | Android de entrada:  | | | Sem gravação | | | | |
+| | Android de entrada:  | | | Gravado | | | | |
+| | iPhone:  | | | Original | | | | |
+| | iPhone:  | | | Sem gravação | | | | |
+| | iPhone:  | | | Gravado | | | | |
+
+A meta vale para o **pior** dos dez toques, e não só para a mediana.
 
 ## Resultados: cenários
 
-Uma linha por aparelho e cenário.
+Em cada aparelho, escreva **ok**, **mudo** ou **—** quando não se aplica. "Avisou" só importa quando algo ficou mudo.
 
-| Data | Aparelho | Sistema e versão | Versão do app | Cenário | Original | Sem gravação | Gravado | Frase | Avisou o adulto? | Observações |
-|---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | |
-| | | | | | | | | | | |
-| | | | | | | | | | | |
-| | | | | | | | | | | |
-| | | | | | | | | | | |
-| | | | | | | | | | | |
+### Android de entrada
+
+Data, modelo, sistema e versão do app:
+
+| Cenário | Original | Sem gravação | Gravado | Frase | Avisou? | Observações |
+|---|---|---|---|---|---|---|
+| 1. Normal | | | | | | |
+| 2. Modo avião | | | | | | |
+| 3. iPhone no silencioso | — | — | — | — | — | |
+| 4. Fone com fio | | | | | | |
+| 5. Bluetooth | | | | | | |
+| 6. Depois de uma ligação | | | | | | |
+| 7. Depois de gravar | | | | | | |
+| 8. Volume no zero | | | | | | |
+| 9. Android sem motor de voz | | | | | | |
+| 10. Voz de volta | | | | | | |
+
+### iPhone
+
+Data, modelo, sistema e versão do app:
+
+| Cenário | Original | Sem gravação | Gravado | Frase | Avisou? | Observações |
+|---|---|---|---|---|---|---|
+| 1. Normal | | | | | | |
+| 2. Modo avião | | | | | | |
+| 3. iPhone no silencioso | | | | | | |
+| 4. Fone com fio | | | | | | |
+| 5. Bluetooth | | | | | | |
+| 6. Depois de uma ligação | | | | | | |
+| 7. Depois de gravar | | | | | | |
+| 8. Volume no zero | | | | | | |
+| 9. Android sem motor de voz | — | — | — | — | — | |
+| 10. Voz de volta | — | — | — | — | — | |
+
+### Tablet
+
+Data, modelo, sistema e versão do app:
+
+| Cenário | Original | Sem gravação | Gravado | Frase | Avisou? | Observações |
+|---|---|---|---|---|---|---|
+| 1. Normal | | | | | | |
+| 2. Modo avião | | | | | | |
+| 3. iPhone no silencioso | | | | | | |
+| 4. Fone com fio | | | | | | |
+| 5. Bluetooth | | | | | | |
+| 6. Depois de uma ligação | | | | | | |
+| 7. Depois de gravar | | | | | | |
+| 8. Volume no zero | | | | | | |
+| 9. Android sem motor de voz | | | | | | |
+| 10. Voz de volta | | | | | | |
+
+## O que fazer com o resultado
+
+| Resultado | Próximo passo |
+|---|---|
+| Tudo dentro das metas | Preencher as tabelas e fechar a issue #25 |
+| Passou de 150 ms | Abrir uma issue com aparelho, cartão e números. Anotar se foi só no primeiro toque ou em todos |
+| Ficou mudo e avisou | Abrir uma issue. A meta foi cumprida, mas a criança ficou sem voz |
+| Ficou mudo e não avisou | Abrir uma issue P0. Bloqueia o [teste com famílias](teste-com-familias.md) |
+
+O volume no zero é a exceção conhecida: não avisa, e a orientação fica em **Testar o som**.

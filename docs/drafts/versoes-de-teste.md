@@ -16,6 +16,25 @@
 
 O app declara que não usa criptografia sujeita a controle de exportação (`usesNonExemptEncryption: false`): ele só calcula o código do PIN e não abre conexão própria.
 
+## Gerar nesta máquina
+
+Para a equipe testar sem esperar a conta no Expo, por exemplo na [validação de som](validacao-de-som.md). O resultado fica em `builds/`, com a versão e o commit no nome.
+
+| Comando | O que gera | Do que precisa |
+|---|---|---|
+| `npm run build:android` | APK para qualquer Android a partir do 7 | Android SDK e Java de 17 a 24 |
+| `npm run build:ios` | IPA para iPhones e iPads registrados na conta da Apple | macOS, Xcode, CocoaPods e `APPLE_TEAM_ID` |
+| `npm run build:ios:simulador` | App para o simulador do Mac. Não serve para testar a voz do sistema | macOS, Xcode e CocoaPods |
+
+```bash
+npm run build:android
+APPLE_TEAM_ID=XXXXXXXXXX npm run build:ios
+```
+
+- Acrescente `-- --limpo` depois de mudar o `app.json` ou uma dependência nativa. Ele refaz `android/` ou `ios/` do zero.
+- **Assine o iOS com a conta da Alvyn Tech.** O Xcode registra `com.alvyntech.tralala` na conta usada, e outra conta não consegue registrá-lo depois.
+- **Não entregue estes arquivos às famílias.** A assinatura não é a das lojas. Para trocar pela versão da loja, pode ser preciso desinstalar, e isso apaga os dados. Antes, guarde uma cópia `.tralala` fora do aparelho.
+
 ## O que falta ter em mãos
 
 - [ ] Uma organização no [Expo](https://expo.dev), de preferência da Alvyn Tech e não de uma pessoa
@@ -33,7 +52,8 @@ O `init` grava o identificador do projeto no `app.json`. Faça o commit dele ant
 npm install --global eas-cli
 eas login
 eas init
-eas build --profile production --platform all
+npm run build:android:loja
+npm run build:ios:loja
 eas submit --profile interno --platform android --latest
 eas submit --profile production --platform ios --latest
 ```

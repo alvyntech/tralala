@@ -45,7 +45,7 @@ uma criança que organiza o mundo por ordem, lugar e cor.
 
 - **Famílias e fonoaudiólogas:** escrevam para [tralala@alvyntech.com](mailto:tralala@alvyntech.com) com dúvidas e ideias.
 - **Quem desenvolve:** achou um problema ou uma barreira de acessibilidade? [Abra uma issue](https://github.com/alvyntech/tralala/issues). Não inclua nome, foto ou voz de criança.
-- **Quem quer ver sem instalar:** baixe o [protótipo em HTML único](docs/prototype/tralala-v7.html) (no GitHub, **Download raw file**) e abra no navegador. O [roteiro](docs/prototype/README.md) explica os limites dele.
+- **Quem quer ver sem instalar:** baixe o [protótipo em HTML único](docs/prototype/index.html) (no GitHub, **Download raw file**) e abra no navegador. O [roteiro](docs/prototype/README.md) explica os limites dele.
 
 ## In English
 

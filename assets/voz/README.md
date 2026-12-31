@@ -8,7 +8,7 @@ Um MP3 por conceito do [catálogo](../../src/domain/catalogo.ts). O nome do arqu
 |---|---|
 | Modelo | [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) v1.0, voz sintética aberta |
 | Voz | `pf_dora` (português do Brasil) |
-| Arquivos | Cópia sem alteração de [`docs/prototype/audio/`](../../docs/prototype/audio/), gerados localmente para o protótipo |
+| Arquivos | Cópia sem alteração de [`docs/prototype/v7/audio/`](../../docs/prototype/v7/audio/), gerados localmente para o protótipo |
 | Formato | MP3, 24 kHz, mono |
 
 O motor de geração não faz parte do app: só os áudios prontos.

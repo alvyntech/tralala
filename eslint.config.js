@@ -10,6 +10,8 @@ module.exports = defineConfig([
       // Componentes do gluestack-ui são copy-paste da biblioteca; trocá-los por
       // `npx gluestack-ui add` tem que continuar sendo indolor.
       'components/ui/*',
+      // Os protótipos são páginas avulsas, com build e testes próprios. Não entram no app.
+      'docs/prototype/*',
     ],
   },
 ]);

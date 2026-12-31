@@ -84,6 +84,9 @@ No VS Code, use **Executar → Iniciar Servidor** (as configurações estão em
 |---|---|
 | `npm run dev` | Sobe o servidor de desenvolvimento |
 | `npm run ios` / `npm run android` | Abre no simulador |
+| `npm run build:android` | Gera um APK nesta máquina, sem conta no Expo ([requisitos](docs/drafts/versoes-de-teste.md#gerar-nesta-máquina)) |
+| `npm run build:ios` / `npm run build:ios:simulador` | Gera um IPA para aparelhos registrados ou um app para o simulador, nesta máquina |
+| `npm run build:android:loja` / `npm run build:ios:loja` | Gera, pelo EAS, a versão que vai para as lojas |
 | `npm run typecheck` | Confere os tipos |
 | `npm run lint` | Roda o ESLint |
 | `npm test` | Roda os testes (Vitest, em Node, sem simulador) |

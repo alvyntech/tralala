@@ -1,0 +1,18 @@
+<body><style>button.chip[aria-pressed=true]{background:var(--acao);color:white}.chip{padding:8px;border-radius:15px}a{color:var(--acao)}
+body{background:var(--papel);max-width:1350px;padding:24px;min-height:100vh;display:grid;grid-template-columns:minmax(290px,390px) max-content;margin:auto;justify-content:space-around;align-items:center;gap:26px}
+h1{margin:18px 0}
+.logo img{width:115px}
+iframe{display:block;border:0;width:390px;height:max(580px,min(844px,100dvh - 78px));border-radius:30px;background:#fff;box-shadow:0 0 0 9px #292341,0 25px 65px #302a5826;max-width:100%}
+section{padding-top:16px}
+.buttons{display:flex;flex-wrap:wrap;gap:6px;margin:24px 0}
+.chip{padding:10px 14px}
+a{display:block;min-height:48px;font-weight:560}
+@media(max-width:1150px){body{display:flex;flex-direction:column;justify-content:start;gap:9px;padding:12px 8px 28px}section{display:flex;align-items:center;gap:16px;padding:0;flex-wrap:wrap;justify-content:center}section p,section h1,.logo,small{display:none}a{min-height:25px;font-size:.82rem}.buttons{margin:0;gap:3px}.chip{min-height:48px;padding:8px;font-size:.82rem}iframe{margin-top:12px;max-width:calc(100vw - 32px)}}
+</style>
+<section><div class="logo"><img src="@@MARCA@@" alt="Tralalá"></div><h1>Tralalá no celular</h1><p>Mude a largura para conferir o mesmo app em diferentes telas. A posição de cada palavra continua a mesma ao mudar de tamanho.</p>
+<div class="buttons"><button class="chip" data-width="320">320 px</button><button class="chip" data-width="390" aria-pressed="true">390 px</button><button class="chip" data-width="430">430 px</button><button class="chip" data-width="768">768 px</button></div>
+<a href="personagens.html">Comparar os desenhos</a><a href="index.html" target="app">Reabrir prancha</a><a href="index.html">Abrir em tela cheia ↗</a><small>Protótipo local · Use dados de teste.</small>
+</section>
+<iframe title="Protótipo móvel do app" name="app" src="index.html"></iframe>
+<script>document.querySelectorAll('[data-width]').forEach(b=>b.onclick=()=>{document.querySelector('iframe').style.width=b.dataset.width+'px';for(const k of document.querySelectorAll('button'))k.setAttribute('aria-pressed',String(b===k))})</script>
+</body></html>

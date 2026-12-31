@@ -1,0 +1,40 @@
+<body>
+<style>
+body{padding:clamp(14px,3vw,56px);max-width:1430px;margin:auto}
+header,footer,.fileira,.pessoas{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.fileira{justify-content:space-between}
+header img{width:145px}
+a{text-decoration:none;font-weight:830;color:var(--acao)}
+h1{font-weight:940;letter-spacing:-.05em;font-size:clamp(29px,3.4vw,53px);margin:34px 0 6px;line-height:1.1}
+p{margin:10px 0;color:var(--apoio);max-width:69ch}
+.fileira{margin:24px 0 12px}
+.pessoas button{gap:6px;border:2px solid var(--linha);background:white;border-radius:18px;padding:6px 20px 6px 10px}
+.pessoas svg{width:60px}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:#e8e5ff;border-color:var(--acao);color:#44328a}
+#temas{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+#itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:16px}
+#itens .cartao{font-size:18px;gap:8px;padding:10px 6px 16px;justify-content:start}
+#itens svg{display:block;width:95%;max-height:196px}
+#itens.teste{grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px}
+#itens.teste .cartao{padding:5px 0;height:149px;justify-content:center;border-width:2px}
+#itens.teste svg{width:120px;max-width:100%}
+#comparar{width:min(960px,95vw);overflow:auto}
+#comparar:not([open]){display:none}
+#comparar .barra{display:flex;justify-content:space-between}
+.quadro{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:16px 8px;text-align:center}
+.quadro img,.quadro svg{width:100%;display:block;margin-bottom:7px}
+footer{margin:35px 0 15px;gap:24px}
+#comparar p{padding:0 19px 13px}
+@media(max-width:590px){#itens{grid-template-columns:repeat(2,1fr);gap:9px}#itens .cartao{font-size:16px}.pessoas{gap:6px;flex-wrap:nowrap;width:100%}.pessoas button{flex:1;flex-direction:column;padding:6px}.pessoas svg{width:50px}.quadro{grid-template-columns:repeat(2,1fr)}#temas button{padding:0 11px;font-size:15px}header img{width:105px}header a{font-size:15px}}
+</style>
+<header><img alt="Tralalá" id="marca"><a href="index.html">Abrir a prancha ↗</a></header>
+<h1>Um gesto para cada palavra</h1>
+<p>Escolha um personagem para ver as 27 cenas. Toque em um cartão para comparar os três desenhos com o original. Esta galeria é para adultos e não altera a prancha.</p>
+<a id="revisao" href="galeria/antes-e-depois.html">Ver as mãos antes e depois ↗</a>
+<div class="fileira"><div class="pessoas"></div><button id="teste" class="secundario" aria-pressed="false">Ver a 120 px sem texto</button></div>
+<div id="temas"></div>
+<div id="itens"></div>
+<footer><a href="galeria/personagens.png">Folha de personagens ↗</a><a id="pdf" href="galeria/pranchas-a4.pdf">A4 vertical ↗</a><a id="horizontal" href="galeria/pranchas-horizontal-a4.pdf">A4 horizontal ↗</a><a href="mobile.html">Tamanhos de tela ↗</a></footer>
+<dialog id="comparar" aria-labelledby="palavra"><div class="barra"><h1 id="palavra"></h1><button id="fim" aria-label="Fechar">✕</button></div><div class="quadro"></div><p>Para avaliar o gesto, mostre a imagem sem texto a outra pessoa. Peça que diga o que entendeu antes de revelar o rótulo.</p></dialog>
+<script>@@JS@@</script>
+</body></html>

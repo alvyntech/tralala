@@ -1,0 +1,20 @@
+import {readFileSync,writeFileSync} from 'node:fs'
+import {PRANCHAS} from './src/catalogo.mjs'
+const read=f=>readFileSync(f,'utf8')
+const data=(f,m)=>'data:'+m+';base64,'+readFileSync('assets/'+f).toString('base64')
+const marca=data('marca.svg','image/svg+xml'),icone=data('icone.svg','image/svg+xml'),font=data('fontes/nunito.woff2','font/woff2')
+const lista=PRANCHAS.flatMap(({cartoes})=>cartoes.map(([id])=>id))
+const audio=Object.fromEntries(lista.map(k=>[k,data('audio/'+k+'.mp3','audio/mpeg')]))
+const original=Object.fromEntries(lista.map(k=>[k,data('anteriores/'+k+'.svg','image/svg+xml')]))
+const commons=[read('src/catalogo.mjs'),read('src/personagens.mjs')].join('\n').replaceAll('export ','')
+const pre='const MARCA='+JSON.stringify(marca)+';\n'
+const appjs=[commons,pre,'const classicos='+JSON.stringify(original)+';personagens.push("Original");','const FALAS='+JSON.stringify(audio)+';',read('src/cuidador.js'),read('src/prototipo.js')].join('\n')
+const css=read('src/prancha.css')+read('src/telas.css')
+const fill=s=>s.replaceAll('@@MARCA@@',marca).replaceAll('@@ICONE@@',icone).replaceAll('@@FONT@@',font)
+const shell=fill(read('src/index.html').replace('@@CSS@@',()=>css))
+const app=shell.replace('@@JS@@',()=>"'use strict';\n(()=>{\n"+appjs+'\n})();')
+writeFileSync('index.html',app)
+const head=shell.slice(0,shell.indexOf('<body>'))
+writeFileSync('mobile.html',head.replace("default-src 'none';","default-src 'none';frame-src 'self' file:;").replace('Prancha de comunicação','Prévia móvel')+fill(read('src/mobile.html')))
+writeFileSync('personagens.html',head.replace('Prancha de comunicação','Comparar personagens')+read('src/galeria.html').replace('@@JS@@',()=>[commons,pre,'const anteriores='+JSON.stringify(original)+';',read('src/revisao.js')].join('\n')))
+console.log('Tralalá • prancha, galeria e prévia reconstruídas.')

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f7f9fa">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; font-src 'self' file:; img-src 'self' file: data: blob:; media-src 'self' file: data: blob:; base-uri 'none'; form-action 'none'">
+  <title>Tralalá · Prancha de comunicação</title>
+  <link rel="icon" href="tralala.svg">
+  <link rel="stylesheet" href="prancha.css">
+  <script defer src="catalogo.js"></script>
+  <script defer src="prototipo.js"></script>
+</head>
+<body>
+  <!-- Protótipo da v7. A criança consegue se comunicar também sem uma voz instalada? -->
+  <div id="aplicativo">
+    <header class="topo">
+      <img class="marca" src="tralala.svg" alt="Tralalá">
+      <div id="paginas" hidden>
+        <button id="anterior" aria-label="Cartões anteriores" data-icone="esquerda"></button>
+        <span id="numero" aria-live="polite"></span>
+        <button id="proxima" aria-label="Mais cartões" data-icone="direita"></button>
+      </div>
+      <button id="cuidador" class="secundario" data-icone="cadeado" aria-haspopup="dialog">Cuidador</button>
+    </header>
+
+    <section class="tira" aria-label="Minha frase">
+      <button id="frase" aria-label="Ouvir frase" disabled></button>
+      <div class="controles">
+        <button id="desfazer" title="Apagar último cartão" aria-label="Apagar último cartão" data-icone="apagar" disabled></button>
+        <button id="limpar" title="Limpar frase" aria-label="Limpar frase" data-icone="lixeira" disabled></button>
+        <button id="ouvir" class="principal" data-icone="som" aria-label="Ouvir a frase inteira" disabled><span>Ouvir</span></button>
+      </div>
+    </section>
+    <main id="grade" class="grade"></main>
+    <nav id="pranchas" aria-label="Pranchas"></nav>
+    <div id="alerta" role="status" hidden></div>
+  </div>
+  <dialog id="painel" aria-labelledby="titulo">
+    <header class="barra">
+      <button id="voltar" data-icone="esquerda" aria-label="Voltar ao menu" hidden></button>
+      <h1 id="titulo" tabindex="-1"></h1>
+      <button id="fechar" aria-label="Voltar à prancha" data-icone="fechar"></button>
+    </header>
+    <div id="conteudo"></div>
+  </dialog>
+  <div id="impressao" aria-hidden="true"></div>
+  <noscript>Ative o JavaScript no navegador para abrir a prancha.</noscript>
+</body>
+</html>

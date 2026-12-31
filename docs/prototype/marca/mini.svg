@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Tralalá · Voz em miniatura</title>
+  <g transform="translate(46 3) scale(.94) rotate(-11 512 450)">
+    <path id="balao" fill="#6C3BFF" d="M447 120H292A248 248 0 0 0 44 368V532Q44 694 165 750L142 916Q136 956 182 931L447 780Z"/>
+    <path id="voz" fill="#00C2D1" fill-rule="evenodd" d="
+      M545 120H665A307 307 0 0 1 972 427V473A307 307 0 0 1 665 780H545Z
+      M660 339A48 48 0 0 1 736.8 281.4A281 281 0 0 1 736.8 618.6A48 48 0 0 1 660 561A185 185 0 0 0 660 339Z"/>
+  </g>
+</svg>

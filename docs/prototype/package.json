@@ -1,0 +1,14 @@
+{
+  "name": "tralala-prototipo-personagens",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node testes/fluxos.cjs && node testes/entrega.cjs",
+    "test:nativo": "node testes/nativo.cjs",
+    "exportar": "node exportar.mjs && node integracao/gerar.mjs"
+  },
+  "devDependencies": {
+    "fontkit": "3.1.1",
+    "jsdom": "29.1.1"
+  }
+}

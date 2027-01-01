@@ -19,6 +19,12 @@ export type Conceito = string;
 /** Data no formato ISO curto, `AAAA-MM-DD`. Sempre no fuso do aparelho. */
 export type DataISO = string;
 
+/**
+ * Quem aparece nos desenhos da prancha. Uma prancha usa um só, e `original` é o menino
+ * de sempre (ADR 0003).
+ */
+export type Personagem = 'original' | 'teo' | 'lia' | 'dani';
+
 /** Origem do desenho que aparece no cartão. */
 export type FonteDaArte =
   /** Ilustração embarcada, desenhada em SVG e resolvida pelo conceito. */

@@ -7,6 +7,9 @@
  *
  * Trocar o desenho embutido pelo desenho definitivo da autora é acrescentar a
  * cena em `cenas.tsx`. Nenhuma prancha muda.
+ *
+ * Téo, Lia e Dani têm as mesmas cenas em `redesign/`. Se faltar uma no conjunto
+ * escolhido, aparece o desenho original, e nunca um cartão sem desenho.
  */
 
 import { memo, useState } from 'react';
@@ -15,10 +18,11 @@ import { Image } from 'expo-image';
 import Svg, { Circle, G, Text as SvgText } from 'react-native-svg';
 
 import { estiloDaCategoria } from '@/design-system/categorias';
-import { fonte, personagem } from '@/design-system/tokens';
-import type { Categoria, FonteDaArte } from '@/domain/tipos';
+import { fonte, personagem as cores } from '@/design-system/tokens';
+import type { Categoria, FonteDaArte, Personagem } from '@/domain/tipos';
 import { buscarCena, type Cena } from './personagem/cenas';
 import { BOCAS, BracosAoLado, Cabeca, OLHOS, SOBRANCELHAS, Tronco } from './personagem/pecas';
+import { cenaDoPersonagem } from './redesign/escolha';
 
 /** Ordem de empilhamento fixa: o que está atrás nunca cobre o rosto. */
 function DesenhoDaCena({ cena }: { cena: Cena }) {
@@ -64,6 +68,8 @@ export interface IlustracaoProps {
   readonly comCirculo?: boolean;
   /** Dessatura a arte. Só na lista do cuidador, para cartão oculto (RF08). */
   readonly esmaecida?: boolean;
+  /** De quem é o desenho. Não muda foto nem cartão sem cena. */
+  readonly personagem?: Personagem;
 }
 
 function IlustracaoBase({
@@ -73,6 +79,7 @@ function IlustracaoBase({
   rotulo = '',
   comCirculo = true,
   esmaecida = false,
+  personagem = 'original',
 }: IlustracaoProps) {
   const estilo = estiloDaCategoria(categoria);
   const opacidade = esmaecida ? 0.38 : 1;
@@ -98,15 +105,19 @@ function IlustracaoBase({
     );
   }
 
-  const cena = buscarCena(arte.tipo === 'foto' ? (conceito ?? '') : arte.conceito);
+  const chave = arte.tipo === 'foto' ? (conceito ?? '') : arte.conceito;
+  const CenaEscolhida = cenaDoPersonagem(chave, personagem);
+  const cena = buscarCena(chave);
 
   return (
     <Svg viewBox="0 0 320 300" width="100%" height="100%" opacity={opacidade}>
       {comCirculo ? <Circle cx={160} cy={150} r={128} fill={estilo.suave} /> : null}
-      {cena ? (
+      {CenaEscolhida ? (
+        <CenaEscolhida />
+      ) : cena ? (
         <DesenhoDaCena cena={cena} />
       ) : (
-        <Inicial texto={rotulo} cor={personagem.traco} />
+        <Inicial texto={rotulo} cor={cores.traco} />
       )}
     </Svg>
   );

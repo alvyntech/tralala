@@ -21,7 +21,8 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "licencas": "node scripts/gerar-licencas.mjs",
-    "icones": "node scripts/gerar-icones.mjs"
+    "icones": "node scripts/gerar-icones.mjs",
+    "personagens": "node scripts/gerar-personagens.mjs"
   },
   "dependencies": {
     "@expo/html-elements": "^0.12.5",

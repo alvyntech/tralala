@@ -40,7 +40,7 @@ Vetorial chapado, contorno limpo, personagem consistente. Sem gradiente, sem som
 | Cabelo / traço facial | `#3A2E2A` |
 | Camiseta | `#2E7D8F` |
 | Fundo do cartão | `#FFFFFF` |
-| Rótulo | `#22303A` |
+| Rótulo | `#202842` |
 
 **Bordas por categoria** (a cor forte vive na borda, nunca atrás do desenho):
 
@@ -51,7 +51,7 @@ Vetorial chapado, contorno limpo, personagem consistente. Sem gradiente, sem som
 | Dia a dia (ações) | `#2E8B57` | `#E8F4EC` |
 | Núcleo de frase | `#6B5B95` | `#EDEAF4` |
 
-**Tipografia do rótulo**: sem serifa, peso bold, caixa alta, cor `#22303A`. Uma linha sempre que couber; rótulo longo quebra em duas, nunca reduz abaixo de 22 px.
+**Tipografia do rótulo**: sem serifa, peso bold, caixa alta, cor `#202842`. Uma linha sempre que couber; rótulo longo quebra em duas, nunca reduz abaixo de 22 px.
 
 ### Anatomia do cartão
 

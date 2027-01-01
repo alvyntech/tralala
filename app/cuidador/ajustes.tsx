@@ -56,12 +56,12 @@ function Escolha({
       accessibilityRole="radio"
       accessibilityState={{ selected: selecionada }}
       className={`min-h-toque flex-row items-center gap-3 rounded-campo border-2 px-3 py-2.5 ${
-        selecionada ? 'border-nucleo bg-nucleo-suave' : 'border-linha bg-card'
+        selecionada ? 'border-acao bg-acao-suave' : 'border-linha bg-card'
       }`}
     >
       <View
         className={`h-5 w-5 rounded-full border-2 ${
-          selecionada ? 'border-nucleo bg-nucleo' : 'border-linha'
+          selecionada ? 'border-acao bg-acao' : 'border-linha'
         }`}
       />
       <View className="flex-1">
@@ -289,7 +289,7 @@ export default function TelaDeAjustes() {
               <View
                 key={i}
                 className={`h-12 w-12 items-center justify-center rounded-campo border-2 ${
-                  i < pinNovo.length ? 'border-nucleo bg-nucleo-suave' : 'border-linha'
+                  i < pinNovo.length ? 'border-acao bg-acao-suave' : 'border-linha'
                 }`}
               >
                 <Texto className="text-xl font-bold">{pinNovo[i] ? '•' : ''}</Texto>

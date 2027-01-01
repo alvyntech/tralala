@@ -22,23 +22,23 @@
 @layer theme {
   :root {
     /* Tokens semânticos consumidos pelos componentes do gluestack-ui */
-    --background: 247 249 250; /* papel */
-    --foreground: 34 48 58; /* tinta */
+    --background: 246 247 252; /* papel */
+    --foreground: 32 40 66; /* tinta */
     --card: 255 255 255;
     --popover: 255 255 255;
-    --popover-foreground: 34 48 58;
-    --primary: 107 91 149; /* roxo do núcleo de frase */
+    --popover-foreground: 32 40 66;
+    --primary: 88 69 189; /* ação */
     --primary-foreground: 255 255 255;
-    --secondary: 237 242 245;
-    --secondary-foreground: 34 48 58;
-    --muted: 240 245 247;
-    --muted-foreground: 97 114 126;
-    --accent: 237 234 244;
-    --accent-foreground: 61 52 87;
+    --secondary: 240 242 248; /* neutro */
+    --secondary-foreground: 32 40 66;
+    --muted: 240 242 248; /* neutro */
+    --muted-foreground: 85 96 119; /* tinta fraca */
+    --accent: 238 235 255; /* ação suave */
+    --accent-foreground: 56 39 98;
     --destructive: 179 65 58;
-    --border: 215 222 227; /* linha */
-    --input: 215 222 227;
-    --ring: 107 91 149;
+    --border: 226 229 239; /* linha */
+    --input: 226 229 239;
+    --ring: 88 69 189;
   }
 }
 
@@ -65,14 +65,19 @@
   /* ── Categorias de cartão (brief §3) ──────────────────────────────────── */
   --color-necessidades: #e07b39;
   --color-necessidades-suave: #fbede1;
+  --color-necessidades-escura: #99430b;
   --color-emocoes: #3e6fb0;
   --color-emocoes-suave: #e7eff9;
+  --color-emocoes-escura: #315a96;
   --color-diaadia: #2e8b57;
   --color-diaadia-suave: #e8f4ec;
+  --color-diaadia-escura: #226641;
   --color-nucleo: #6b5b95;
   --color-nucleo-suave: #edeaf4;
+  --color-nucleo-escura: #5c4b86;
   --color-personalizados: #b5546f;
   --color-personalizados-suave: #f8e8ed;
+  --color-personalizados-escura: #8e3b53;
 
   /* ── Alto contraste: o mesmo matiz, mais escuro ───────────────────────── */
   --color-necessidades-contraste: #a6511a;
@@ -86,12 +91,18 @@
   --color-linha-contraste: #3d4b53;
 
   /* ── Superfícies e texto ──────────────────────────────────────────────── */
-  --color-papel: #f7f9fa;
-  --color-tinta: #22303a;
-  --color-tinta-fraca: #61727e;
-  --color-tinta-tenue: #8fa3b0;
-  --color-linha: #d7dee3;
-  --color-linha-fraca: #eaf0f3;
+  --color-papel: #f6f7fc;
+  --color-neutro: #f0f2f8;
+  --color-tinta: #202842;
+  --color-tinta-fraca: #556077;
+  --color-tinta-tenue: #636d86;
+  --color-linha: #e2e5ef;
+  --color-linha-fraca: #edeff6;
+
+  /* ── Ação: botão principal e opção escolhida ──────────────────────────── */
+  --color-acao: #5845bd;
+  --color-acao-suave: #eeebff;
+  --color-acao-contraste: #382762;
 
   /* ── Estados ──────────────────────────────────────────────────────────── */
   --color-sucesso: #1f6b45;
@@ -108,10 +119,14 @@
   --color-camisa: #2e7d8f;
 
   /* ── Raios ────────────────────────────────────────────────────────────── */
-  --radius-cartao: 20px;
-  --radius-controle: 14px;
-  --radius-painel: 22px;
-  --radius-campo: 12px;
+  --radius-cartao: 24px;
+  --radius-controle: 17px;
+  --radius-painel: 24px;
+  --radius-campo: 15px;
+
+  /* ── Relevo: a base sólida do cartão e do botão de prancha ────────────── */
+  --spacing-relevo-cartao: 4px;
+  --spacing-relevo-botao: 3px;
 
   /* ── Alvos de toque (mínimo 48dp; cartão, 2 cm) ───────────────────────── */
   --spacing-toque: 48px;

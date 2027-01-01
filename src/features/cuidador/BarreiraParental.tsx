@@ -23,7 +23,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotaoAcao, Texto } from '@/design-system/components';
-import { duracao } from '@/design-system/tokens';
+import { duracao, superficie } from '@/design-system/tokens';
 import { conferirPin, sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
 import { useArranjoDaTela } from '@/features/prancha/useArranjoDaTela';
 import { useApp } from '@/stores/app.store';
@@ -124,7 +124,7 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
           <View
             key={i}
             className={`h-4 w-4 rounded-full ${
-              i < digitado.length ? (erro ? 'bg-perigo' : 'bg-nucleo') : 'bg-linha'
+              i < digitado.length ? (erro ? 'bg-perigo' : 'bg-acao') : 'bg-linha'
             }`}
           />
         ))}
@@ -206,7 +206,7 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
         // Igual dos dois lados, para o painel continuar no meio da tela.
         paddingVertical: Math.max(bordas.top, bordas.bottom, 8),
         paddingHorizontal: Math.max(bordas.left, bordas.right, RESPIRO),
-        backgroundColor: 'rgba(34, 48, 58, 0.6)',
+        backgroundColor: superficie.veu,
       }}
     >
       {/* `shrink`: sem ele, o painel mais alto que a tela sairia por cima e por baixo. */}

@@ -58,7 +58,7 @@ function Controle({
 }) {
   const altoContraste = useAltoContraste();
   const bordaDoBotao = aceso
-    ? 'border-2 border-nucleo'
+    ? `border-2 ${altoContraste ? 'border-acao-contraste' : 'border-acao'}`
     : altoContraste
       ? 'border-2 border-linha-contraste'
       : '';
@@ -70,7 +70,7 @@ function Controle({
       accessibilityRole="button"
       accessibilityLabel={rotulo}
       className={`my-2 h-toque-confortavel ${largura} items-center justify-center rounded-controle ${
-        destaque ? 'bg-nucleo' : aceso ? 'bg-card' : 'bg-muted'
+        destaque ? (altoContraste ? 'bg-acao-contraste' : 'bg-acao') : aceso ? 'bg-card' : 'bg-muted'
       } ${bordaDoBotao} ${desabilitado ? 'opacity-35' : ''}`}
     >
       {({ pressed }) => <View className={pressed ? 'opacity-60' : ''}>{children}</View>}
@@ -117,7 +117,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
   }, [avisosDeCheia, avisosVistos]);
 
   const coresDaTira = avisandoCheia
-    ? 'border-nucleo bg-nucleo-suave'
+    ? `${altoContraste ? 'border-acao-contraste' : 'border-acao'} bg-acao-suave`
     : altoContraste
       ? 'border-linha-contraste bg-card'
       : 'border-linha bg-card';

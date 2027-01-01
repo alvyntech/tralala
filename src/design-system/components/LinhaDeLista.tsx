@@ -9,6 +9,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
+import { superficie } from '../tokens';
 import { Texto } from './Texto';
 
 export interface LinhaDeListaProps {
@@ -60,7 +61,7 @@ export function LinhaDeLista({
       accessibilityRole="button"
       accessibilityLabel={apoio ? `${titulo}. ${apoio}` : titulo}
       accessibilityState={aberta === undefined ? undefined : { expanded: aberta }}
-      android_ripple={{ color: '#EAF0F3' }}
+      android_ripple={{ color: superficie.linhaFraca }}
     >
       {({ pressed }) => (
         <View className={pressed ? 'bg-muted' : undefined}>{conteudo}</View>

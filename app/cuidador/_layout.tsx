@@ -2,7 +2,7 @@
  * Modo cuidador.
  *
  * Nenhuma destas telas aparece antes da barreira parental (RF12), venha o caminho do
- * ⚙ ou de um link `tralala://cuidador/...`. Sem a resposta do adulto, nada é
+ * cadeado ou de um link `tralala://cuidador/...`. Sem a resposta do adulto, nada é
  * montado: a prancha volta para a frente com a barreira por cima. Assim a criança
  * nunca fica presa numa tela sem saída.
  */

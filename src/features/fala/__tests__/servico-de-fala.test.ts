@@ -321,7 +321,7 @@ describe('cartão mudo', () => {
     expect(mudo()).toBe('QUERO SUCO');
   });
 
-  it('abrir o ⚙ antes de o app desistir não apaga a falha', () => {
+  it('abrir o cadeado antes de o app desistir não apaga a falha', () => {
     fala.falarCartao(doSistema, opcoes);
     vi.advanceTimersByTime(2000);
     fala.pararFala();

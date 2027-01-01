@@ -144,8 +144,8 @@ export default function TelaDaPrancha() {
                 </Texto>
                 <Texto tom="apoio" centralizado className="mt-2">
                   {paginas.length > 1
-                    ? 'Toque na seta → para ver os próximos.'
-                    : 'Toque no ⚙ para mostrar cartões ou criar um novo.'}
+                    ? 'Toque na seta para a direita para ver os próximos.'
+                    : 'Toque no cadeado para mostrar cartões ou criar um novo.'}
                 </Texto>
               </View>
             ) : (

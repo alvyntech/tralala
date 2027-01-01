@@ -159,7 +159,7 @@ export default function TelaDeCartao() {
       Alert.alert(
         'Cartão criado',
         lugar && lugar.pagina > 1
-          ? `Ele está na página ${lugar.pagina} da prancha ${prancha.nome}. Para chegar lá, toque na seta → no alto da prancha.`
+          ? `Ele está na página ${lugar.pagina} da prancha ${prancha.nome}. Para chegar lá, toque na seta para a direita.`
           : `Ele já aparece na prancha ${prancha.nome}, na página 1.`,
       );
     }

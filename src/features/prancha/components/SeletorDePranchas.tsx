@@ -2,13 +2,13 @@
  * A barra de pranchas, no rodapé.
  *
  * Fica embaixo porque é onde o polegar chega — e porque a criança não deve
- * esbarrar nela ao mirar um cartão. O botão do cuidador (⚙) fica no canto, com
+ * esbarrar nela ao mirar um cartão. O botão do cuidador (cadeado) fica no canto, com
  * a menor ênfase visual da tela inteira: existe para o adulto, não para ela.
  *
  * No celular deitado vai para a coluna do lado, de duas em duas, para devolver a
- * altura aos cartões. O ⚙ continua no canto de baixo.
+ * altura aos cartões. O cadeado continua no canto de baixo.
  *
- * Quando um cartão fica mudo, o ⚙ ganha um ponto parado. É só um recado para o
+ * Quando um cartão fica mudo, o cadeado ganha um ponto parado. É só um recado para o
  * adulto: a criança não vê alerta nem texto de erro, e a orientação fica no painel.
  */
 
@@ -16,8 +16,8 @@ import { memo } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { coresDaCategoria } from '@/design-system/categorias';
-import { Texto } from '@/design-system/components';
-import { borda, raio, superficie } from '@/design-system/tokens';
+import { Icone, Texto } from '@/design-system/components';
+import { borda, contraste, raio, superficie } from '@/design-system/tokens';
 import type { Prancha } from '@/domain/tipos';
 import { useAltoContraste } from '@/lib/contraste';
 import { useSom } from '@/stores/som.store';
@@ -92,9 +92,11 @@ function SeletorDePranchasBase({
         }
         className={`min-h-toque w-[52px] items-center justify-center rounded-controle border-[3px] bg-muted ${linha}`}
       >
-        <Texto cor={altoContraste ? 'fracaContraste' : 'tenue'} className="text-xl">
-          ⚙
-        </Texto>
+        <Icone
+          nome="cadeado"
+          tamanho={22}
+          cor={altoContraste ? contraste.tintaFraca : superficie.tintaTenue}
+        />
         {algumCartaoMudo ? (
           <View className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-atencao" />
         ) : null}

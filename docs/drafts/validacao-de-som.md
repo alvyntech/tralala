@@ -11,7 +11,7 @@ Duas metas, do [PRD v7](../prd-tralala-v7.md#5-requisitos-não-funcionais-e-desi
 
 | Situação | O que o adulto vê |
 |---|---|
-| Nenhuma voz do cartão tocou | Um ponto no ⚙ e, no painel, o nome do cartão, o que conferir e o teste de som |
+| Nenhuma voz do cartão tocou | Um ponto no cadeado e, no painel, o nome do cartão, o que conferir e o teste de som |
 | O aparelho não tem voz em português, ou não responde em 5 segundos | Um aviso no painel |
 | Volume no zero, ou som saindo por um fone esquecido | Nada. Para o app, o som tocou |
 
@@ -37,7 +37,7 @@ O app fala quando o dedo sai da tela, então toque rápido. Meça sem Bluetooth:
 
 ## Cenários
 
-Em cada um, toque nos três cartões e depois na frase com os três. Anote se cada um falou e, se não falou, se o ⚙ ganhou o ponto e se o painel explicou. Antes de anotar que não avisou, espere dez segundos sem tocar em nada: o app tenta todas as vozes do cartão antes de desistir.
+Em cada um, toque nos três cartões e depois na frase com os três. Anote se cada um falou e, se não falou, se o cadeado ganhou o ponto e se o painel explicou. Antes de anotar que não avisou, espere dez segundos sem tocar em nada: o app tenta todas as vozes do cartão antes de desistir.
 
 1. **Normal.** Volume alto, sem fone.
 2. **Modo avião.** Feche o app e abra de novo sem rede. Atenção a **QUERO SUCO**: algumas vozes do sistema precisam da internet.
@@ -47,7 +47,7 @@ Em cada um, toque nos três cartões e depois na frase com os três. Anote se ca
 6. **Depois de uma ligação.** Receba uma ligação com o app aberto, atenda, desligue e toque. Repita recusando a ligação.
 7. **Depois de gravar um áudio.** Grave a voz de um cartão, volte para a prancha e toque. O volume deve ser o mesmo de antes.
 8. **Volume no zero.** Nenhum aviso aparece, como explicado acima. Confira se **Testar o som** leva aos passos certos.
-9. **Android sem motor de voz.** Desative a conversão de texto em voz nas configurações e abra o app de novo. O painel deve avisar em alguns segundos, e **QUERO SUCO** deve acender o ponto no ⚙.
+9. **Android sem motor de voz.** Desative a conversão de texto em voz nas configurações e abra o app de novo. O painel deve avisar em alguns segundos, e **QUERO SUCO** deve acender o ponto no cadeado.
 10. **Voz de volta.** Reative a conversão, abra o app de novo e toque em **QUERO SUCO**. Ele deve falar, e o aviso não deve voltar.
 
 ## Resultados: do toque até o som

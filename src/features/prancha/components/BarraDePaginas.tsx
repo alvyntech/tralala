@@ -15,7 +15,8 @@
 import { memo } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 
-import { Texto } from '@/design-system/components';
+import { Icone, Texto, type NomeDoIcone } from '@/design-system/components';
+import { contraste, superficie } from '@/design-system/tokens';
 import { useAltoContraste } from '@/lib/contraste';
 
 export interface BarraDePaginasProps {
@@ -27,13 +28,12 @@ export interface BarraDePaginasProps {
 }
 
 function BotaoDePagina({
-  // Seta, e não ▶: esse símbolo já quer dizer "falar a frase" logo acima.
-  simbolo,
+  icone,
   rotulo,
   desabilitado,
   onPress,
 }: {
-  simbolo: string;
+  icone: NomeDoIcone;
   rotulo: string;
   desabilitado: boolean;
   onPress: () => void;
@@ -52,9 +52,9 @@ function BotaoDePagina({
       } ${desabilitado ? 'opacity-35' : ''}`}
     >
       {({ pressed }) => (
-        <Texto className={`text-2xl font-extrabold ${pressed ? 'opacity-60' : ''}`}>
-          {simbolo}
-        </Texto>
+        <View className={pressed ? 'opacity-60' : ''}>
+          <Icone nome={icone} tamanho={28} cor={(altoContraste ? contraste : superficie).tinta} />
+        </View>
       )}
     </Pressable>
   );
@@ -71,7 +71,7 @@ function BarraDePaginasBase({ pagina, total, aoIrPara, emPe = false }: BarraDePa
   return (
     <View className={emPe ? 'w-16 gap-2 py-2 pr-2' : 'flex-row items-center gap-2 px-2 pt-2'}>
       <BotaoDePagina
-        simbolo="←"
+        icone="esquerda"
         rotulo="Página anterior"
         desabilitado={pagina === 0}
         onPress={() => irPara(pagina - 1)}
@@ -86,7 +86,7 @@ function BarraDePaginasBase({ pagina, total, aoIrPara, emPe = false }: BarraDePa
         </Texto>
       )}
       <BotaoDePagina
-        simbolo="→"
+        icone="direita"
         rotulo="Próxima página"
         desabilitado={pagina === total - 1}
         onPress={() => irPara(pagina + 1)}

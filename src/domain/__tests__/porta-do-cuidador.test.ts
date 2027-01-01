@@ -6,7 +6,7 @@ const depoisDe = (inicio: Porta, ...acontecimentos: AcontecimentoDaPorta[]) =>
   acontecimentos.reduce(moverPorta, inicio);
 
 describe('porta do cuidador', () => {
-  it('abre com o ⚙ e a resposta certa', () => {
+  it('abre com o cadeado e a resposta certa', () => {
     expect(depoisDe('fechada', 'pediu-para-entrar')).toBe('perguntando');
     expect(depoisDe('fechada', 'pediu-para-entrar', 'respondeu-a-barreira')).toBe('aberta');
   });

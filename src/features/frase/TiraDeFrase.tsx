@@ -1,28 +1,27 @@
 /**
  * A tira de frase — PRD v7, RF01.
  *
- * "EU" + "QUERO" + "ÁGUA". Tocar na frase ou no ▶ fala tudo, o ⌫ apaga o último
- * e a lixeira limpa a frase.
+ * "EU" + "QUERO" + "ÁGUA". Tocar na frase ou no alto-falante fala tudo, a tecla de
+ * apagar tira o último e a lixeira limpa a frase.
  *
  * Tudo aqui é um toque só. Segurar o dedo sem querer é comum, e não pode fazer
  * nada diferente de tocar: não use `onLongPress`, porque sem ele o `Pressable`
  * dispara o mesmo `onPress` ao soltar, por mais que o dedo demore.
  *
- * A lixeira fica na outra ponta da tira, com a frase no meio: quem mira o ⌫ ou
- * o ▶ e erra por pouco não perde a frase inteira.
+ * A lixeira fica na outra ponta da tira, com a frase no meio: quem mira apagar
+ * ou falar e erra por pouco não perde a frase inteira.
  *
  * Com a voz ao tocar desligada, o toque que não coube na frase deixa a tira lilás
- * por um instante e marca o ⌫. A cor fica parada: nada pisca e nada soa.
+ * por um instante e marca o botão de apagar. A cor fica parada: nada pisca e nada soa.
  */
 
 import { memo, useEffect, useState, type ReactNode } from 'react';
 import { AccessibilityInfo, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
 
 import { coresDaCategoria } from '@/design-system/categorias';
-import { Texto } from '@/design-system/components';
-import { borda, contraste, duracao, raio, superficie } from '@/design-system/tokens';
+import { Icone, Texto } from '@/design-system/components';
+import { acao, borda, contraste, duracao, raio, superficie } from '@/design-system/tokens';
 import { conceitoDoDesenho } from '@/domain/catalogo';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useAltoContraste } from '@/lib/contraste';
@@ -78,22 +77,6 @@ function Controle({
   );
 }
 
-/** Desenhada, e não "✕": o ⌫ já tem um x dentro, e os dois se confundiriam. */
-function Lixeira({ cor }: { cor: string }) {
-  return (
-    <Svg width={26} height={26} viewBox="0 0 24 24">
-      <Path
-        d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"
-        stroke={cor}
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-    </Svg>
-  );
-}
-
 function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
   const cartoes = useFrase((estado) => estado.cartoes);
   const limite = useFrase((estado) => estado.limite);
@@ -116,6 +99,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
     return () => clearTimeout(relogio);
   }, [avisosDeCheia, avisosVistos]);
 
+  const corDoIcone = (altoContraste ? contraste : superficie).tinta;
   const coresDaTira = avisandoCheia
     ? `${altoContraste ? 'border-acao-contraste' : 'border-acao'} bg-acao-suave`
     : altoContraste
@@ -132,7 +116,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
         largura="w-toque"
         desabilitado={vazia}
       >
-        <Lixeira cor={altoContraste ? contraste.tinta : superficie.tinta} />
+        <Icone nome="lixeira" tamanho={26} cor={corDoIcone} />
       </Controle>
 
       <View
@@ -199,7 +183,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
         aceso={avisandoCheia}
         desabilitado={vazia}
       >
-        <Texto className="text-2xl">⌫</Texto>
+        <Icone nome="apagar" tamanho={26} cor={corDoIcone} />
       </Controle>
       <Controle
         rotulo="Falar a frase inteira"
@@ -207,7 +191,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
         destaque
         desabilitado={vazia}
       >
-        <Texto className="text-2xl text-white">▶</Texto>
+        <Icone nome="som" tamanho={28} cor={acao.sobreForte} />
       </Controle>
     </View>
   );

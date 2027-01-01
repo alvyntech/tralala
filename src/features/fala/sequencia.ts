@@ -53,7 +53,7 @@ export const PAUSA_ENTRE_PALAVRAS_MS = 120;
 /**
  * Um item interrompido antes disso ainda podia falar, e não conta como mudo. Com
  * um segundo sem som, quem tocou já percebeu o silêncio. Sem esta regra, a criança
- * que insiste, ou o adulto que abre o ⚙ logo depois, apagaria a falha.
+ * que insiste, ou o adulto que abre o cadeado logo depois, apagaria a falha.
  */
 export const SILENCIO_PERCEBIDO_MS = 1000;
 

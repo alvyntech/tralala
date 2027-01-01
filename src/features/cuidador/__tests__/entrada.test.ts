@@ -1,4 +1,4 @@
-/** Encostar no ⚙ não custa a frase à criança (PRD v7, RF01). */
+/** Encostar no cadeado não custa a frase à criança (PRD v7, RF01). */
 
 import { beforeEach, expect, it, vi } from 'vitest';
 

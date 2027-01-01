@@ -12,11 +12,11 @@ import { tva } from '@gluestack-ui/utils/nativewind-utils';
 import type { VariantProps } from '@gluestack-ui/utils/nativewind-utils';
 
 const estiloDoTexto = tva({
-  base: 'text-tinta',
+  base: 'font-nunito text-tinta',
   variants: {
     tom: {
-      /** Rótulo do cartão: caixa alta, bold, nunca abaixo de 22 px (IL6). */
-      rotulo: 'font-extrabold uppercase tracking-wide text-center',
+      /** Rótulo do cartão: caixa alta, o peso maior da fonte. Mudou aqui, mude `domain/rotulo.ts`. */
+      rotulo: 'font-black uppercase text-center',
       /** Título de tela. */
       titulo: 'text-2xl font-bold',
       /** Título de seção do painel. */

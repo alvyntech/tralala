@@ -133,6 +133,9 @@
   --spacing-toque-confortavel: 56px;
   --spacing-toque-cartao: 126px;
 
+  /* ── Fonte embutida: pesos 400, 700, 800 e 900 ────────────────────────── */
+  --font-nunito: Nunito;
+
   /* ── Tipografia do rótulo (IL6: mínimo 22px, caixa alta, bold) ──────────
      A prancha usa os números de `letraDoRotulo`; aqui fica o espelho. */
   --text-rotulo: 22px;

@@ -68,6 +68,11 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
 classe). `global.css` espelha os mesmos valores como utilities do Tailwind v4.
 **Mudou num, mude no outro.**
 
+A fonte é a Nunito, embutida no app pelo `expo-font` (`app.json`) em quatro pesos: 400,
+700, 800 e 900. Ela só aparece num build nativo novo. Os TTF saem de
+`uv run scripts/gerar-fontes.py`. `src/domain/rotulo.ts` estima a largura das letras no
+peso 900: trocou a fonte ou o peso do rótulo, ajuste a tabela.
+
 O app é claro-único de propósito: modo escuro mudaria o contraste do cartão a
 cada troca de sistema, e a criança navega por cor.
 

@@ -81,6 +81,13 @@ export const toque = {
 } as const;
 
 /**
+ * A família embutida no app pelo `expo-font` (`app.json`), nos pesos 400, 700, 800 e
+ * 900. Outro peso cai no mais próximo. O que não está no arquivo, como emoji, sai na
+ * letra do sistema.
+ */
+export const fonte = { familia: 'Nunito' } as const;
+
+/**
  * Letra do rótulo, por `TamanhoDoTexto`. O PRD v7 pede 22 px ou mais. É o tamanho
  * desejado: `domain/rotulo.ts` diminui onde a palavra não couber inteira.
  */

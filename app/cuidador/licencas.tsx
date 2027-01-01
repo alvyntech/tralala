@@ -14,8 +14,8 @@ export default function TelaDeLicencas() {
   return (
     <Pagina>
       <Texto tom="corpo">
-        O Tralalá é feito com bibliotecas abertas. Aqui estão os nomes, os autores e as
-        licenças, no idioma original.
+        O Tralalá é feito com bibliotecas abertas e com a fonte Nunito. Aqui estão os
+        nomes, os autores e as licenças, no idioma original.
       </Texto>
 
       {LICENCAS.map(({ licenca, bibliotecas, texto }) => (

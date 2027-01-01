@@ -15,7 +15,7 @@ import { Image } from 'expo-image';
 import Svg, { Circle, G, Text as SvgText } from 'react-native-svg';
 
 import { estiloDaCategoria } from '@/design-system/categorias';
-import { personagem } from '@/design-system/tokens';
+import { fonte, personagem } from '@/design-system/tokens';
 import type { Categoria, FonteDaArte } from '@/domain/tipos';
 import { buscarCena, type Cena } from './personagem/cenas';
 import { BOCAS, BracosAoLado, Cabeca, OLHOS, SOBRANCELHAS, Tronco } from './personagem/pecas';
@@ -43,7 +43,8 @@ function Inicial({ texto, cor }: { texto: string; cor: string }) {
       x={160}
       y={188}
       fontSize={132}
-      fontWeight="bold"
+      fontFamily={fonte.familia}
+      fontWeight="900"
       fill={cor}
       textAnchor="middle"
     >

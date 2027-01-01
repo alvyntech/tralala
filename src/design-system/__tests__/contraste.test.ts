@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Categoria } from '@/domain/tipos';
 import { CATEGORIAS, CATEGORIAS_EM_CONTRASTE, coresDaCategoria } from '../categorias';
-import { acao, contraste, estado, letraDoRotulo, raio, relevo, superficie } from '../tokens';
+import { acao, contraste, estado, fonte, letraDoRotulo, raio, relevo, superficie } from '../tokens';
 
 const canais = (cor: string) => [1, 3, 5].map((i) => parseInt(cor.slice(i, i + 2), 16) / 255);
 
@@ -190,6 +190,7 @@ describe('global.css espelha os tokens', () => {
     ['color-tinta-contraste', contraste.tinta],
     ['color-tinta-fraca-contraste', contraste.tintaFraca],
     ['color-linha-contraste', contraste.linha],
+    ['font-nunito', fonte.familia.toUpperCase()],
     ['text-rotulo', `${letraDoRotulo.normal}PX`],
     ['text-rotulo-g', `${letraDoRotulo.grande}PX`],
     ['text-rotulo-gg', `${letraDoRotulo.maior}PX`],

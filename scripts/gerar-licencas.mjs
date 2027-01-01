@@ -3,7 +3,8 @@
  * vão dentro do app. MIT, ISC, BSD e Apache pedem que o aviso acompanhe cada cópia.
  *
  * A lista sai do bundle de verdade, e não do package.json: ele traz ferramentas que
- * ficam de fora e não cita o que as bibliotecas trazem junto. Rode `npm run licencas`
+ * ficam de fora e não cita o que as bibliotecas trazem junto. As fontes entram pela
+ * lista `FONTES`, porque também ficam fora do bundle. Rode `npm run licencas`
  * depois de mudar as dependências. Código nativo do Android e do iOS não passa pelo
  * bundle e fica fora desta lista.
  */
@@ -16,6 +17,16 @@ import { join, resolve } from 'node:path';
 const raiz = resolve(import.meta.dirname, '..');
 const destino = join(raiz, 'src/features/cuidador/licencas.ts');
 const saida = mkdtempSync(join(tmpdir(), 'tralala-licencas-'));
+
+/** As fontes vão no app pelo `app.json`, e não pelo bundle. */
+const FONTES = [
+  {
+    licenca: 'SIL Open Font License 1.1',
+    nome: 'Nunito 3.602',
+    autoria: 'Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)',
+    arquivo: 'assets/fontes/OFL.txt',
+  },
+];
 
 /** O texto de cada licença, tirado de um pacote que a traz inteira. */
 const MODELOS = {
@@ -91,6 +102,13 @@ try {
       bibliotecas,
       texto: semQuebras(lerLicenca(MODELOS[licenca])),
     }));
+  for (const { licenca, nome, autoria, arquivo } of FONTES) {
+    dados.push({
+      licenca,
+      bibliotecas: [{ nome, autoria }],
+      texto: semQuebras(readFileSync(join(raiz, arquivo), 'utf8').replaceAll(/\r|^-+$/gm, '')),
+    });
+  }
 
   writeFileSync(
     destino,

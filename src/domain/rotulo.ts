@@ -21,18 +21,28 @@ const ENTRELINHA = 1.1;
 /** Abaixo disto ninguém lê. A palavra que não couber assim fica a cargo do sistema. */
 const MENOR_LETRA = 12;
 
-/** Largura em relação ao tamanho da letra: caixa alta, negrito, com a folga do espaçamento. */
+/** Quanto o acento da maiúscula passa do alto da linha, em relação à letra. */
+const ACENTO = 0.1;
+
+/**
+ * Largura em relação ao tamanho da letra: Nunito 900, caixa alta, com uns 2% de folga.
+ * O teste compara com o arquivo da fonte.
+ */
 const LARGURAS: readonly (readonly [letras: string, largura: number])[] = [
-  [' ', 0.33],
-  ["I.,!:;'-", 0.38],
-  ['EFJLTZ0123456789', 0.69],
-  ['S?', 0.73],
-  ['ABCDKPRUVXY', 0.78],
-  ['GHNOQ', 0.83],
-  ['M', 0.95],
+  [' ', 0.3],
+  ["I.,!:;'", 0.33],
+  ['J', 0.41],
+  ['-?', 0.5],
+  ['EFLZ0123456789', 0.64],
+  ['STY', 0.67],
+  ['CPX', 0.715],
+  ['BKR', 0.73],
+  ['AGNUV', 0.78],
+  ['DHOQ', 0.825],
+  ['M', 0.905],
 ];
 /** W, emoji e o que não está na lista. */
-const LARGURA_DE_OUTRA = 1.05;
+const LARGURA_DE_OUTRA = 1.155;
 
 const LARGURA_DA_LETRA = new Map(
   LARGURAS.flatMap(([letras, largura]) => [...letras].map((letra) => [letra, largura] as const)),
@@ -41,7 +51,8 @@ const LARGURA_DA_LETRA = new Map(
 /** Marcas de acento que sobram depois do `normalize('NFD')`: não ocupam largura. */
 const ACENTOS = /[\u0300-\u036f]/g;
 
-function larguraDe(texto: string): number {
+/** `texto` já em maiúsculas e sem acento. */
+export function larguraDe(texto: string): number {
   return [...texto].reduce(
     (soma, letra) => soma + (LARGURA_DA_LETRA.get(letra) ?? LARGURA_DE_OUTRA),
     0,
@@ -56,6 +67,8 @@ export interface EspacoDoRotulo {
 export interface LetraDoRotulo {
   readonly tamanho: number;
   readonly entrelinha: number;
+  /** Folga que o texto precisa acima da primeira linha para o acento não ser cortado. */
+  readonly acento: number;
 }
 
 const entrelinhaDe = (tamanho: number) => Math.ceil(tamanho * ENTRELINHA);
@@ -93,5 +106,9 @@ export function letraDoRotulo(
 
   let tamanho = Math.max(MENOR_LETRA, Math.floor(desejado));
   while (tamanho > MENOR_LETRA && !cabe(palavras, tamanho, espaco)) tamanho -= 1;
-  return { tamanho, entrelinha: entrelinhaDe(tamanho) };
+  return {
+    tamanho,
+    entrelinha: entrelinhaDe(tamanho),
+    acento: Math.ceil(tamanho * ACENTO),
+  };
 }

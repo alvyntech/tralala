@@ -67,7 +67,33 @@
           "microphonePermission": "O Tralalá usa o microfone para você gravar a sua própria voz nos cartões."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-font",
+        {
+          "ios": {
+            "fonts": [
+              "./assets/fontes/Nunito-Regular.ttf",
+              "./assets/fontes/Nunito-Bold.ttf",
+              "./assets/fontes/Nunito-ExtraBold.ttf",
+              "./assets/fontes/Nunito-Black.ttf"
+            ]
+          },
+          "android": {
+            "fonts": [
+              {
+                "fontFamily": "Nunito",
+                "fontDefinitions": [
+                  { "path": "./assets/fontes/Nunito-Regular.ttf", "weight": 400 },
+                  { "path": "./assets/fontes/Nunito-Bold.ttf", "weight": 700 },
+                  { "path": "./assets/fontes/Nunito-ExtraBold.ttf", "weight": 800 },
+                  { "path": "./assets/fontes/Nunito-Black.ttf", "weight": 900 }
+                ]
+              }
+            ]
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

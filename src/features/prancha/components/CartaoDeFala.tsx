@@ -126,7 +126,14 @@ function CartaoDeFalaBase({
           // Segurança para a palavra que nem na menor letra cabe.
           adjustsFontSizeToFit
           minimumFontScale={0.75}
-          style={{ fontSize: letra.tamanho, lineHeight: letra.entrelinha }}
+          style={{
+            fontSize: letra.tamanho,
+            lineHeight: letra.entrelinha,
+            // O til e o agudo da primeira linha passam do alto dela. Sem esta folga, o
+            // sistema os corta; com a margem negativa, ela não empurra o desenho.
+            paddingTop: letra.acento,
+            marginTop: -letra.acento,
+          }}
           className={rotuloAoLado ? 'min-w-[80px] flex-1' : 'pb-1'}
         >
           {cartao.rotulo}

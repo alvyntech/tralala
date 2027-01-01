@@ -41,6 +41,12 @@ describe('letraDoRotulo', () => {
     expect(tamanho('água', 40, espaco)).toBe(tamanho('AGUA', 40, espaco));
   });
 
+  it('reserva folga para o acento da primeira linha', () => {
+    // Á e Ê chegam a 0,957 da letra; a linha de 1,1 mostra até 0,879.
+    const { tamanho: letra, acento } = letraDoRotulo('ÁGUA', 30, FOLGADO);
+    expect(acento).toBeGreaterThanOrEqual(letra * (0.957 - 0.879));
+  });
+
   it('tem um mínimo, e aceita rótulo vazio e tela sem medida', () => {
     expect(tamanho('OTORRINOLARINGOLOGISTA', 22, { largura: 80, altura: 40 })).toBe(12);
     expect(tamanho('EU', 22, { largura: -10, altura: -10 })).toBe(12);

@@ -274,7 +274,7 @@ export default function TelaDeCartao() {
               rotulo={rotulo || '?'}
             />
           </View>
-          <Texto tom="rotulo" numberOfLines={2} className="px-1 pb-1 text-rotulo-p">
+          <Texto tom="rotulo" numberOfLines={2} className="-mt-0.5 px-1 pb-1 pt-0.5 text-rotulo-p">
             {rotulo.trim() || 'SEM RÓTULO'}
           </Texto>
         </View>

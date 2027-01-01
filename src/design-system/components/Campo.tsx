@@ -52,7 +52,7 @@ export function Campo({
           maxLength={maximoDeCaracteres}
           onSubmitEditing={aoEnviar}
           returnKeyType={aoEnviar ? 'done' : 'default'}
-          className="text-base text-tinta"
+          className="font-nunito text-base text-tinta"
           placeholderTextColor={superficie.tintaTenue}
         />
       </Input>

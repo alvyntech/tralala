@@ -11,7 +11,7 @@ import { useCallback } from 'react';
 import { View } from 'react-native';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 
-import { superficie } from '@/design-system/tokens';
+import { fonte, superficie } from '@/design-system/tokens';
 import { usePorta } from '@/stores/porta.store';
 
 export default function LayoutDoCuidador() {
@@ -37,7 +37,7 @@ export default function LayoutDoCuidador() {
         headerShown: true,
         headerTintColor: superficie.tinta,
         headerStyle: { backgroundColor: superficie.painel },
-        headerTitleStyle: { fontWeight: '700', fontSize: 17 },
+        headerTitleStyle: { fontFamily: fonte.familia, fontWeight: '700', fontSize: 17 },
         headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: superficie.papel },
       }}

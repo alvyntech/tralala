@@ -68,7 +68,7 @@ export function BotaoAcao({
       className={estiloDoBotao({ largura, class: className })}
     >
       {carregando ? <ButtonSpinner /> : null}
-      <ButtonText className="text-base font-bold">{children}</ButtonText>
+      <ButtonText className="font-nunito text-base font-bold">{children}</ButtonText>
     </Button>
   );
 }

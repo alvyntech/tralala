@@ -26,6 +26,7 @@ import { conceitoDoDesenho } from '@/domain/catalogo';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useAltoContraste } from '@/lib/contraste';
 import { useMovimentoReduzido } from '@/lib/movimento';
+import { useApp } from '@/stores/app.store';
 import { textoDaFrase, useFrase } from '@/stores/frase.store';
 import { ESPACO_NA_FRASE, cartaoDaFrase } from './medidas';
 
@@ -81,6 +82,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
   const cartoes = useFrase((estado) => estado.cartoes);
   const limite = useFrase((estado) => estado.limite);
   const apagarUltimo = useFrase((estado) => estado.apagarUltimo);
+  const personagem = useApp((estado) => estado.ajustes.personagem);
   const semMovimento = useMovimentoReduzido();
   const altoContraste = useAltoContraste();
   const avisosDeCheia = useFrase((estado) => estado.avisosDeCheia);
@@ -169,6 +171,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
                     categoria={cartao.categoria}
                     rotulo={cartao.rotulo}
                     comCirculo={false}
+                    personagem={personagem}
                   />
                 </View>
               </Animated.View>

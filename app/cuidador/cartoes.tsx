@@ -60,6 +60,7 @@ function LinhaDeCartao({
   aoAlternarVisibilidade: () => void;
   aoEditar: () => void;
 }) {
+  const personagem = useApp((estado) => estado.ajustes.personagem);
   const comoFala = COMO_FALA[fontesDaVoz(cartao)[0]?.tipo ?? 'sistema'];
 
   return (
@@ -79,6 +80,7 @@ function LinhaDeCartao({
           rotulo={cartao.rotulo}
           comCirculo={false}
           esmaecida={cartao.oculto}
+          personagem={personagem}
         />
       </View>
 

@@ -7,6 +7,7 @@
 
 import { conceitoDoDesenho } from '@/domain/catalogo';
 import { FORMATOS_DISPONIVEIS } from '@/domain/grade';
+import { paraPersonagem } from '@/domain/personagem';
 import { TAMANHOS_DO_TEXTO } from '@/domain/rotulo';
 import { VELOCIDADE_PADRAO } from '@/domain/voz';
 import type {
@@ -97,6 +98,7 @@ export function paraAjustes(linha: AjustesLinha, pinDefinido: boolean): Ajustes 
     vozAoTocar: linha.vozAoTocar,
     altoContraste: linha.altoContraste,
     tamanhoDoTexto: paraTamanhoDoTexto(linha.tamanhoDoTexto),
+    personagem: paraPersonagem(linha.personagem),
     pinDefinido,
   };
 }
@@ -114,5 +116,6 @@ export const AJUSTES_PADRAO: Ajustes = {
   vozAoTocar: true,
   altoContraste: false,
   tamanhoDoTexto: 'normal',
+  personagem: 'original',
   pinDefinido: false,
 };

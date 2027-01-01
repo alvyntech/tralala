@@ -146,6 +146,11 @@ export const ajustes = sqliteTable('ajustes', {
   altoContraste: integer('alto_contraste', { mode: 'boolean' }).notNull().default(false),
   /** Um `TamanhoDoTexto` de `domain/tipos.ts`. Só o rótulo do cartão muda. */
   tamanhoDoTexto: text('tamanho_do_texto').notNull().default('normal'),
+  /**
+   * Um `Personagem` de `domain/tipos.ts`. O padrão fala por quem já usava o app: a
+   * criança reconhece a palavra pelo desenho, e ele não muda sozinho (ADR 0003).
+   */
+  personagem: text('personagem').notNull().default('original'),
 });
 
 /**

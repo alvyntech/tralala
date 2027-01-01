@@ -30,6 +30,7 @@ import {
 } from '@/domain/copia/manifesto';
 import { nomeDoArquivoDeCopia, preservarGrades, type GradesPreservadas } from '@/domain/copia/previa';
 import { resolverGrade } from '@/domain/grade';
+import { paraPersonagem } from '@/domain/personagem';
 import {
   PASTAS_DE_MIDIA,
   PASTA_DE_AUDIOS,
@@ -241,6 +242,7 @@ function lerAparelho({ agora, versaoDoApp, ladoMenorDaTela }: OrigemDaCopia) {
         vozAoTocar: linha?.vozAoTocar ?? AJUSTES_PADRAO.vozAoTocar,
         altoContraste: linha?.altoContraste ?? AJUSTES_PADRAO.altoContraste,
         tamanhoDoTexto: paraTamanhoDoTexto(linha?.tamanhoDoTexto),
+        personagem: paraPersonagem(linha?.personagem),
       };
     }),
     usoDiario: banco.usoDiario,

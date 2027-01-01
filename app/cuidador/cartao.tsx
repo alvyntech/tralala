@@ -272,6 +272,7 @@ export default function TelaDeCartao() {
               conceito={conceitoDaPrevia}
               categoria={categoria}
               rotulo={rotulo || '?'}
+              personagem={ajustes.personagem}
             />
           </View>
           <Texto tom="rotulo" numberOfLines={2} className="-mt-0.5 px-1 pb-1 pt-0.5 text-rotulo-p">

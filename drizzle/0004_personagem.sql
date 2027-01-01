@@ -1,0 +1,1 @@
+ALTER TABLE `ajustes` ADD `personagem` text DEFAULT 'original' NOT NULL;

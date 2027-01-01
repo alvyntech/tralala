@@ -43,6 +43,7 @@ const minima = () => ({
         vozAoTocar: false,
         altoContraste: true,
         tamanhoDoTexto: 'maior',
+        personagem: 'lia',
       },
     ],
     usoDiario: [{ perfilId: 'p', conceito: 'avo', data: '2026-08-01', toques: 2 }],
@@ -78,6 +79,13 @@ it('a cópia feita antes dos ajustes sensoriais ganha o padrão deles', () => {
   });
 });
 
+it('a cópia feita antes dos personagens continua com o desenho original', () => {
+  const antiga: Solta = minima();
+  delete antiga.tabelas.ajustes[0].personagem;
+
+  expect(lerManifesto(antiga).tabelas.ajustes[0]!.personagem).toBe('original');
+});
+
 it.each<[string, (copia: Solta) => void]>([
   ['data que não existe', (c) => (c.tabelas.usoDiario[0].data = '2026-02-30')],
   ['instante inválido', (c) => (c.criadaEm = 'ontem')],
@@ -91,6 +99,7 @@ it.each<[string, (copia: Solta) => void]>([
   ['grade desconhecida', (c) => (c.tabelas.ajustes[0].grade = '9x9')],
   ['velocidade que emudece a voz', (c) => (c.tabelas.ajustes[0].velocidadeVoz = 0)],
   ['tamanho de texto desconhecido', (c) => (c.tabelas.ajustes[0].tamanhoDoTexto = 'x')],
+  ['personagem desconhecido', (c) => (c.tabelas.ajustes[0].personagem = 'menina')],
   ['voz ao tocar nula', (c) => (c.tabelas.ajustes[0].vozAoTocar = null)],
   ['campo faltando', (c) => delete c.tabelas.cartoes[0].rotulo],
   ['tabela faltando', (c) => delete c.tabelas.marcas],

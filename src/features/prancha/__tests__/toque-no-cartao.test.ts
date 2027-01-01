@@ -69,6 +69,7 @@ vi.mock('@/data/repositorios/perfil.repo', () => ({
   listarPerfis: () => [],
 }));
 vi.mock('@/data/repositorios/palavras-novas.repo', () => ({ palavrasParaContar: () => [] }));
+vi.mock('@/data/repositorios/personagem.repo', () => ({ faltaPerguntar: () => false }));
 vi.mock('@/data/repositorios/prancha.repo', () => ({ listarPranchas: dubles.listarPranchas }));
 // Sem nenhuma leitura de uso no dublê: se o toque voltar a consultar o
 // histórico para decidir se fala, estes testes quebram.

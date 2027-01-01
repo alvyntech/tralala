@@ -8,6 +8,7 @@
  */
 
 import { FORMATOS_DISPONIVEIS } from '../grade';
+import { PERSONAGENS } from '../personagem';
 import { TAMANHOS_DO_TEXTO } from '../rotulo';
 import type { Categoria, FormatoGrade, PreferenciaGrade } from '../tipos';
 
@@ -204,6 +205,7 @@ const tabelas = objeto({
       vozAoTocar: ouPadrao(booleano, true),
       altoContraste: ouPadrao(booleano, false),
       tamanhoDoTexto: ouPadrao(umDe(TAMANHOS_DO_TEXTO), 'normal'),
+      personagem: ouPadrao(umDe(PERSONAGENS), 'original'),
     }),
   ),
   usoDiario: lista(

@@ -97,6 +97,8 @@ O personagem é montado a partir das peças de
 `src/features/ilustracoes/personagem/pecas.tsx`. As 27 cenas ficam em `cenas.tsx`.
 Téo, Lia e Dani têm as mesmas cenas em `src/features/ilustracoes/redesign/`, geradas por
 `npm run personagens`: não edite os caminhos à mão.
+Cada perfil guarda o seu em `ajustes.personagem`, e só a confirmação do adulto muda
+a prancha. O gênero da criança nunca é guardado (ADR 0003).
 
 A prancha referencia o **conceito**, nunca um arquivo — trocar um desenho não
 toca em nenhuma prancha.

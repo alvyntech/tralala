@@ -72,6 +72,8 @@ Menino de aparência infantil, cabeça grande em relação ao corpo (proporção
 
 Rosto: olhos e boca resolvem a emoção sozinhos. Sem sobrancelha nos estados neutros — usar sobrancelha só onde a emoção exige (bravo, com medo).
 
+**Os outros personagens.** Desde a v7 há mais três conjuntos com as mesmas cenas: Téo, de cabelo ondulado, Lia, de dois coques, e Dani, de moletom. O menino acima é o **original**. A família escolhe um, e a prancha inteira usa só ele. Os três saem de `docs/prototype/src/personagens.mjs`, pelo comando `npm run personagens`.
+
 *(A autora pode ajustar cabelo, tom de pele e cor da camiseta na aprovação da folha de personagem — o resto do sistema não muda.)*
 
 ---
@@ -123,7 +125,7 @@ Rosto: olhos e boca resolvem a emoção sozinhos. Sem sobrancelha nos estados ne
 ## 5. Critérios de aceite
 
 - **AC1 — Teste dos 30 cm**: cartão reduzido a 120 px de largura, sem o rótulo, ainda identificável por um adulto que nunca viu o conjunto. Este é o critério que reprova mais desenho; teste antes de entregar.
-- **AC2 — Um personagem só**: mesmo rosto, mesmo cabelo, mesma roupa nos 24 cartões. Variação de traço entre cartões quebra o reconhecimento.
+- **AC2 — Um personagem por prancha**: mesmo rosto, mesmo cabelo, mesma roupa em todos os cartões de um conjunto. Variação de traço entre cartões quebra o reconhecimento. Há mais de um conjunto, mas a criança vê um de cada vez, e cada conjunto precisa ter todas as cenas.
 - **AC3 — Um objeto no máximo**: nada de cenário, móveis de fundo, plantinha no canto.
 - **AC4 — Contraste AA (4.5:1)** entre rótulo e fundo, e entre a silhueta do personagem e o círculo de fundo.
 - **AC5 — Emoções distinguíveis entre si**: triste, bravo, com medo e cansado precisam ser diferenciáveis lado a lado, não só isolados.

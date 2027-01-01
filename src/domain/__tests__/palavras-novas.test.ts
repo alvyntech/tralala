@@ -78,7 +78,7 @@ describe('aviso ao cuidador', () => {
     expect(avisoDePalavrasNovas(pranchas(), PALAVRAS_NOVAS, 6)).toEqual({
       titulo: 'Palavras novas em Falar',
       texto:
-        'NÃO, PAUSA e GOSTEI estão na página 2. Para chegar lá, toque na seta →. Os outros cartões não mudaram de lugar.',
+        'NÃO, PAUSA e GOSTEI estão na página 2. Para chegar lá, toque na seta para a direita. Os outros cartões não mudaram de lugar.',
     });
   });
 

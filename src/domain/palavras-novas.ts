@@ -40,7 +40,7 @@ export function avisoDePalavrasNovas(
     ([pagina, rotulos]) =>
       `${juntar(rotulos)} ${rotulos.length > 1 ? 'estão' : 'está'} na página ${pagina}.`,
   );
-  const comoChegar = Math.max(...porPagina.keys()) > 1 ? ' Para chegar lá, toque na seta →.' : '';
+  const comoChegar = Math.max(...porPagina.keys()) > 1 ? ' Para chegar lá, toque na seta para a direita.' : '';
 
   return {
     titulo: `Palavras novas em ${prancha.nome}`,

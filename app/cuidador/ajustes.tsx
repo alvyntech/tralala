@@ -13,6 +13,7 @@ import { Alert, Pressable, View } from 'react-native';
 
 import {
   BotaoAcao,
+  Icone,
   Etiqueta,
   Secao,
   Superficie,
@@ -315,7 +316,7 @@ export default function TelaDeAjustes() {
               accessibilityLabel="Apagar"
               className="h-toque w-toque items-center justify-center rounded-campo border-2 border-linha bg-card active:bg-muted"
             >
-              <Texto className="text-lg">⌫</Texto>
+              <Icone nome="apagar" />
             </Pressable>
           </View>
 

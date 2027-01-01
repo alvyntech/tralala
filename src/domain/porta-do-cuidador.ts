@@ -1,7 +1,7 @@
 /**
  * Quem pode ver a área do cuidador (PRD v7, RF06 e RF08).
  *
- * O ⚙ da prancha não é o único caminho até ela: um link `tralala://cuidador/ajustes`
+ * O cadeado da prancha não é o único caminho até ela: um link `tralala://cuidador/ajustes`
  * chega direto na tela. Por isso quem decide é a porta, e não o botão que levou até
  * lá. O adulto passa pela barreira uma vez e a porta fica aberta até ele voltar para
  * a prancha.
@@ -20,7 +20,7 @@ export type Porta =
   | 'aberta';
 
 export type AcontecimentoDaPorta =
-  /** Tocou no ⚙. */
+  /** Tocou no cadeado. */
   | 'pediu-para-entrar'
   /** Uma tela do cuidador veio para a frente, por qualquer caminho. */
   | 'chegou-ao-cuidador'

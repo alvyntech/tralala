@@ -12,7 +12,7 @@
  * O nível 2 não é segurança — é fricção suficiente para uma criança de 3 anos
  * que não lê. Quem quiser segurança de verdade define o PIN, e a tela avisa.
  *
- * O ⚙ está ao alcance da criança, e o painel cobre os cartões. Por isso o Voltar
+ * O cadeado está ao alcance da criança, e o painel cobre os cartões. Por isso o Voltar
  * fica fora da rolagem e nunca sai da tela: com o celular deitado, as teclas vão para
  * o lado, e com a letra ampliada quem rola é o resto do painel.
  */
@@ -22,13 +22,15 @@ import { Pressable, ScrollView, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BotaoAcao, Texto } from '@/design-system/components';
+import { BotaoAcao, Icone, Texto } from '@/design-system/components';
 import { duracao, superficie } from '@/design-system/tokens';
 import { conferirPin, sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
 import { useArranjoDaTela } from '@/features/prancha/useArranjoDaTela';
 import { useApp } from '@/stores/app.store';
 
 const TAMANHO_DO_PIN = 4;
+/** A tecla que apaga o último dígito. */
+const APAGAR = 'apagar';
 
 /** Do tamanho do conteúdo, e só rola quando ele não cabe. */
 const ROLA_SE_FALTAR = { flexGrow: 0, flexShrink: 1 } as const;
@@ -106,7 +108,7 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
     [digitado, verificarPin],
   );
 
-  const teclas = useMemo(() => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'], []);
+  const teclas = useMemo(() => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', APAGAR], []);
 
   if (!aberta) return null;
 
@@ -156,15 +158,19 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
           <Pressable
             key={tecla}
             onPress={() =>
-              tecla === '⌫' ? setDigitado((atual) => atual.slice(0, -1)) : digitar(tecla)
+              tecla === APAGAR ? setDigitado((atual) => atual.slice(0, -1)) : digitar(tecla)
             }
             accessibilityRole="button"
-            accessibilityLabel={tecla === '⌫' ? 'Apagar' : tecla}
+            accessibilityLabel={tecla === APAGAR ? 'Apagar' : tecla}
             className={`w-[30%] items-center justify-center rounded-controle border-2 border-linha bg-card active:bg-muted ${
               ladoALado ? 'h-12' : 'h-16'
             }`}
           >
-            <Texto className="text-2xl font-bold">{tecla}</Texto>
+            {tecla === APAGAR ? (
+              <Icone nome="apagar" tamanho={28} />
+            ) : (
+              <Texto className="text-2xl font-bold">{tecla}</Texto>
+            )}
           </Pressable>
         ),
       )}

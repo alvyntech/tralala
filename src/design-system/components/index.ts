@@ -7,6 +7,7 @@
  */
 
 export { Texto, type TextoProps } from './Texto';
+export { Icone, type IconeProps, type NomeDoIcone } from './Icone';
 export { Superficie, type SuperficieProps } from './Superficie';
 export { BotaoAcao, type BotaoAcaoProps, type IntencaoDoBotao } from './BotaoAcao';
 export { Etiqueta, type EtiquetaProps } from './Etiqueta';

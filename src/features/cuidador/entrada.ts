@@ -1,7 +1,7 @@
 /**
- * Do ⚙ até a área do cuidador (PRD v7, RF01 e RF06).
+ * Do cadeado até a área do cuidador (PRD v7, RF01 e RF06).
  *
- * O ⚙ fica ao lado das pranchas, e a criança encosta nele sem querer. Por isso pedir
+ * O cadeado fica ao lado das pranchas, e a criança encosta nele sem querer. Por isso pedir
  * para entrar não mexe na frase nem corta a voz: limpar tudo é uma ação separada, e
  * a barreira não faz som que dispute com a fala. Só quem entra de fato limpa.
  */

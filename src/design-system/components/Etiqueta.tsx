@@ -19,7 +19,7 @@ const estiloDaEtiqueta = tva({
       sucesso: 'bg-sucesso-suave',
       atencao: 'bg-atencao-suave',
       perigo: 'bg-perigo-suave',
-      informacao: 'bg-nucleo-suave',
+      informacao: 'bg-acao-suave',
     },
   },
   defaultVariants: { intencao: 'neutra' },

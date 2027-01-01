@@ -22,6 +22,8 @@ export interface CoresDaCategoria {
 export interface EstiloCategoria extends CoresDaCategoria {
   /** Fundo do círculo da ilustração e do estado pressionado. */
   readonly suave: string;
+  /** Texto e ícone sobre o tom suave, onde a cor forte não se lê. */
+  readonly escura: string;
   /** Classe Tailwind da borda — usada quando o componente é estilizado por classe. */
   readonly classeBorda: string;
   /** Classe Tailwind do fundo suave. */
@@ -35,6 +37,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
     forte: '#E07B39',
     sobreForte: contraste.tinta,
     suave: '#FBEDE1',
+    escura: '#99430B',
     classeBorda: 'border-necessidades',
     classeFundo: 'bg-necessidades-suave',
     classeTexto: 'text-necessidades',
@@ -43,6 +46,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
     forte: '#3E6FB0',
     sobreForte: BRANCO,
     suave: '#E7EFF9',
+    escura: '#315A96',
     classeBorda: 'border-emocoes',
     classeFundo: 'bg-emocoes-suave',
     classeTexto: 'text-emocoes',
@@ -51,6 +55,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
     forte: '#2E8B57',
     sobreForte: contraste.tinta,
     suave: '#E8F4EC',
+    escura: '#226641',
     classeBorda: 'border-diaadia',
     classeFundo: 'bg-diaadia-suave',
     classeTexto: 'text-diaadia',
@@ -59,6 +64,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
     forte: '#6B5B95',
     sobreForte: BRANCO,
     suave: '#EDEAF4',
+    escura: '#5C4B86',
     classeBorda: 'border-nucleo',
     classeFundo: 'bg-nucleo-suave',
     classeTexto: 'text-nucleo',
@@ -67,6 +73,7 @@ export const CATEGORIAS: Record<Categoria, EstiloCategoria> = {
     forte: '#B5546F',
     sobreForte: BRANCO,
     suave: '#F8E8ED',
+    escura: '#8E3B53',
     classeBorda: 'border-personalizados',
     classeFundo: 'bg-personalizados-suave',
     classeTexto: 'text-personalizados',

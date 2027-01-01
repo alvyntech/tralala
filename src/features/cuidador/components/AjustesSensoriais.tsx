@@ -84,7 +84,7 @@ function Tamanho({
       accessibilityState={{ selected: selecionado }}
       accessibilityLabel={`Tamanho do texto: ${nome}`}
       className={`min-h-toque flex-1 items-center justify-center rounded-campo border-2 px-1 ${
-        selecionado ? 'border-nucleo bg-nucleo-suave' : 'border-linha bg-card'
+        selecionado ? 'border-acao bg-acao-suave' : 'border-linha bg-card'
       }`}
     >
       <Texto tom="corpo" className="font-bold">

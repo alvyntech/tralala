@@ -11,6 +11,7 @@ import { useCallback } from 'react';
 import { View } from 'react-native';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 
+import { superficie } from '@/design-system/tokens';
 import { usePorta } from '@/stores/porta.store';
 
 export default function LayoutDoCuidador() {
@@ -34,11 +35,11 @@ export default function LayoutDoCuidador() {
     <Stack
       screenOptions={{
         headerShown: true,
-        headerTintColor: '#22303A',
-        headerStyle: { backgroundColor: '#FFFFFF' },
+        headerTintColor: superficie.tinta,
+        headerStyle: { backgroundColor: superficie.painel },
         headerTitleStyle: { fontWeight: '700', fontSize: 17 },
         headerBackButtonDisplayMode: 'minimal',
-        contentStyle: { backgroundColor: '#F7F9FA' },
+        contentStyle: { backgroundColor: superficie.papel },
       }}
     >
       <Stack.Screen name="index" options={{ title: 'Modo cuidador' }} />

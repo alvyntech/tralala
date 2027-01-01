@@ -242,7 +242,7 @@ export default function TelaDeCartao() {
             accessibilityState={{ checked: escolhida }}
             accessibilityLabel={`Prancha ${opcao.nome}`}
             className={`min-h-toque justify-center rounded-campo border-2 px-3 ${
-              escolhida ? 'border-nucleo bg-nucleo-suave' : 'border-linha bg-card'
+              escolhida ? 'border-acao bg-acao-suave' : 'border-linha bg-card'
             }`}
           >
             <Texto tom="corpo" className={escolhida ? 'font-bold' : ''}>

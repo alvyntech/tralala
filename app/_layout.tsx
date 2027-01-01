@@ -22,6 +22,7 @@ import { limparCopiasTemporarias } from '@/data/copia';
 import { db } from '@/data/db/client';
 import { sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
 import { Texto } from '@/design-system/components';
+import { superficie } from '@/design-system/tokens';
 import { EMAIL_DE_CONTATO } from '@/domain/sobre';
 import { prepararFala } from '@/features/fala/servico-de-fala';
 import { FUNDO_DA_ABERTURA } from '@/screens/abertura';
@@ -101,7 +102,7 @@ export default function LayoutRaiz() {
         <GluestackUIProvider mode="light">
           <StatusBar
             style={cortinaNaTela && !falha ? 'light' : 'dark'}
-            backgroundColor={cortinaNaTela && !falha ? FUNDO_DA_ABERTURA : '#FFFFFF'}
+            backgroundColor={cortinaNaTela && !falha ? FUNDO_DA_ABERTURA : superficie.painel}
           />
           {falha ? (
             <FalhaAoAbrir mensagem={falha} />
@@ -110,7 +111,7 @@ export default function LayoutRaiz() {
               <Stack
                 screenOptions={{
                   headerShown: false,
-                  contentStyle: { backgroundColor: '#F7F9FA' },
+                  contentStyle: { backgroundColor: superficie.papel },
                 }}
               >
                 <Stack.Screen name="index" />

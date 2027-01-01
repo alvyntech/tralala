@@ -5,7 +5,8 @@
  * Aqui ficam os valores literais porque SVG (`react-native-svg`), Reanimated e
  * algumas APIs nativas não aceitam classe, só a cor em si.
  *
- * Origem: docs/design/conventions/brief-design-tralala.md §3 e docs/prd-tralala-v6.md §6 e §9.
+ * Origem: docs/design/conventions/brief-design-tralala.md §3, docs/prd-tralala-v7.md §5 e
+ * `docs/prototype/src/prancha.css`, de onde vêm superfícies, ação, raios e relevo.
  */
 
 /** Cores do personagem das ilustrações (brief §3 — folha de personagem). */
@@ -20,14 +21,31 @@ export const personagem = {
 
 /** Superfícies e texto do app. */
 export const superficie = {
-  papel: '#F7F9FA',
+  papel: '#F6F7FC',
   cartao: '#FFFFFF',
   painel: '#FFFFFF',
-  tinta: '#22303A',
-  tintaFraca: '#61727E',
-  tintaTenue: '#8FA3B0',
-  linha: '#D7DEE3',
-  linhaFraca: '#EAF0F3',
+  /** Fundo de botão secundário e de bloco de apoio. */
+  neutro: '#F0F2F8',
+  tinta: '#202842',
+  tintaFraca: '#556077',
+  /** A mais clara que ainda se lê (4,5:1) sobre papel, cartão e neutro. */
+  tintaTenue: '#636D86',
+  linha: '#E2E5EF',
+  linhaFraca: '#EDEFF6',
+  /** Por cima da prancha, atrás da pergunta ao adulto. */
+  veu: 'rgba(32, 40, 66, 0.6)',
+} as const;
+
+/**
+ * A cor do que se aciona: botão principal e opção escolhida. Não é cor de
+ * categoria. O roxo da prancha Falar é parecido, mas só quer dizer "Falar".
+ */
+export const acao = {
+  forte: '#5845BD',
+  sobreForte: '#FFFFFF',
+  suave: '#EEEBFF',
+  /** Na prancha, com o alto contraste ligado. */
+  contraste: '#382762',
 } as const;
 
 /** O que muda na prancha com o alto contraste. O fundo do cartão já é branco. */
@@ -74,11 +92,21 @@ export const letraDoRotulo = {
 
 /** Raios de canto. */
 export const raio = {
-  cartao: 20,
-  controle: 14,
-  painel: 22,
-  campo: 12,
+  cartao: 24,
+  controle: 17,
+  painel: 24,
+  campo: 15,
   pilula: 999,
+} as const;
+
+/**
+ * Altura da base sólida que faz o cartão e o botão de prancha parecerem teclas, em
+ * dp. Sem desfoque: é uma faixa na cor da categoria, não uma sombra. Ela ocupa
+ * altura: quem a usar soma o valor em `features/prancha/medidas.ts`.
+ */
+export const relevo = {
+  cartao: 4,
+  botao: 3,
 } as const;
 
 /** Espaçamento base — escala de 4. */

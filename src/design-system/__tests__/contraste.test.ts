@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Categoria } from '@/domain/tipos';
 import { CATEGORIAS, CATEGORIAS_EM_CONTRASTE, coresDaCategoria } from '../categorias';
-import { contraste, estado, letraDoRotulo, superficie } from '../tokens';
+import { acao, contraste, estado, letraDoRotulo, raio, relevo, superficie } from '../tokens';
 
 const canais = (cor: string) => [1, 3, 5].map((i) => parseInt(cor.slice(i, i + 2), 16) / 255);
 
@@ -54,6 +54,70 @@ describe.each([
     const { forte, sobreForte } = coresDaCategoria(categoria, altoContraste);
     expect(razao(sobreForte, forte)).toBeGreaterThanOrEqual(4.5);
   });
+
+  it.each([
+    ['tinta', 'papel'],
+    ['tintaFraca', 'papel'],
+  ] as const)('%s sobre o fundo da prancha', (texto, fundo) => {
+    expect(razao(cores[texto], cores[fundo])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each([
+    ['tinta', superficie.neutro],
+    ['tintaFraca', superficie.neutro],
+    ['tinta', acao.suave],
+  ] as const)('%s sobre o botão neutro e a frase cheia (%s)', (texto, fundo) => {
+    expect(razao(cores[texto], fundo)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('o tom escuro da categoria', () => {
+  it.each(categorias)('se lê sobre o fundo suave e sobre branco: %s', (categoria) => {
+    const { escura, suave } = CATEGORIAS[categoria];
+    expect(razao(escura, suave)).toBeGreaterThanOrEqual(4.5);
+    expect(razao(escura, superficie.cartao)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(categorias)('continua com o matiz da categoria: %s', (categoria) => {
+    const { escura, forte } = CATEGORIAS[categoria];
+    expect(Math.abs(matiz(escura) - matiz(forte))).toBeLessThan(2);
+  });
+});
+
+describe('a cor de ação', () => {
+  it('leva texto branco, também no alto contraste', () => {
+    expect(razao(acao.sobreForte, acao.forte)).toBeGreaterThanOrEqual(4.5);
+    expect(razao(acao.sobreForte, acao.contraste)).toBeGreaterThanOrEqual(7);
+  });
+
+  it.each([superficie.papel, superficie.cartao, superficie.neutro, acao.suave])(
+    'se lê como texto sobre %s',
+    (fundo) => {
+      expect(razao(acao.forte, fundo)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+});
+
+describe('o painel do cuidador', () => {
+  it.each([superficie.papel, superficie.painel, superficie.neutro])(
+    'a legenda se lê sobre %s',
+    (fundo) => {
+      expect(razao(superficie.tintaTenue, fundo)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+});
+
+/** A criança procura a palavra pela cor: estas não mudam junto com o visual. */
+it('as cores das categorias são as de sempre', () => {
+  expect(
+    Object.fromEntries(categorias.map((nome) => [nome, [CATEGORIAS[nome].forte, CATEGORIAS[nome].suave]])),
+  ).toEqual({
+    necessidades: ['#E07B39', '#FBEDE1'],
+    emocoes: ['#3E6FB0', '#E7EFF9'],
+    diaadia: ['#2E8B57', '#E8F4EC'],
+    nucleo: ['#6B5B95', '#EDEAF4'],
+    personalizados: ['#B5546F', '#F8E8ED'],
+  });
 });
 
 describe('o alto contraste', () => {
@@ -78,17 +142,49 @@ describe('global.css espelha os tokens', () => {
   const css = readFileSync(resolve(import.meta.dirname, '../../../global.css'), 'utf8');
   const variavel = (nome: string) =>
     new RegExp(`--${nome}:\\s*([^;]+);`).exec(css)?.[1]?.toUpperCase();
+  /** As variáveis do gluestack guardam os canais soltos: `88 69 189`. */
+  const emCanais = (cor: string) =>
+    [1, 3, 5].map((i) => parseInt(cor.slice(i, i + 2), 16)).join(' ');
 
   it.each([
     ...categorias.flatMap((nome) => [
       [`color-${nome}`, CATEGORIAS[nome].forte],
       [`color-${nome}-suave`, CATEGORIAS[nome].suave],
+      [`color-${nome}-escura`, CATEGORIAS[nome].escura],
       [`color-${nome}-contraste`, CATEGORIAS_EM_CONTRASTE[nome].forte],
     ]),
     ['color-papel', superficie.papel],
     ['color-tinta', superficie.tinta],
     ['color-tinta-fraca', superficie.tintaFraca],
+    ['color-tinta-tenue', superficie.tintaTenue],
+    ['color-neutro', superficie.neutro],
     ['color-linha', superficie.linha],
+    ['color-linha-fraca', superficie.linhaFraca],
+    ['color-acao', acao.forte],
+    ['color-acao-suave', acao.suave],
+    ['color-acao-contraste', acao.contraste],
+    ['background', emCanais(superficie.papel)],
+    ['foreground', emCanais(superficie.tinta)],
+    ['popover-foreground', emCanais(superficie.tinta)],
+    ['card', emCanais(superficie.cartao)],
+    ['primary', emCanais(acao.forte)],
+    ['primary-foreground', emCanais(acao.sobreForte)],
+    ['secondary', emCanais(superficie.neutro)],
+    ['secondary-foreground', emCanais(superficie.tinta)],
+    ['muted', emCanais(superficie.neutro)],
+    ['muted-foreground', emCanais(superficie.tintaFraca)],
+    ['accent', emCanais(acao.suave)],
+    ['accent-foreground', emCanais(acao.contraste)],
+    ['destructive', emCanais(estado.perigo)],
+    ['border', emCanais(superficie.linha)],
+    ['input', emCanais(superficie.linha)],
+    ['ring', emCanais(acao.forte)],
+    ['radius-cartao', `${raio.cartao}PX`],
+    ['radius-controle', `${raio.controle}PX`],
+    ['radius-painel', `${raio.painel}PX`],
+    ['radius-campo', `${raio.campo}PX`],
+    ['spacing-relevo-cartao', `${relevo.cartao}PX`],
+    ['spacing-relevo-botao', `${relevo.botao}PX`],
     ['color-atencao', estado.atencao],
     ['color-papel-contraste', contraste.papel],
     ['color-tinta-contraste', contraste.tinta],

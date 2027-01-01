@@ -17,7 +17,7 @@ import { Pressable, View } from 'react-native';
 
 import { coresDaCategoria } from '@/design-system/categorias';
 import { Texto } from '@/design-system/components';
-import { borda, raio } from '@/design-system/tokens';
+import { borda, raio, superficie } from '@/design-system/tokens';
 import type { Prancha } from '@/domain/tipos';
 import { useAltoContraste } from '@/lib/contraste';
 import { useSom } from '@/stores/som.store';
@@ -66,7 +66,7 @@ function SeletorDePranchasBase({
               borderRadius: raio.controle,
               borderWidth: borda.destaque,
               borderColor: cores.forte,
-              backgroundColor: ativa ? cores.forte : '#FFFFFF',
+              backgroundColor: ativa ? cores.forte : superficie.cartao,
             }}
           >
             <Texto

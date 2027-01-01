@@ -9,6 +9,7 @@
 import { View } from 'react-native';
 import { Input, InputField } from '@ui/input';
 
+import { superficie } from '../tokens';
 import { Texto } from './Texto';
 
 export interface CampoProps {
@@ -52,7 +53,7 @@ export function Campo({
           onSubmitEditing={aoEnviar}
           returnKeyType={aoEnviar ? 'done' : 'default'}
           className="text-base text-tinta"
-          placeholderTextColor="#8FA3B0"
+          placeholderTextColor={superficie.tintaTenue}
         />
       </Input>
       {dica ? (

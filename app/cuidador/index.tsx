@@ -20,9 +20,11 @@ import {
   Superficie,
   Texto,
 } from '@/design-system/components';
+import { NOME_DO_PERSONAGEM, personagemInicial, type Genero } from '@/domain/personagem';
 import { avisoDePalavrasNovas } from '@/domain/palavras-novas';
 import { AvisoDeCartaoMudo, TesteDeSom } from '@/features/cuidador/components/ConferirSom';
 import { Pagina } from '@/features/cuidador/components/Pagina';
+import { SEM_GUARDAR } from '@/features/cuidador/components/PerguntaDoPersonagem';
 import { deixarFotoNova } from '@/features/cuidador/foto-nova';
 import type { OrigemDaFoto } from '@/features/cuidador/midia';
 import { useEscolhaDeFoto } from '@/features/cuidador/useEscolhaDeFoto';
@@ -37,6 +39,9 @@ export default function TelaDoCuidador() {
   const pranchas = useApp((estado) => estado.pranchas);
   const palavrasNovas = useApp((estado) => estado.palavrasNovas);
   const dispensarPalavrasNovas = useApp((estado) => estado.dispensarPalavrasNovas);
+  const personagem = useApp((estado) => estado.ajustes.personagem);
+  const faltaPersonagem = useApp((estado) => estado.faltaPersonagem);
+  const dispensarPersonagem = useApp((estado) => estado.dispensarPersonagem);
   const { capacidade } = useGradeAtual();
   const aviso = avisoDePalavrasNovas(pranchas, palavrasNovas, capacidade);
   const { palavrasDeHoje } = useResumos();
@@ -57,6 +62,13 @@ export default function TelaDoCuidador() {
     },
     [escolher, router],
   );
+
+  // A resposta só abre a tela com a prévia: quem muda a prancha é a confirmação lá.
+  const sugerir = (genero: Genero) =>
+    router.push({
+      pathname: '/cuidador/personagem',
+      params: { sugestao: personagemInicial(genero) },
+    });
 
   return (
     <Pagina>
@@ -87,6 +99,24 @@ export default function TelaDoCuidador() {
           <BotaoAcao intencao="contorno" className="mt-3" onPress={dispensarPalavrasNovas}>
             Entendi
           </BotaoAcao>
+        </Superficie>
+      ) : null}
+
+      {faltaPersonagem ? (
+        <Superficie destaque="resumo">
+          <Texto tom="corpo" className="font-bold">
+            A criança é menino ou menina?
+          </Texto>
+          <Texto tom="apoio" className="mt-1">
+            {`Os desenhos podem ter um personagem parecido com ela. ${SEM_GUARDAR}`}
+          </Texto>
+          <View className="mt-3 flex-row flex-wrap gap-2">
+            <BotaoAcao onPress={() => sugerir('menino')}>Menino</BotaoAcao>
+            <BotaoAcao onPress={() => sugerir('menina')}>Menina</BotaoAcao>
+            <BotaoAcao intencao="fantasma" onPress={dispensarPersonagem}>
+              Deixar como está
+            </BotaoAcao>
+          </View>
         </Superficie>
       ) : null}
 
@@ -153,6 +183,11 @@ export default function TelaDoCuidador() {
             titulo="Pranchas e cartões"
             apoio="Criar com foto, editar, reordenar e ocultar"
             onPress={() => router.push('/cuidador/cartoes')}
+          />
+          <LinhaDeLista
+            titulo="Personagem"
+            apoio={`Quem aparece nos desenhos: ${NOME_DO_PERSONAGEM[personagem]}`}
+            onPress={() => router.push('/cuidador/personagem')}
           />
           <LinhaDeLista
             titulo="Ajustes"

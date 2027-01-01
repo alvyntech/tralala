@@ -55,6 +55,7 @@ function CartaoDeFalaBase({
 }: CartaoDeFalaProps) {
   const altoContraste = useAltoContraste();
   const vozAoTocar = useApp((estado) => estado.ajustes.vozAoTocar);
+  const personagem = useApp((estado) => estado.ajustes.personagem);
   const tamanhoDoTexto = useApp((estado) => estado.ajustes.tamanhoDoTexto);
   const { fontScale } = useWindowDimensions();
   const espessura = altoContraste ? borda.cartaoGrande : borda.cartao;
@@ -115,6 +116,7 @@ function CartaoDeFalaBase({
             conceito={conceitoDoDesenho(cartao)}
             categoria={cartao.categoria}
             rotulo={cartao.rotulo}
+            personagem={personagem}
           />
         </View>
 

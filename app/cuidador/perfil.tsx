@@ -22,8 +22,10 @@ import {
 } from '@/design-system/components';
 import * as perfilRepo from '@/data/repositorios/perfil.repo';
 import { criarPerfilComCatalogo } from '@/data/seed';
+import { personagemInicial, type Genero } from '@/domain/personagem';
 import { BACKUP_DO_APARELHO } from '@/domain/sobre';
 import { Pagina } from '@/features/cuidador/components/Pagina';
+import { PerguntaDoPersonagem } from '@/features/cuidador/components/PerguntaDoPersonagem';
 import { pararFala } from '@/features/fala/servico-de-fala';
 import { useApp } from '@/stores/app.store';
 
@@ -42,6 +44,7 @@ export default function TelaDePerfil() {
 
   const [nome, setNome] = useState(perfil?.nome ?? '');
   const [nomeNovo, setNomeNovo] = useState('');
+  const [genero, setGenero] = useState<Genero | null>(null);
 
   // Trocou o perfil em uso, o campo acompanha. Sem isto, "Salvar nome" daria a
   // uma criança o nome da outra.
@@ -59,10 +62,11 @@ export default function TelaDePerfil() {
   const criar = useCallback(() => {
     const texto = nomeNovo.trim();
     if (texto.length === 0) return;
-    const novoPerfilId = criarPerfilComCatalogo(texto);
+    const novoPerfilId = criarPerfilComCatalogo(texto, personagemInicial(genero));
     setNomeNovo('');
+    setGenero(null);
     trocarPerfil(novoPerfilId);
-  }, [nomeNovo]);
+  }, [nomeNovo, genero]);
 
   const apagar = useCallback(
     (id: string, nomeDoPerfil: string) => {
@@ -140,8 +144,10 @@ export default function TelaDePerfil() {
             valor={nomeNovo}
             aoMudar={setNomeNovo}
             exemplo="Nome da criança"
-            aoEnviar={criar}
           />
+          <View className="mt-4">
+            <PerguntaDoPersonagem genero={genero} aoResponder={setGenero} />
+          </View>
           <BotaoAcao
             intencao="contorno"
             largura="cheia"

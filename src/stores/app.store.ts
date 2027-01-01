@@ -15,10 +15,11 @@ import { AJUSTES_PADRAO } from '@/data/mapeadores';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
 import * as palavrasRepo from '@/data/repositorios/palavras-novas.repo';
 import * as perfilRepo from '@/data/repositorios/perfil.repo';
+import * as personagemRepo from '@/data/repositorios/personagem.repo';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import * as usoRepo from '@/data/repositorios/uso.repo';
 import { prepararPrimeiraAbertura } from '@/data/seed';
-import type { Ajustes, Conceito, Perfil, Prancha } from '@/domain/tipos';
+import type { Ajustes, Conceito, Perfil, Personagem, Prancha } from '@/domain/tipos';
 import { useSom } from './som.store';
 
 interface EstadoDoApp {
@@ -30,6 +31,8 @@ interface EstadoDoApp {
   readonly ajustes: Ajustes;
   /** Palavras que chegaram a este perfil e o adulto ainda não sabe. */
   readonly palavrasNovas: readonly Conceito[];
+  /** O primeiro perfil nasceu sem ninguém escolher o personagem. */
+  readonly faltaPersonagem: boolean;
 
   iniciar: () => void;
   recarregarPranchas: () => void;
@@ -39,6 +42,9 @@ interface EstadoDoApp {
   /** Leva tudo o que é dele. Se for o que está em uso, passa para o mais antigo. */
   apagarPerfil: (perfilId: string) => void;
   dispensarPalavrasNovas: () => void;
+  /** Só depois de o adulto confirmar: os desenhos da prancha mudam na hora. */
+  escolherPersonagem: (personagem: Personagem) => void;
+  dispensarPersonagem: () => void;
   /** Registra o toque. Chamado DEPOIS de falar — nunca antes. */
   contabilizarToque: (conceito: Conceito) => void;
   contabilizarFrase: () => void;
@@ -52,6 +58,7 @@ function carregarTudo(perfilId: string) {
     pranchas: pranchaRepo.listarPranchas(perfilId),
     ajustes: ajustesRepo.lerAjustes(perfilId),
     palavrasNovas: palavrasRepo.palavrasParaContar(perfilId),
+    faltaPersonagem: personagemRepo.faltaPerguntar(perfilId),
   };
 }
 
@@ -63,6 +70,7 @@ export const useApp = create<EstadoDoApp>((set, get) => ({
   pranchas: [],
   ajustes: AJUSTES_PADRAO,
   palavrasNovas: [],
+  faltaPersonagem: false,
 
   iniciar: () => {
     const perfilId = prepararPrimeiraAbertura();
@@ -104,6 +112,17 @@ export const useApp = create<EstadoDoApp>((set, get) => ({
   dispensarPalavrasNovas: () => {
     palavrasRepo.dispensarAviso(get().perfilId);
     set({ palavrasNovas: [] });
+  },
+
+  escolherPersonagem: (personagem) => {
+    ajustesRepo.definirPersonagem(get().perfilId, personagem);
+    get().recarregarAjustes();
+    get().dispensarPersonagem();
+  },
+
+  dispensarPersonagem: () => {
+    personagemRepo.tirarPergunta(get().perfilId);
+    set({ faltaPersonagem: false });
   },
 
   contabilizarToque: (conceito) => {

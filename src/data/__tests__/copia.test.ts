@@ -157,6 +157,7 @@ function montarAndroid(): void {
   ajustesRepo.definirVozAoTocar(bento, false);
   ajustesRepo.definirAltoContraste(bento, true);
   ajustesRepo.definirTamanhoDoTexto(bento, 'maior');
+  ajustesRepo.definirPersonagem(bento, 'dani');
   definirAvatar(bento, midia('cartoes/fotos/bento.png', new Uint8Array([4, 5])));
   useApp.getState().trocarPerfil(bento);
 }
@@ -230,6 +231,7 @@ describe('de um Android para um iPhone', () => {
         vozAoTocar: false,
         altoContraste: true,
         tamanhoDoTexto: 'maior',
+        personagem: 'dani',
       },
     });
     expect(useFrase.getState().cartoes).toEqual([]);
@@ -256,6 +258,19 @@ describe('de um Android para um iPhone', () => {
         altoContraste: false,
         tamanhoDoTexto: 'normal',
       },
+    });
+  });
+
+  it('a cópia feita antes dos personagens restaura com o desenho original', async () => {
+    pacote = comManifesto(await exportar(), (m) =>
+      m.tabelas.ajustes.forEach((ajustes: Solto) => delete ajustes.personagem),
+    );
+    montarIphone();
+    await restaurarCopia(await abrirCopia(receber(pacote), CELULAR));
+
+    expect(useApp.getState()).toMatchObject({
+      perfilId: bento,
+      ajustes: { altoContraste: true, personagem: 'original' },
     });
   });
 
@@ -676,6 +691,7 @@ it('toda coluna do banco está na cópia', () => {
       'vozAoTocar',
       'altoContraste',
       'tamanhoDoTexto',
+      'personagem',
     ],
     usoDiario: ['perfilId', 'conceito', 'data', 'toques'],
     frasesDiarias: ['perfilId', 'data', 'frases'],

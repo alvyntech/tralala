@@ -106,6 +106,8 @@ export interface Ajustes {
   /** Reforça texto, bordas e fundo da prancha, no mesmo matiz de cada categoria. */
   readonly altoContraste: boolean;
   readonly tamanhoDoTexto: TamanhoDoTexto;
+  /** Quem aparece nos desenhos. Só muda quando o adulto confirma. */
+  readonly personagem: Personagem;
 }
 
 /** Uma anotação do cuidador: o que a criança quis pedir e não tinha cartão (RF22). */

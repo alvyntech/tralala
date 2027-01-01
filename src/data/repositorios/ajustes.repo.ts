@@ -13,7 +13,7 @@ import * as SecureStore from 'expo-secure-store';
 import { db } from '../db/client';
 import { ajustes } from '../db/schema';
 import { AJUSTES_PADRAO, paraAjustes } from '../mapeadores';
-import type { Ajustes, TamanhoDoTexto } from '@/domain/tipos';
+import type { Ajustes, Personagem, TamanhoDoTexto } from '@/domain/tipos';
 
 const CHAVE_PIN = 'tralala.cuidador.pin';
 const CHAVE_SAL = 'tralala.cuidador.sal';
@@ -28,8 +28,8 @@ export function lerAjustes(perfilId: string): Ajustes {
  * Os ajustes de um perfil que acaba de nascer. Ele começa sem animação, a opção
  * mais calma (PRD v7 §5).
  */
-export function criarAjustes(perfilId: string): void {
-  db.insert(ajustes).values({ perfilId, reduzirMovimento: true }).run();
+export function criarAjustes(perfilId: string, personagem: Personagem = 'original'): void {
+  db.insert(ajustes).values({ perfilId, reduzirMovimento: true, personagem }).run();
 }
 
 /** Para um perfil que já existia e ficou sem linha. Não muda o que ele via. */
@@ -79,6 +79,10 @@ export function definirAltoContraste(perfilId: string, altoContraste: boolean): 
 
 export function definirTamanhoDoTexto(perfilId: string, tamanhoDoTexto: TamanhoDoTexto): void {
   db.update(ajustes).set({ tamanhoDoTexto }).where(eq(ajustes.perfilId, perfilId)).run();
+}
+
+export function definirPersonagem(perfilId: string, personagem: Personagem): void {
+  db.update(ajustes).set({ personagem }).where(eq(ajustes.perfilId, perfilId)).run();
 }
 
 /* ── PIN do modo cuidador (RF12) ─────────────────────────────────────────── */

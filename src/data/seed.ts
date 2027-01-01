@@ -14,12 +14,14 @@ import {
   type DefinicaoDeCartao,
   type DefinicaoDePrancha,
 } from '@/domain/catalogo';
+import type { Personagem } from '@/domain/tipos';
 import { novoId } from '@/lib/id';
 import { db } from './db/client';
 import { cartoes, perfis, pranchas } from './db/schema';
 import { criarAjustes, garantirAjustes } from './repositorios/ajustes.repo';
 import { jaRecebeuPalavrasNovas, marcarEntrega } from './repositorios/palavras-novas.repo';
 import { definirPerfilAtivo, listarPerfis, perfilAtivoId } from './repositorios/perfil.repo';
+import { deixarPergunta } from './repositorios/personagem.repo';
 
 /** A linha de um cartão do catálogo, ainda sem nada da família. */
 function linhaDoCatalogo(
@@ -141,6 +143,7 @@ export function prepararPrimeiraAbertura(): string {
     db.insert(perfis).values({ id, nome: '' }).run();
     semearCatalogo(id);
     criarAjustes(id);
+    deixarPergunta(id);
     definirPerfilAtivo(id);
     return id;
   }
@@ -165,11 +168,11 @@ export function prepararPrimeiraAbertura(): string {
   return escolhido;
 }
 
-/** Cria um perfil novo já com o catálogo semeado. */
-export function criarPerfilComCatalogo(nome: string): string {
+/** Cria um perfil novo já com o catálogo semeado e o personagem que o adulto indicou. */
+export function criarPerfilComCatalogo(nome: string, personagem?: Personagem): string {
   const id = novoId();
   db.insert(perfis).values({ id, nome }).run();
   semearCatalogo(id);
-  criarAjustes(id);
+  criarAjustes(id, personagem);
   return id;
 }

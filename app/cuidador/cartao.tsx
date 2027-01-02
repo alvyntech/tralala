@@ -25,7 +25,7 @@ import {
   Texto,
 } from '@/design-system/components';
 import { estiloDaCategoria } from '@/design-system/categorias';
-import { borda, raio } from '@/design-system/tokens';
+import { borda, raio, relevo } from '@/design-system/tokens';
 import { apagarMidia } from '@/data/midia';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import { conceitoDoDesenho } from '@/domain/catalogo';
@@ -263,6 +263,7 @@ export default function TelaDeCartao() {
             aspectRatio: 0.82,
             borderRadius: raio.cartao,
             borderWidth: borda.cartao,
+            borderBottomWidth: borda.cartao + relevo.cartao,
             borderColor: estiloDaCategoria(categoria).forte,
           }}
         >

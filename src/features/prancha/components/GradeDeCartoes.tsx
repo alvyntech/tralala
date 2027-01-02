@@ -21,6 +21,7 @@ import { duracao, espaco } from '@/design-system/tokens';
 import type { Cartao } from '@/domain/tipos';
 import type { Grade, PaginaDaPrancha, Tela } from '@/domain/grade';
 import { useMovimentoReduzido } from '@/lib/movimento';
+import { useToqueComDestaque } from '../useToqueComDestaque';
 import { CartaoDeFala } from './CartaoDeFala';
 
 export interface GradeDeCartoesProps {
@@ -44,6 +45,7 @@ function GradeDeCartoesBase({
   telaBaixa,
 }: GradeDeCartoesProps) {
   const semMovimento = useMovimentoReduzido();
+  const { destacadoId, tocar } = useToqueComDestaque(aoTocar);
   const janela = useWindowDimensions();
   const [medida, setMedida] = useState<Tela | null>(null);
   // Até a primeira medida, a janela serve de estimativa. Só a letra depende disto.
@@ -79,10 +81,11 @@ function GradeDeCartoesBase({
               >
                 <CartaoDeFala
                   cartao={cartao}
-                  aoTocar={aoTocar}
+                  aoTocar={tocar}
                   largura={largura}
                   altura={altura}
                   rotuloAoLado={telaBaixa}
+                  destacado={cartao.id === destacadoId}
                 />
               </Animated.View>
             );

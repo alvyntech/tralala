@@ -66,6 +66,8 @@ Vetorial chapado, contorno limpo, personagem consistente. Sem gradiente, sem som
 └──────────────────────────┘
 ```
 
+No app, as medidas são as de `src/design-system/tokens.ts`: a borda é mais fina, e a de baixo é mais grossa, para o cartão parecer uma tecla. Logo depois do toque, o fundo fica no tom suave da categoria por um instante.
+
 ### Folha de personagem
 
 Menino de aparência infantil, cabeça grande em relação ao corpo (proporção ~1:2,5), cabelo curto escuro com franja, olhos redondos escuros, bochechas marcadas. Mesma roupa em todos os cartões: camiseta teal.

@@ -18,6 +18,7 @@ import type { TamanhoDoTexto } from '@/domain/tipos';
 import { falarCartao, pararFala } from '@/features/fala/servico-de-fala';
 import { CartaoDeFala } from '@/features/prancha/components/CartaoDeFala';
 import { useTamanhoDoCartao } from '@/features/prancha/useGradeAtual';
+import { useToqueComDestaque } from '@/features/prancha/useToqueComDestaque';
 import { useApp } from '@/stores/app.store';
 import { Switch } from '@ui/switch';
 import { AMOSTRA } from '../amostra';
@@ -103,6 +104,7 @@ export function AjustesSensoriais({ aplicar }: AjustesSensoriaisProps) {
   const perfilId = useApp((estado) => estado.perfilId);
   const ajustes = useApp((estado) => estado.ajustes);
   const { width, height } = useTamanhoDoCartao();
+  const { destacadoId, tocar } = useToqueComDestaque(tocarNaAmostra);
 
   const mudarVozAoTocar = useCallback(
     (ligada: boolean) => {
@@ -123,9 +125,10 @@ export function AjustesSensoriais({ aplicar }: AjustesSensoriaisProps) {
           <View style={{ width, height }}>
             <CartaoDeFala
               cartao={AMOSTRA}
-              aoTocar={tocarNaAmostra}
+              aoTocar={tocar}
               largura={width}
               altura={height}
+              destacado={destacadoId !== null}
             />
           </View>
           <Texto tom="apoio" className="flex-1">

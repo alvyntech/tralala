@@ -5,9 +5,14 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { borda, espaco, letraDoRotulo as letras, toque } from '@/design-system/tokens';
+import { borda, espaco, letraDoRotulo as letras, relevo, toque } from '@/design-system/tokens';
 import { CATALOGO } from '@/domain/catalogo';
-import { ladoDoCartao, tamanhoDoCartao, type Bordas } from '@/domain/grade';
+import {
+  FORMATOS_DISPONIVEIS,
+  ladoDoCartao,
+  tamanhoDoCartao,
+  type Bordas,
+} from '@/domain/grade';
 import { letraDoRotulo } from '@/domain/rotulo';
 import type { FormatoGrade } from '@/domain/tipos';
 import { AMOSTRA } from '@/features/cuidador/amostra';
@@ -15,6 +20,7 @@ import { cartaoDaFrase } from '@/features/frase/medidas';
 import {
   ALTURA_DAS_BARRAS,
   LARGURA_DA_COLUNA,
+  RESPIRO_DO_CARTAO,
   arranjoDaTela,
   cartaoEmPe,
   espacoDoRotulo,
@@ -162,6 +168,40 @@ describe('o rótulo no cartão', () => {
       );
       expect(tamanhos).toEqual([letras.normal, letras.grande, letras.maior]);
     });
+  });
+
+  it('o relevo sai da altura livre, e não da largura', () => {
+    const livre = espacoDoRotulo({ width: 200, height: 200 }, borda.cartao, true);
+    const dentro = 200 - 2 * (borda.cartao + RESPIRO_DO_CARTAO);
+    expect(livre.altura).toBe(dentro - relevo.cartao);
+    expect(espacoDoRotulo({ width: 200, height: 200 }, borda.cartao, false).largura).toBe(dentro);
+  });
+
+  it('o destaque cabe no respiro: o desenho e o rótulo não saem do lugar', () => {
+    expect(borda.anelDoCartao).toBeLessThanOrEqual(RESPIRO_DO_CARTAO);
+  });
+
+  it.each(FORMATOS_DISPONIVEIS)('no menor cartão de %s, sobra mais altura para o desenho', (formato) => {
+    const tela = formato === '4x4' || formato === '6x4' ? [820, 1180] : [430, 932];
+    const cartao = cartaoEmPe(formato, { width: tela[0]!, height: tela[1]! }, bordas(59, 34));
+    for (const espessura of [borda.cartao, borda.cartaoGrande]) {
+      const livre = espacoDoRotulo(cartao, espessura, false);
+      const dentro = cartao.height - 2 * (espessura + RESPIRO_DO_CARTAO) - relevo.cartao;
+      expect(livre.altura).toBeLessThanOrEqual(dentro / 2);
+    }
+  });
+
+  it.each([
+    ['celular comum', 390 - 21],
+    ['celular pequeno', 360 - 24],
+  ])('ao lado do desenho, no %s deitado, o rótulo mantém os 22 px em duas linhas', (_, altura) => {
+    const cartao = tamanhoDoCartao(
+      '2x3',
+      { width: 640 - LARGURA_DA_COLUNA, height: altura },
+      { bordas: bordas(0, 0), barras: 74, espaco: espaco.sm },
+    );
+    const livre = espacoDoRotulo(cartao, borda.cartaoGrande, true);
+    expect(livre.altura).toBeGreaterThanOrEqual(2 * Math.ceil(letras.normal * 1.1));
   });
 
   it('a amostra dos ajustes é a mesma com o aparelho em pé ou deitado', () => {

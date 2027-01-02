@@ -10,6 +10,7 @@ Number the files in reading order (`01-architecture.md`, `02-features.md`) and l
 |---|---|
 | [revisao-vocabulario.md](revisao-vocabulario.md) (pt-BR) | The 27 starting words, how to run the review session, and the form for the review by two speech therapists, plus the new wording of the caregiver history screens and the first steps guide. The three newest words are in the app as **Proposed** |
 | [validacao-de-som.md](validacao-de-som.md) (pt-BR) | How to test sound and response time on real devices, with a blank results table |
+| [validacao-do-design.md](validacao-do-design.md) (pt-BR) | How to check the new design on real devices, with screen readers and with adults who have never seen the drawings, with blank results tables and what the simulator already showed. Uses [cenas-sem-rotulo.html](cenas-sem-rotulo.html) |
 | [versoes-de-teste.md](versoes-de-teste.md) (pt-BR) | How to build and send test versions to TestFlight and Google Play, and how to check that an update keeps the data |
 | [fichas-das-lojas.md](fichas-das-lojas.md) (pt-BR) | Store listing texts, answers for the privacy and children's forms, name check and points for legal review |
 | [teste-com-familias.md](teste-com-familias.md) (pt-BR) | The four-week test with 5 to 8 families: invitation, conversation scripts, what to do when something fails, and how to decide |

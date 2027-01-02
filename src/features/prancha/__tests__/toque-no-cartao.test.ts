@@ -12,7 +12,12 @@ import type { Cartao, Prancha } from '@/domain/tipos';
 import { PAUSA_ENTRE_PALAVRAS_MS } from '@/features/fala/sequencia';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
-import { criarToqueNoCartao, falarFraseInteira, limparFrase } from '../useToqueNoCartao';
+import {
+  criarToqueNoCartao,
+  falarFraseInteira,
+  limparFrase,
+  ouvirForaDaFrase,
+} from '../useToqueNoCartao';
 
 const dubles = vi.hoisted(() => {
   const ordem: string[] = [];
@@ -110,7 +115,7 @@ beforeEach(() => {
   dubles.ordem.length = 0;
   dubles.tocarAudio.mockImplementation(() => void dubles.ordem.push(`audio:${dubles.fonte}`));
   dubles.listarPranchas.mockReturnValue(pranchas);
-  useFrase.setState({ cartoes: [], limite: 4, avisosDeCheia: 0 });
+  useFrase.setState({ cartoes: [], limite: 4, avisosDeCheia: 0, foraDaFrase: null });
   useApp.getState().iniciar();
 });
 afterEach(() => vi.useRealTimers());
@@ -211,13 +216,66 @@ describe('com a voz ao tocar desligada', () => {
     expect(useFrase.getState()).toMatchObject({ avisosDeCheia: 1 });
     expect(useFrase.getState().cartoes).toHaveLength(4);
   });
+
+  describe('o cartão que não coube na frase cheia', () => {
+    const cheia = ['eu', 'quero', 'mais', 'agua'];
+    const fora = () => useFrase.getState().foraDaFrase?.conceito ?? null;
+
+    beforeEach(() => {
+      useFrase.setState({ cartoes: cheia.map(cartaoDe) });
+      criarToqueNoCartao()(cartaoDe('dor'));
+      dubles.ordem.length = 0;
+    });
+
+    it('fala com mais um toque, sem mudar a frase nem contar de novo', () => {
+      ouvirForaDaFrase();
+      ouvirForaDaFrase();
+
+      expect(dubles.ordem).toEqual(['audio:dor.mp3', 'audio:dor.mp3']);
+      expect(useFrase.getState().cartoes.map(({ conceito }) => conceito)).toEqual(cheia);
+      expect(fora()).toBe('dor');
+    });
+
+    it('fala com a gravação da família', () => {
+      criarToqueNoCartao()({
+        ...cartaoDe('passear'),
+        voz: { tipo: 'gravada', uri: 'file:///passear.m4a' },
+      });
+      ouvirForaDaFrase();
+      expect(dubles.ordem).toContain('audio:file:///passear.m4a');
+    });
+
+    it('o último toque vale', () => {
+      criarToqueNoCartao()(cartaoDe('fome'));
+      expect(fora()).toBe('fome');
+    });
+
+    it('ouvir a frase inteira não retira o botão', () => {
+      falarFraseInteira();
+      expect(fora()).toBe('dor');
+    });
+
+    it.each([
+      ['apagar o último', () => useFrase.getState().apagarUltimo()],
+      ['limpar', limparFrase],
+      ['mudar o tamanho da frase', () => useFrase.getState().definirLimite(6)],
+    ])('sai ao %s', (_, mudar) => {
+      mudar();
+      expect(fora()).toBeNull();
+      dubles.ordem.length = 0;
+      ouvirForaDaFrase();
+      expect(dubles.ordem).toEqual([]);
+    });
+  });
 });
 
 it('com voz e a frase cheia, a fala já responde: não há aviso', () => {
   useFrase.setState({ cartoes: ['eu', 'quero', 'mais', 'agua'].map(cartaoDe) });
   criarToqueNoCartao()(cartaoDe('dor'));
 
-  expect(useFrase.getState().avisosDeCheia).toBe(0);
+  expect(dubles.ordem).toEqual(['audio:dor.mp3', 'grava:dor']);
+  expect(useFrase.getState()).toMatchObject({ avisosDeCheia: 0, foraDaFrase: null });
+  expect(useFrase.getState().cartoes).toHaveLength(4);
 });
 
 describe('quando gravar o uso falha', () => {

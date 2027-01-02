@@ -33,6 +33,7 @@ import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import {
   falarFraseInteira,
   limparFrase,
+  ouvirForaDaFrase,
   useToqueNoCartao,
 } from '@/features/prancha/useToqueNoCartao';
 import { useAltoContraste } from '@/lib/contraste';
@@ -166,6 +167,7 @@ export default function TelaDaPrancha() {
           <TiraDeFrase
             aoFalarFrase={falarFraseInteira}
             aoLimparFrase={limparFrase}
+            aoOuvirAvulso={ouvirForaDaFrase}
             larga={noTablet}
           />
 

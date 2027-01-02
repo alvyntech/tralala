@@ -1,11 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- O "la" que fecha a marca. As letras se afastam 10 unidades a mais que no logotipo, para não virarem uma mancha em 29 px. Fundo inteiro: quem arredonda é o iOS. -->
-  <rect width="1024" height="1024" fill="#1C2A4A"/>
-  <g transform="translate(512 512) scale(6.6) translate(-51.5 -54)" fill="none" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M13,21 V87" stroke="#8FC7E8"/>
-    <g transform="translate(31 0)" stroke="#F5C258">
-      <path d="M13,64 A23,23 0 1,0 59,64 A23,23 0 1,0 13,64"/>
-      <path d="M59,41 V87"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <title>Tralalá · Voz</title>
+  <rect width="1024" height="1024" fill="#FFFFFF"/>
+  <g transform="translate(116 101) scale(.82)">
+    <g id="simbolo" transform="rotate(-11 512 450)">
+      <g id="balao">
+        <path id="dobra" fill="#4924B8" d="M178 590H452V758L180 923Q136 950 142 901Z"/>
+        <path id="toque" fill="#6C3BFF" d="M478 120H309A244 244 0 0 0 65 364V536A244 244 0 0 0 309 780H478V492H424.746A84 84 0 1 1 424.746 408H478Z"/>
+      </g>
+      <path id="voz" fill="#00C2D1" fill-rule="evenodd" d="
+        M518 120H659A300 300 0 0 1 959 420V480A300 300 0 0 1 659 780H518V467H401.143A52 52 0 1 1 401.143 433H518Z
+        M607.2 366.6A31 31 0 0 1 656.8 329.4A201 201 0 0 1 656.8 570.6A31 31 0 0 1 607.2 533.4A139 139 0 0 0 607.2 366.6Z
+        M719.2 282.6A31 31 0 0 1 768.8 245.4A341 341 0 0 1 768.8 654.6A31 31 0 0 1 719.2 617.4A279 279 0 0 0 719.2 282.6Z"/>
     </g>
   </g>
 </svg>

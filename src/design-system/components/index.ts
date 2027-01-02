@@ -15,3 +15,7 @@ export { Secao, type SecaoProps } from './Secao';
 export { Campo, type CampoProps } from './Campo';
 export { EstadoVazio, type EstadoVazioProps } from './EstadoVazio';
 export { LinhaDeLista, type LinhaDeListaProps } from './LinhaDeLista';
+export { OpcaoDeMenu, type OpcaoDeMenuProps } from './OpcaoDeMenu';
+export { GradeDeOpcoes } from './GradeDeOpcoes';
+export { Escolha, type EscolhaProps } from './Escolha';
+export { Aviso, type AvisoProps } from './Aviso';

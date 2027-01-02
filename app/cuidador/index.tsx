@@ -14,8 +14,10 @@ import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import {
+  Aviso,
   BotaoAcao,
-  LinhaDeLista,
+  GradeDeOpcoes,
+  OpcaoDeMenu,
   Secao,
   Superficie,
   Texto,
@@ -29,6 +31,7 @@ import { deixarFotoNova } from '@/features/cuidador/foto-nova';
 import type { OrigemDaFoto } from '@/features/cuidador/midia';
 import { useEscolhaDeFoto } from '@/features/cuidador/useEscolhaDeFoto';
 import { useResumos } from '@/features/cuidador/useResumos';
+import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
 import { useSom } from '@/stores/som.store';
@@ -75,69 +78,54 @@ export default function TelaDoCuidador() {
       <AvisoDeCartaoMudo />
 
       {avisarFaltaDeVoz ? (
-        <Superficie destaque="atencao">
-          <Texto tom="corpo" className="font-bold">
-            Não achamos voz em português neste aparelho
-          </Texto>
-          <Texto tom="apoio" className="mt-1">
-            Os cartões originais falam assim mesmo. Cartões novos ou com o texto
-            mudado dependem dessa voz e podem ficar mudos. Grave a sua voz nesses
-            cartões ou instale uma voz em português nas configurações do aparelho.
-            Depois de instalar, feche e abra o app.
-          </Texto>
-        </Superficie>
+        <Aviso
+          intencao="atencao"
+          titulo="Não achamos voz em português neste aparelho"
+          texto="Os cartões originais falam assim mesmo. Cartões novos ou com o texto mudado dependem dessa voz e podem ficar mudos. Grave a sua voz nesses cartões ou instale uma voz em português nas configurações do aparelho. Depois de instalar, feche e abra o app."
+        />
       ) : null}
 
       {aviso ? (
-        <Superficie destaque="resumo">
-          <Texto tom="corpo" className="font-bold">
-            {aviso.titulo}
-          </Texto>
-          <Texto tom="apoio" className="mt-1">
-            {aviso.texto}
-          </Texto>
-          <BotaoAcao intencao="contorno" className="mt-3" onPress={dispensarPalavrasNovas}>
-            Entendi
-          </BotaoAcao>
-        </Superficie>
+        <Aviso
+          titulo={aviso.titulo}
+          texto={aviso.texto}
+          acoes={<BotaoAcao onPress={dispensarPalavrasNovas}>Entendi</BotaoAcao>}
+        />
       ) : null}
 
       {faltaPersonagem ? (
-        <Superficie destaque="resumo">
-          <Texto tom="corpo" className="font-bold">
-            A criança é menino ou menina?
-          </Texto>
-          <Texto tom="apoio" className="mt-1">
-            {`Os desenhos podem ter um personagem parecido com ela. ${SEM_GUARDAR}`}
-          </Texto>
-          <View className="mt-3 flex-row flex-wrap gap-2">
-            <BotaoAcao onPress={() => sugerir('menino')}>Menino</BotaoAcao>
-            <BotaoAcao onPress={() => sugerir('menina')}>Menina</BotaoAcao>
-            <BotaoAcao intencao="fantasma" onPress={dispensarPersonagem}>
-              Deixar como está
-            </BotaoAcao>
-          </View>
-        </Superficie>
+        <Aviso
+          titulo="A criança é menino ou menina?"
+          texto={`Os desenhos podem ter um personagem parecido com ela. ${SEM_GUARDAR}`}
+          acoes={
+            <>
+              <BotaoAcao onPress={() => sugerir('menino')}>Menino</BotaoAcao>
+              <BotaoAcao onPress={() => sugerir('menina')}>Menina</BotaoAcao>
+              <BotaoAcao intencao="fantasma" onPress={dispensarPersonagem}>
+                Deixar como está
+              </BotaoAcao>
+            </>
+          }
+        />
       ) : null}
 
       <Secao titulo="Hoje">
-        <Superficie destaque="resumo">
+        <Superficie className="mb-3">
           <Texto tom="corpo">{palavrasDeHoje}</Texto>
         </Superficie>
-        <BotaoAcao
-          intencao="contorno"
-          largura="cheia"
-          className="mt-3"
+        <OpcaoDeMenu
+          icone="calendario"
+          titulo="Resumos e últimos 7 dias"
+          apoio="As palavras de cada dia, prontas para copiar"
           onPress={() => router.push('/cuidador/resumo')}
-        >
-          Ver resumos e últimos 7 dias
-        </BotaoAcao>
+        />
       </Secao>
 
       <Secao titulo="Faltou uma palavra?">
         <View className="flex-row flex-wrap gap-2">
           <BotaoAcao
             intencao="principal"
+            icone="foto"
             onPress={() => void novoCartao('camera')}
             carregando={emCurso === 'camera'}
             desabilitado={emCurso !== null}
@@ -156,67 +144,78 @@ export default function TelaDoCuidador() {
       </Secao>
 
       <Secao titulo="Acompanhar">
-        <Superficie preenchimento="nenhum" className="overflow-hidden">
-          <LinhaDeLista
-            primeira
+        <GradeDeOpcoes>
+          <OpcaoDeMenu
+            icone="lista"
             titulo="Uso por cartão"
             apoio="Os dias em que cada palavra apareceu"
             onPress={() => router.push('/cuidador/uso')}
           />
-          <LinhaDeLista
+          <OpcaoDeMenu
+            icone="nucleo"
             titulo="Palavra que faltou"
             apoio="O que ela quis pedir e não tinha cartão"
             onPress={() => router.push('/cuidador/faltou')}
           />
-          <LinhaDeLista
+          <OpcaoDeMenu
+            icone="baixar"
             titulo="Registro"
             apoio="Baixar em CSV, copiar ou apagar"
             onPress={() => router.push('/cuidador/registro')}
           />
-        </Superficie>
+        </GradeDeOpcoes>
       </Secao>
 
       <Secao titulo="Configurar">
-        <Superficie preenchimento="nenhum" className="overflow-hidden">
-          <LinhaDeLista
-            primeira
-            titulo="Pranchas e cartões"
-            apoio="Criar com foto, editar, reordenar e ocultar"
-            onPress={() => router.push('/cuidador/cartoes')}
-          />
-          <LinhaDeLista
+        <GradeDeOpcoes>
+          <OpcaoDeMenu
+            icone="pessoa"
+            amostra={
+              <Ilustracao
+                arte={{ tipo: 'ilustracao', conceito: 'ola' }}
+                categoria="emocoes"
+                personagem={personagem}
+              />
+            }
             titulo="Personagem"
             apoio={`Quem aparece nos desenhos: ${NOME_DO_PERSONAGEM[personagem]}`}
             onPress={() => router.push('/cuidador/personagem')}
           />
-          <LinhaDeLista
+          <OpcaoDeMenu
+            icone="cartoes"
+            titulo="Pranchas e cartões"
+            apoio="Criar com foto, editar, reordenar e ocultar"
+            onPress={() => router.push('/cuidador/cartoes')}
+          />
+          <OpcaoDeMenu
+            icone="ajustes"
             titulo="Ajustes"
-            apoio="Grade, voz, movimento e PIN"
+            apoio="Grade, voz, tela e PIN"
             onPress={() => router.push('/cuidador/ajustes')}
           />
-          <LinhaDeLista
+          <OpcaoDeMenu
+            icone="pessoa"
             titulo="Perfil da criança"
             apoio={perfil?.nome?.trim() || 'Sem nome ainda'}
             onPress={() => router.push('/cuidador/perfil')}
           />
-          <LinhaDeLista
+          <OpcaoDeMenu
+            icone="arquivo"
             titulo="Guardar e restaurar"
             apoio="Levar tudo para outro aparelho em um arquivo"
             onPress={() => router.push('/cuidador/copia')}
           />
-        </Superficie>
+        </GradeDeOpcoes>
       </Secao>
 
       <TesteDeSom />
 
-      <Superficie preenchimento="nenhum" className="overflow-hidden">
-        <LinhaDeLista
-          primeira
-          titulo="Sobre o Tralalá"
-          apoio="O que ele não coleta, versão, créditos e contato"
-          onPress={() => router.push('/cuidador/sobre')}
-        />
-      </Superficie>
+      <OpcaoDeMenu
+        icone="info"
+        titulo="Sobre o Tralalá"
+        apoio="O que ele não coleta, versão, créditos e contato"
+        onPress={() => router.push('/cuidador/sobre')}
+      />
     </Pagina>
   );
 }

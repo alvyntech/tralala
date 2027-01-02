@@ -84,6 +84,33 @@ const DESENHOS = {
       <Path d="M12 11v5M12 7.5v.2" />
     </>
   ),
+  /** Daqui para baixo, telas que o protótipo não tem. */
+  calendario: (
+    <>
+      <Rect x={3} y={5} width={18} height={16} rx={3} />
+      <Path d="M3 10h18M8 2.5v4M16 2.5v4" />
+    </>
+  ),
+  lista: <Path d="M9 6h12M9 12h12M9 18h12M4 6h.1M4 12h.1M4 18h.1" />,
+  baixar: <Path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16" />,
+  pessoa: (
+    <>
+      <Circle cx={12} cy={7.5} r={4.5} />
+      <Path d="M3.5 21a8.5 8.5 0 0 1 17 0" />
+    </>
+  ),
+  cima: <Path d="m5 15.5 7-7 7 7" />,
+  baixo: <Path d="m5 8.5 7 7 7-7" />,
+  olho: (
+    <>
+      <Path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+      <Circle cx={12} cy={12} r={2.8} />
+    </>
+  ),
+  olhoFechado: (
+    <Path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12ZM4.5 20l15-16" />
+  ),
+  certo: <Path d="m5 12.5 4.5 4.5L19 7.5" />,
 } satisfies Record<string, ReactNode>;
 
 export type NomeDoIcone = keyof typeof DESENHOS;

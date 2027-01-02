@@ -19,7 +19,7 @@ export interface EstadoVazioProps {
 export function EstadoVazio({ titulo, descricao, acao }: EstadoVazioProps) {
   return (
     <View className="items-center gap-2 rounded-painel border border-dashed border-linha px-5 py-8">
-      <Texto tom="corpo" cor="fraca" centralizado className="font-bold">
+      <Texto tom="corpo" cor="fraca" centralizado className="font-extrabold">
         {titulo}
       </Texto>
       {descricao ? (

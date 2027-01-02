@@ -55,7 +55,7 @@ function Opcao({
           personagem={personagem}
         />
       </View>
-      <Texto tom="corpo" centralizado className="font-bold">
+      <Texto tom="corpo" centralizado className="font-extrabold">
         {nome}
       </Texto>
       <Texto tom="legenda" cor="fraca" centralizado>

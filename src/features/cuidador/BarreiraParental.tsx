@@ -17,23 +17,24 @@
  * o lado, e com a letra ampliada quem rola é o resto do painel.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
+import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BotaoAcao, Icone, Texto } from '@/design-system/components';
-import { duracao, superficie } from '@/design-system/tokens';
+import { acao, duracao, superficie } from '@/design-system/tokens';
 import { conferirPin, sincronizarEstadoDoPin } from '@/data/repositorios/ajustes.repo';
 import { useArranjoDaTela } from '@/features/prancha/useArranjoDaTela';
 import { useApp } from '@/stores/app.store';
+import { APAGAR, TECLAS, TeclaDoPin } from './components/TeclaDoPin';
 
 const TAMANHO_DO_PIN = 4;
-/** A tecla que apaga o último dígito. */
-const APAGAR = 'apagar';
 
 /** Do tamanho do conteúdo, e só rola quando ele não cabe. */
 const ROLA_SE_FALTAR = { flexGrow: 0, flexShrink: 1 } as const;
+/** Até onde crescem o título e os números, que já são grandes: as teclas têm de aparecer. */
+const MAIOR_ESCALA = 1.5;
 /** O respiro entre o painel e a borda da tela. */
 const RESPIRO = 24;
 
@@ -56,6 +57,8 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
   const pinDefinido = useApp((estado) => estado.ajustes.pinDefinido);
   const ladoALado = useArranjoDaTela() === 'com-coluna';
   const bordas = useSafeAreaInsets();
+  // Com a letra muito ampliada, o lugar do cadeado é das teclas.
+  const comCadeado = useWindowDimensions().fontScale <= MAIOR_ESCALA;
   const [desafio, setDesafio] = useState(sortearDesafio);
   const [digitado, setDigitado] = useState('');
   const [erro, setErro] = useState(false);
@@ -108,13 +111,22 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
     [digitado, verificarPin],
   );
 
-  const teclas = useMemo(() => ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', APAGAR], []);
-
   if (!aberta) return null;
+
+  const cadeado = comCadeado ? (
+    <View
+      className={`items-center justify-center self-center bg-acao-suave ${
+        ladoALado ? 'mb-2 h-12 w-12 rounded-campo' : 'mb-4 h-16 w-16 rounded-cartao'
+      }`}
+    >
+      <Icone nome="cadeado" tamanho={ladoALado ? 24 : 30} cor={acao.forte} />
+    </View>
+  ) : null;
 
   const pergunta = pinDefinido ? (
     <>
-      <Texto tom="titulo" centralizado>
+      {cadeado}
+      <Texto tom="titulo" centralizado maxFontSizeMultiplier={MAIOR_ESCALA}>
         Modo cuidador
       </Texto>
       <Texto tom="apoio" centralizado className="mt-2">
@@ -125,8 +137,8 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
         {Array.from({ length: TAMANHO_DO_PIN }, (_, i) => (
           <View
             key={i}
-            className={`h-4 w-4 rounded-full ${
-              i < digitado.length ? (erro ? 'bg-perigo' : 'bg-acao') : 'bg-linha'
+            className={`h-5 w-5 rounded-full border-2 ${
+              i < digitado.length ? 'border-acao bg-acao' : 'border-tinta-tenue'
             }`}
           />
         ))}
@@ -140,7 +152,8 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
     </>
   ) : (
     <>
-      <Texto tom="titulo" centralizado>
+      {cadeado}
+      <Texto tom="titulo" centralizado maxFontSizeMultiplier={MAIOR_ESCALA}>
         Só um instante
       </Texto>
       <Texto tom="corpo" centralizado className="mt-3">
@@ -151,41 +164,34 @@ export function BarreiraParental({ aberta, aoLiberar, aoFechar }: BarreiraParent
 
   const resposta = pinDefinido ? (
     <View className="flex-row flex-wrap justify-center gap-2">
-      {teclas.map((tecla, indice) =>
+      {TECLAS.map((tecla, indice) =>
         tecla === '' ? (
-          <View key={`vazio-${indice}`} className={`w-[30%] ${ladoALado ? 'h-12' : 'h-16'}`} />
+          <View key={`vazio-${indice}`} className="w-[30%]" />
         ) : (
-          <Pressable
+          <TeclaDoPin
             key={tecla}
+            tecla={tecla}
+            baixa={ladoALado}
             onPress={() =>
               tecla === APAGAR ? setDigitado((atual) => atual.slice(0, -1)) : digitar(tecla)
             }
-            accessibilityRole="button"
-            accessibilityLabel={tecla === APAGAR ? 'Apagar' : tecla}
-            className={`w-[30%] items-center justify-center rounded-controle border-2 border-linha bg-card active:bg-muted ${
-              ladoALado ? 'h-12' : 'h-16'
-            }`}
-          >
-            {tecla === APAGAR ? (
-              <Icone nome="apagar" tamanho={28} />
-            ) : (
-              <Texto className="text-2xl font-bold">{tecla}</Texto>
-            )}
-          </Pressable>
+          />
         ),
       )}
     </View>
   ) : (
-    <View className="my-6 flex-row justify-center gap-3">
+    <View className="my-6 flex-row flex-wrap justify-center gap-3">
       {desafio.opcoes.map((numero) => (
         <Pressable
           key={numero}
           onPress={() => void responder(numero)}
           accessibilityRole="button"
           accessibilityLabel={String(numero)}
-          className="h-16 w-16 items-center justify-center rounded-controle border-2 border-linha bg-card active:bg-muted"
+          className="min-h-[72px] min-w-[72px] items-center justify-center rounded-controle border-2 border-linha bg-papel px-3 active:bg-acao-suave"
         >
-          <Texto className="text-2xl font-extrabold">{numero}</Texto>
+          <Texto maxFontSizeMultiplier={MAIOR_ESCALA} className="text-3xl font-black">
+            {numero}
+          </Texto>
         </Pressable>
       ))}
     </View>

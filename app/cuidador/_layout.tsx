@@ -8,10 +8,11 @@
  */
 
 import { useCallback } from 'react';
-import { View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { Stack, useFocusEffect, useRouter } from 'expo-router';
 
-import { fonte, superficie } from '@/design-system/tokens';
+import { Icone } from '@/design-system/components';
+import { fonte, superficie, toque } from '@/design-system/tokens';
 import { usePorta } from '@/stores/porta.store';
 
 export default function LayoutDoCuidador() {
@@ -37,12 +38,34 @@ export default function LayoutDoCuidador() {
         headerShown: true,
         headerTintColor: superficie.tinta,
         headerStyle: { backgroundColor: superficie.painel },
-        headerTitleStyle: { fontFamily: fonte.familia, fontWeight: '700', fontSize: 17 },
+        headerTitleStyle: { fontFamily: fonte.familia, fontWeight: '900', fontSize: 20 },
         headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: superficie.papel },
       }}
     >
-      <Stack.Screen name="index" options={{ title: 'Modo cuidador' }} />
+      <Stack.Screen
+        name="index"
+        options={{
+          title: 'Modo cuidador',
+          // A primeira tela da pilha não ganha o botão de voltar do sistema, e no iPhone
+          // só sobraria o gesto na borda da tela.
+          headerLeft: () => (
+            <Pressable
+              onPress={() => router.dismissTo('/')}
+              accessibilityRole="button"
+              accessibilityLabel="Voltar à prancha"
+              className="items-center justify-center"
+              // A barra do iPhone dá 44 a todo botão, como ao de voltar do sistema.
+              style={{
+                width: toque.minimo,
+                height: Platform.OS === 'ios' ? 44 : toque.minimo,
+              }}
+            >
+              <Icone nome="esquerda" />
+            </Pressable>
+          ),
+        }}
+      />
       <Stack.Screen name="resumo" options={{ title: 'Resumos' }} />
       <Stack.Screen name="uso" options={{ title: 'Uso por cartão' }} />
       <Stack.Screen name="faltou" options={{ title: 'Palavra que faltou' }} />

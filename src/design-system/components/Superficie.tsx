@@ -13,7 +13,8 @@ const estiloDaSuperficie = tva({
   base: 'rounded-painel border border-linha bg-card',
   variants: {
     preenchimento: {
-      nenhum: '',
+      /** Com `''`, o `tva` usaria o padrão. */
+      nenhum: 'p-0',
       apertado: 'p-3',
       normal: 'p-4',
       folgado: 'p-5',

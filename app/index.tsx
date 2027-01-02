@@ -163,7 +163,11 @@ export default function TelaDaPrancha() {
             </TopoDoTablet>
           ) : null}
 
-          <TiraDeFrase aoFalarFrase={falarFraseInteira} aoLimparFrase={limparFrase} />
+          <TiraDeFrase
+            aoFalarFrase={falarFraseInteira}
+            aoLimparFrase={limparFrase}
+            larga={noTablet}
+          />
 
           {arranjo === 'compacto' ? barraDePaginas : null}
 

@@ -50,7 +50,7 @@ describe.each([
     expect(razao(cores.tinta, CATEGORIAS[categoria].suave)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it('o convite da tira de frase vazia, também sobre branco', () => {
+  it('a orientação da faixa da frase vazia, também sobre branco', () => {
     expect(razao(cores.tintaFraca, superficie.cartao)).toBeGreaterThanOrEqual(4.5);
   });
 
@@ -89,6 +89,10 @@ describe('o tom escuro da categoria', () => {
 });
 
 describe('a cor de ação', () => {
+  it('Ouvir se lê também sem frase, no alto contraste', () => {
+    expect(razao(acao.contraste, acao.suave)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('leva texto branco, também no alto contraste', () => {
     expect(razao(acao.sobreForte, acao.forte)).toBeGreaterThanOrEqual(4.5);
     expect(razao(acao.sobreForte, acao.contraste)).toBeGreaterThanOrEqual(7);

@@ -2,22 +2,32 @@
 
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { espaco, toque } from '@/design-system/tokens';
+import { borda, toque } from '@/design-system/tokens';
+import { CATALOGO } from '@/domain/catalogo';
+import { MENOR_LETRA } from '@/domain/rotulo';
 import type { Cartao } from '@/domain/tipos';
 import { useFrase } from '@/stores/frase.store';
-import { ALTURA_DA_FRASE, ESPACO_NA_FRASE, cartaoDaFrase } from '../medidas';
+import {
+  ALTURA_DA_FAIXA,
+  ALTURA_DA_FRASE,
+  ESPACO_NA_FRASE,
+  MARGEM_DA_FAIXA,
+  cartaoDaFrase,
+  conteudoDoCartao,
+  larguraParaAFrase,
+} from '../medidas';
 
-/** O que sobra para os cartões: bordas da tira, três botões e três espaços. */
+/** No tablet, Ouvir leva o nome e fica com uns 130 dp. */
 const larguraLivre = (tela: number) =>
-  tela - 2 * espaco.sm - 2 * toque.confortavel - toque.minimo - 3 * espaco.sm;
+  larguraParaAFrase(tela - 2 * MARGEM_DA_FAIXA, tela >= 600 ? 130 : toque.confortavel);
 
 const LIMITES = [2, 3, 4, 5, 6, 7, 8];
 
 describe('cartaoDaFrase', () => {
   it.each([
-    [2, 64, 56, 52],
-    [3, 50, 56, 46],
-    [4, 37, 56, 33],
+    [2, 78, 64, 60],
+    [3, 50, 64, 46],
+    [4, 37, 64, 33],
     [5, 50, 32, 28],
     [6, 50, 32, 28],
     [7, 37, 32, 28],
@@ -40,12 +50,61 @@ describe('cartaoDaFrase', () => {
   });
 
   it('no tablet, a frase mais longa fica em uma linha', () => {
-    expect(cartaoDaFrase(8, larguraLivre(768))).toMatchObject({ colunas: 8, largura: 64 });
+    expect(cartaoDaFrase(8, larguraLivre(768))).toMatchObject({ colunas: 8, altura: 64 });
   });
 
   it('antes de medir a tela, não devolve tamanho negativo', () => {
     expect(cartaoDaFrase(8, 0)).toMatchObject({ largura: 0, desenho: 0 });
   });
+});
+
+describe('a palavra em cada cartão da frase', () => {
+  const ROTULOS = CATALOGO.flatMap(({ cartoes }) => cartoes.map(({ rotulo }) => rotulo));
+
+  it.each([320, 360, 390, 430, 768, 820, 1180])('em %i dp, cabe no cartão e se lê', (tela) => {
+    for (const limite of LIMITES) {
+      const medida = cartaoDaFrase(limite, larguraLivre(tela));
+      const largura = medida.largura - 2 * borda.controle;
+      const altura = medida.altura - 2 * borda.controle;
+      for (const escala of [1, 2]) {
+        for (const rotulo of ROTULOS) {
+          const { desenho, palavra } = conteudoDoCartao(medida, rotulo, escala);
+          if (!palavra) {
+            expect(desenho).toBe(medida.desenho);
+            continue;
+          }
+          const aoLado = medida.palavra === 'ao-lado';
+          expect(palavra.letra.tamanho).toBeGreaterThanOrEqual(MENOR_LETRA);
+          expect(desenho).toBeGreaterThanOrEqual(Math.min(30, medida.desenho));
+          expect((aoLado ? desenho : 0) + palavra.largura).toBeLessThanOrEqual(largura);
+          expect(
+            (aoLado ? 0 : desenho) + palavra.letra.entrelinha * (aoLado ? 1 : palavra.linhas),
+          ).toBeLessThanOrEqual(altura);
+        }
+      }
+    }
+  });
+
+  it.each([768, 820, 1180])('no tablet de %i dp, com quatro cartões, todas aparecem', (tela) => {
+    const medida = cartaoDaFrase(4, larguraLivre(tela));
+    const semPalavra = ROTULOS.filter((rotulo) => !conteudoDoCartao(medida, rotulo).palavra);
+    expect(semPalavra).toEqual([]);
+    expect(conteudoDoCartao(medida, 'EU').desenho).toBeGreaterThanOrEqual(40);
+  });
+
+  it('no celular, a palavra curta aparece e a comprida deixa só o desenho', () => {
+    const medida = cartaoDaFrase(4, larguraLivre(390));
+    expect(conteudoDoCartao(medida, 'EU').palavra).not.toBeNull();
+    expect(conteudoDoCartao(medida, 'BANHEIRO')).toEqual({
+      desenho: medida.desenho,
+      palavra: null,
+    });
+  });
+});
+
+it('a faixa tem a altura que a prancha desconta: 74 dp, vazia ou cheia', () => {
+  expect(ALTURA_DA_FAIXA).toBe(74);
+  expect(toque.confortavel).toBeLessThan(ALTURA_DA_FRASE);
 });
 
 describe('apagar e limpar', () => {

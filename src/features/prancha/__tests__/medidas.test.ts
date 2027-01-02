@@ -18,7 +18,7 @@ import {
 import { letraDoRotulo } from '@/domain/rotulo';
 import type { FormatoGrade } from '@/domain/tipos';
 import { AMOSTRA } from '@/features/cuidador/amostra';
-import { cartaoDaFrase } from '@/features/frase/medidas';
+import { MARGEM_DA_FAIXA, cartaoDaFrase, larguraParaAFrase } from '@/features/frase/medidas';
 import {
   LARGURA_DA_COLUNA,
   LARGURA_DAS_PAGINAS,
@@ -139,8 +139,7 @@ describe('arranjoDaTela', () => {
     for (let width = 320; width <= 1000; width += 1) {
       const comColuna = arranjoDaTela({ width, height: 310 }, bordas(0, 0), '2x3') === 'com-coluna';
       const livre = width - (comColuna ? LARGURA_DA_COLUNA : 0);
-      // Bordas da tira, três botões e três espaços.
-      const naFrase = livre - 5 * espaco.sm - 2 * toque.confortavel - toque.minimo;
+      const naFrase = larguraParaAFrase(livre - 2 * MARGEM_DA_FAIXA, toque.confortavel);
       expect(cartaoDaFrase(8, naFrase).desenho, `${width} dp`).toBeGreaterThan(0);
 
       // Sem a coluna, a barra de páginas em pé (`w-16`) tira largura da grade.

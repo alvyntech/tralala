@@ -110,6 +110,9 @@ const DESENHOS = {
   olhoFechado: (
     <Path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12ZM4.5 20l15-16" />
   ),
+  livro: (
+    <Path d="M12 6.5c-2.5-2-6-2.5-9-2v14c3-.5 6.5 0 9 2 2.5-2 6-2.5 9-2v-14c-3-.5-6.5 0-9 2ZM12 6.5v14" />
+  ),
   certo: <Path d="m5 12.5 4.5 4.5L19 7.5" />,
 } satisfies Record<string, ReactNode>;
 

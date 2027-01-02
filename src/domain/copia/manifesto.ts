@@ -204,6 +204,7 @@ const tabelas = objeto({
       reduzirMovimento: booleano,
       vozAoTocar: ouPadrao(booleano, true),
       altoContraste: ouPadrao(booleano, false),
+      visualDiscreto: ouPadrao(booleano, false),
       tamanhoDoTexto: ouPadrao(umDe(TAMANHOS_DO_TEXTO), 'normal'),
       personagem: ouPadrao(umDe(PERSONAGENS), 'original'),
     }),

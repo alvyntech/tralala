@@ -144,6 +144,8 @@ export const ajustes = sqliteTable('ajustes', {
   /** Desligada, o cartão só fala pela frase. */
   vozAoTocar: integer('voz_ao_tocar', { mode: 'boolean' }).notNull().default(true),
   altoContraste: integer('alto_contraste', { mode: 'boolean' }).notNull().default(false),
+  /** Menos cor e sem relevo na prancha. Começa desligado para todos. */
+  visualDiscreto: integer('visual_discreto', { mode: 'boolean' }).notNull().default(false),
   /** Um `TamanhoDoTexto` de `domain/tipos.ts`. Só o rótulo do cartão muda. */
   tamanhoDoTexto: text('tamanho_do_texto').notNull().default('normal'),
   /**

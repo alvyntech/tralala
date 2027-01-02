@@ -241,6 +241,7 @@ function lerAparelho({ agora, versaoDoApp, ladoMenorDaTela }: OrigemDaCopia) {
         reduzirMovimento: linha?.reduzirMovimento ?? AJUSTES_PADRAO.reduzirMovimento,
         vozAoTocar: linha?.vozAoTocar ?? AJUSTES_PADRAO.vozAoTocar,
         altoContraste: linha?.altoContraste ?? AJUSTES_PADRAO.altoContraste,
+        visualDiscreto: linha?.visualDiscreto ?? AJUSTES_PADRAO.visualDiscreto,
         tamanhoDoTexto: paraTamanhoDoTexto(linha?.tamanhoDoTexto),
         personagem: paraPersonagem(linha?.personagem),
       };

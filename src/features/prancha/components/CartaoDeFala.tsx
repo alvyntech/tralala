@@ -12,6 +12,9 @@
  * Animação: só um recuo leve de escala, de 100 ms, no toque. É confirmação tátil, não
  * enfeite — §8 proíbe qualquer coisa que compita com o cartão. O destaque depois do
  * toque é troca de cor: o desenho e o rótulo não saem do lugar.
+ *
+ * O visual discreto tira o relevo e o círculo. A cor da borda fica, porque é por ela que a
+ * criança acha a categoria.
  */
 
 import { memo, useCallback } from 'react';
@@ -23,23 +26,17 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { coresDaCategoria, estiloDaCategoria } from '@/design-system/categorias';
-import {
-  borda,
-  duracao,
-  letraDoRotulo as letras,
-  raio,
-  relevo,
-  superficie,
-} from '@/design-system/tokens';
+import { duracao, letraDoRotulo as letras, superficie } from '@/design-system/tokens';
 import { Texto } from '@/design-system/components';
 import { conceitoDoDesenho } from '@/domain/catalogo';
 import { LINHAS_DO_ROTULO, letraDoRotulo } from '@/domain/rotulo';
 import type { Cartao } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useAltoContraste } from '@/lib/contraste';
+import { useVisualDiscreto } from '@/lib/discreto';
 import { useMovimentoReduzido } from '@/lib/movimento';
 import { useApp } from '@/stores/app.store';
-import { RESPIRO_DO_CARTAO, espacoDoRotulo } from '../medidas';
+import { espacoDoRotulo, espessuraDoCartao, molduraDoCartao } from '../medidas';
 
 /** Quanto o cartão encolhe com o dedo em cima. */
 const RECUO = 0.982;
@@ -69,21 +66,23 @@ function CartaoDeFalaBase({
   destacado = false,
 }: CartaoDeFalaProps) {
   const altoContraste = useAltoContraste();
+  const visualDiscreto = useVisualDiscreto();
   const vozAoTocar = useApp((estado) => estado.ajustes.vozAoTocar);
   const personagem = useApp((estado) => estado.ajustes.personagem);
   const tamanhoDoTexto = useApp((estado) => estado.ajustes.tamanhoDoTexto);
   const { fontScale } = useWindowDimensions();
-  const espessura = altoContraste ? borda.cartaoGrande : borda.cartao;
   // A letra ampliada do sistema entra na conta aqui, e não no `Text`: assim ela
   // cresce até onde a palavra cabe, em vez de empurrar o desenho para fora.
   // A letra reduzida do sistema não vale: o rótulo não desce dos 22 px do PRD.
   const letra = letraDoRotulo(
     cartao.rotulo,
     letras[tamanhoDoTexto] * Math.max(1, fontScale),
-    espacoDoRotulo({ width: largura, height: altura }, espessura, rotuloAoLado),
+    espacoDoRotulo(
+      { width: largura, height: altura },
+      espessuraDoCartao(altoContraste),
+      rotuloAoLado,
+    ),
   );
-  // O que a borda cresce sai do respiro: assim o destaque não empurra o conteúdo.
-  const anel = destacado ? borda.anelDoCartao : 0;
   const semMovimento = useMovimentoReduzido();
   const escala = useSharedValue(1);
 
@@ -112,10 +111,7 @@ function CartaoDeFalaBase({
         onPressOut={aoSoltar}
         style={{
           flex: 1,
-          borderRadius: raio.cartao,
-          borderWidth: espessura + anel,
-          borderBottomWidth: espessura + anel + relevo.cartao,
-          padding: RESPIRO_DO_CARTAO - anel,
+          ...molduraDoCartao({ altoContraste, visualDiscreto, destacado }),
           borderColor: coresDaCategoria(cartao.categoria, altoContraste).forte,
           backgroundColor: destacado
             ? estiloDaCategoria(cartao.categoria).suave
@@ -138,6 +134,7 @@ function CartaoDeFalaBase({
             conceito={conceitoDoDesenho(cartao)}
             categoria={cartao.categoria}
             rotulo={cartao.rotulo}
+            comCirculo={!visualDiscreto}
             personagem={personagem}
           />
         </View>

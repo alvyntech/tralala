@@ -24,11 +24,20 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { coresDaCategoria, estiloDaCategoria } from '@/design-system/categorias';
 import { Icone, Texto } from '@/design-system/components';
-import { acao, borda, contraste, duracao, raio, superficie } from '@/design-system/tokens';
+import {
+  acao,
+  borda,
+  contraste,
+  discreto,
+  duracao,
+  raio,
+  superficie,
+} from '@/design-system/tokens';
 import { conceitoDoDesenho } from '@/domain/catalogo';
 import type { Cartao } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useAltoContraste } from '@/lib/contraste';
+import { useVisualDiscreto } from '@/lib/discreto';
 import { useMovimentoReduzido } from '@/lib/movimento';
 import { useApp } from '@/stores/app.store';
 import { textoDaFrase, useFrase } from '@/stores/frase.store';
@@ -199,6 +208,7 @@ function FaixaVazia({ larga, comIcone }: { larga: boolean; comIcone: boolean }) 
 
 function CartaoNaFrase({ cartao, medida }: { cartao: Cartao; medida: CartaoDaFrase }) {
   const altoContraste = useAltoContraste();
+  const visualDiscreto = useVisualDiscreto();
   const personagem = useApp((estado) => estado.ajustes.personagem);
   const { fontScale } = useWindowDimensions();
   const { desenho, palavra } = conteudoDoCartao(medida, cartao.rotulo, fontScale);
@@ -230,7 +240,11 @@ function CartaoNaFrase({ cartao, medida }: { cartao: Cartao; medida: CartaoDaFra
             width: palavra.largura,
             fontSize: palavra.letra.tamanho,
             lineHeight: palavra.letra.entrelinha,
-            color: altoContraste ? contraste.tinta : estiloDaCategoria(cartao.categoria).escura,
+            color: altoContraste
+              ? contraste.tinta
+              : visualDiscreto
+                ? superficie.tinta
+                : estiloDaCategoria(cartao.categoria).escura,
           }}
         >
           {cartao.rotulo}
@@ -251,6 +265,7 @@ function TiraDeFraseBase({
   const apagarUltimo = useFrase((estado) => estado.apagarUltimo);
   const semMovimento = useMovimentoReduzido();
   const altoContraste = useAltoContraste();
+  const visualDiscreto = useVisualDiscreto();
   const avisosDeCheia = useFrase((estado) => estado.avisosDeCheia);
   const [avisosVistos, setAvisosVistos] = useState(avisosDeCheia);
   const [larguraLivre, setLarguraLivre] = useState(0);
@@ -290,10 +305,11 @@ function TiraDeFraseBase({
 
   return (
     <View
-      className={`flex-row items-center rounded-painel border-2 ${coresDaFaixa}`}
+      className={`flex-row items-center border-2 ${coresDaFaixa}`}
       onLayout={(evento) => setLarguraDaFaixa(evento.nativeEvent.layout.width)}
       style={{
         height: ALTURA_DA_FAIXA,
+        borderRadius: visualDiscreto ? discreto.raioDaFaixa : raio.painel,
         gap: ESPACO_DOS_BOTOES,
         paddingHorizontal: RESPIRO_DA_FAIXA,
         marginHorizontal: MARGEM_DA_FAIXA,
@@ -332,7 +348,9 @@ function TiraDeFraseBase({
                   height: medida.altura,
                   width: medida.largura,
                   overflow: 'hidden',
-                  backgroundColor: estiloDaCategoria(cartao.categoria).suave,
+                  backgroundColor: visualDiscreto
+                    ? superficie.cartao
+                    : estiloDaCategoria(cartao.categoria).suave,
                   borderRadius: medida.palavra === 'nenhuma' ? raio.campo - 5 : raio.campo,
                   borderWidth: borda.controle,
                   borderColor: coresDaCategoria(cartao.categoria, altoContraste).forte,

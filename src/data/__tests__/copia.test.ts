@@ -156,6 +156,7 @@ function montarAndroid(): void {
   ajustesRepo.definirReduzirMovimento(bento, false);
   ajustesRepo.definirVozAoTocar(bento, false);
   ajustesRepo.definirAltoContraste(bento, true);
+  ajustesRepo.definirVisualDiscreto(bento, true);
   ajustesRepo.definirTamanhoDoTexto(bento, 'maior');
   ajustesRepo.definirPersonagem(bento, 'dani');
   definirAvatar(bento, midia('cartoes/fotos/bento.png', new Uint8Array([4, 5])));
@@ -230,6 +231,7 @@ describe('de um Android para um iPhone', () => {
         reduzirMovimento: false,
         vozAoTocar: false,
         altoContraste: true,
+        visualDiscreto: true,
         tamanhoDoTexto: 'maior',
         personagem: 'dani',
       },
@@ -271,6 +273,19 @@ describe('de um Android para um iPhone', () => {
     expect(useApp.getState()).toMatchObject({
       perfilId: bento,
       ajustes: { altoContraste: true, personagem: 'original' },
+    });
+  });
+
+  it('a cópia feita antes do visual discreto restaura com ele desligado', async () => {
+    pacote = comManifesto(await exportar(), (m) =>
+      m.tabelas.ajustes.forEach((ajustes: Solto) => delete ajustes.visualDiscreto),
+    );
+    montarIphone();
+    await restaurarCopia(await abrirCopia(receber(pacote), CELULAR));
+
+    expect(useApp.getState()).toMatchObject({
+      perfilId: bento,
+      ajustes: { altoContraste: true, visualDiscreto: false },
     });
   });
 
@@ -690,6 +705,7 @@ it('toda coluna do banco está na cópia', () => {
       'reduzirMovimento',
       'vozAoTocar',
       'altoContraste',
+      'visualDiscreto',
       'tamanhoDoTexto',
       'personagem',
     ],

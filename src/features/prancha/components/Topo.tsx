@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { TralalaWordmark } from '@/components/brand/TralalaWordmark';
+import { useVisualDiscreto } from '@/lib/discreto';
 import { ALTURA_DO_TOPO, LARGURA_DAS_PAGINAS, larguraDaMarca } from '../medidas';
 import { BotaoDoCuidador } from './BotaoDoCuidador';
 
@@ -22,10 +23,12 @@ export interface TopoProps {
 }
 
 export function TopoDoCelular({ largura, aoAbrirCuidador, paginas }: TopoProps) {
+  const visualDiscreto = useVisualDiscreto();
+
   return (
     <View className="flex-row items-center gap-2 px-2" style={{ height: ALTURA_DO_TOPO }}>
       <View className="flex-1 pl-1">
-        <TralalaWordmark width={larguraDaMarca(largura)} />
+        <TralalaWordmark width={larguraDaMarca(largura)} semCor={visualDiscreto} />
       </View>
       {paginas}
       <BotaoDoCuidador aoAbrir={aoAbrirCuidador} comNome={!paginas} />
@@ -42,8 +45,9 @@ export function TopoDoTablet({
   paginas,
   children,
 }: TopoProps & { /** As pranchas. */ readonly children: ReactNode }) {
+  const visualDiscreto = useVisualDiscreto();
   const largo = largura >= TABLET_LARGO;
-  const marca = <TralalaWordmark width={larguraDaMarca(largura)} />;
+  const marca = <TralalaWordmark width={larguraDaMarca(largura)} semCor={visualDiscreto} />;
 
   return (
     <View className="flex-row items-center gap-4 px-3">

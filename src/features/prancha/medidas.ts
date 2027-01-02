@@ -6,7 +6,7 @@
  * ajustes oferecem.
  */
 
-import { espaco, relevo, toque } from '@/design-system/tokens';
+import { borda, discreto, espaco, raio, relevo, toque } from '@/design-system/tokens';
 import {
   TABLET,
   formatosQueCabem,
@@ -130,6 +130,40 @@ export function cartaoEmPe(formato: FormatoGrade, tela: Tela, bordas: Bordas): T
 
 /** `CartaoDeFala`: em volta do desenho e do rótulo. */
 export const RESPIRO_DO_CARTAO = espaco.xs;
+export interface EstadoDoCartao {
+  readonly altoContraste: boolean;
+  readonly visualDiscreto: boolean;
+  readonly destacado: boolean;
+}
+
+/** A borda de que `espacoDoRotulo` precisa. O visual discreto não a muda. */
+export function espessuraDoCartao(altoContraste: boolean): number {
+  return altoContraste ? borda.cartaoGrande : borda.cartao;
+}
+
+/**
+ * A borda, o relevo e o respiro do cartão. A soma dos três é sempre a mesma: o que um
+ * perde, o respiro ganha. Assim o destaque e o visual discreto não movem nem redimensionam
+ * o desenho e o rótulo.
+ */
+export function molduraDoCartao({ altoContraste, visualDiscreto, destacado }: EstadoDoCartao) {
+  const total = espessuraDoCartao(altoContraste) + RESPIRO_DO_CARTAO;
+  const linha = visualDiscreto
+    ? altoContraste
+      ? discreto.bordaEmContraste
+      : discreto.borda
+    : espessuraDoCartao(altoContraste);
+  const lado = linha + (destacado ? borda.anelDoCartao : 0);
+  const base = lado + (visualDiscreto ? 0 : relevo.cartao);
+  return {
+    borderRadius: visualDiscreto ? discreto.raio : raio.cartao,
+    borderWidth: lado,
+    borderBottomWidth: base,
+    padding: total - lado,
+    paddingBottom: total + relevo.cartao - base,
+  };
+}
+
 /** `CartaoDeFala`: a largura mínima do rótulo ao lado do desenho. */
 export const LARGURA_MINIMA_AO_LADO = 80;
 

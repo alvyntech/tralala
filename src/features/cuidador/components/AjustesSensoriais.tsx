@@ -1,5 +1,5 @@
 /**
- * Voz ao tocar, alto contraste, tamanho do texto e movimento (PRD v7, RF06).
+ * Voz ao tocar, alto contraste, visual discreto, tamanho do texto e movimento (PRD v7, RF06).
  *
  * A amostra é o cartão da prancha, no tamanho que ele tem lá, e lê os mesmos
  * ajustes. Ela vem antes dos controles para o adulto ver o efeito sem sair daqui.
@@ -11,7 +11,7 @@ import * as Haptics from 'expo-haptics';
 import { Pressable, View } from 'react-native';
 
 import { Secao, Superficie, Texto } from '@/design-system/components';
-import { contraste, superficie } from '@/design-system/tokens';
+import { contraste, discreto, superficie } from '@/design-system/tokens';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
 import { TAMANHOS_DO_TEXTO } from '@/domain/rotulo';
 import type { TamanhoDoTexto } from '@/domain/tipos';
@@ -120,7 +120,14 @@ export function AjustesSensoriais({ aplicar }: AjustesSensoriaisProps) {
       <View className="gap-3">
         <View
           className="flex-row items-center gap-3 rounded-painel p-2"
-          style={{ backgroundColor: (ajustes.altoContraste ? contraste : superficie).papel }}
+          style={{
+            backgroundColor: (ajustes.altoContraste
+              ? contraste
+              : ajustes.visualDiscreto
+                ? discreto
+                : superficie
+            ).papel,
+          }}
         >
           <View style={{ width, height }}>
             <CartaoDeFala
@@ -162,6 +169,12 @@ export function AjustesSensoriais({ aplicar }: AjustesSensoriaisProps) {
           descricao="Deixa o texto e as bordas da prancha mais fortes. Cada categoria continua com a sua cor."
           ligado={ajustes.altoContraste}
           aoMudar={(valor) => aplicar(() => ajustesRepo.definirAltoContraste(perfilId, valor))}
+        />
+        <LigaDesliga
+          titulo="Visual discreto"
+          descricao="Deixa a prancha com menos cor e sem relevo. Os cartões ficam no mesmo lugar e do mesmo tamanho, e a borda continua na cor da categoria."
+          ligado={ajustes.visualDiscreto}
+          aoMudar={(valor) => aplicar(() => ajustesRepo.definirVisualDiscreto(perfilId, valor))}
         />
         <LigaDesliga
           titulo="Voz ao tocar"

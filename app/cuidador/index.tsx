@@ -210,12 +210,22 @@ export default function TelaDoCuidador() {
 
       <TesteDeSom />
 
-      <OpcaoDeMenu
-        icone="info"
-        titulo="Sobre o Tralalá"
-        apoio="O que ele não coleta, versão, créditos e contato"
-        onPress={() => router.push('/cuidador/sobre')}
-      />
+      <Secao titulo="Ajuda">
+        <GradeDeOpcoes>
+          <OpcaoDeMenu
+            icone="livro"
+            titulo="Primeiros passos"
+            apoio="Como usar a prancha com a criança, em três telas"
+            onPress={() => router.push('/cuidador/guia')}
+          />
+          <OpcaoDeMenu
+            icone="info"
+            titulo="Sobre o Tralalá"
+            apoio="O que ele não coleta, versão, créditos e contato"
+            onPress={() => router.push('/cuidador/sobre')}
+          />
+        </GradeDeOpcoes>
+      </Secao>
     </Pagina>
   );
 }

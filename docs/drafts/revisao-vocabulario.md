@@ -14,7 +14,7 @@ Com as 24 de antes, a criança pedia bem, mas tinha pouco para responder e comen
 
 ## Preparar a revisão
 
-As duas fonoaudiólogas avaliam **separadas**, para uma não influenciar a outra. Uma sessão de cerca de 90 minutos cobre este documento inteiro, inclusive os [textos do histórico](#textos-do-histórico-no-modo-cuidador).
+As duas fonoaudiólogas avaliam **separadas**, para uma não influenciar a outra. Uma sessão de cerca de 90 minutos cobre este documento inteiro, inclusive os [textos do histórico](#textos-do-histórico-no-modo-cuidador) e os do [guia](#textos-do-guia-primeiros-passos).
 
 **Antes**
 
@@ -37,7 +37,7 @@ As duas fonoaudiólogas avaliam **separadas**, para uma não influenciar a outra
 | 10 min | Apresentar o app e deixar a profissional explorar sem explicação |
 | 45 min | Passar pelas 27 palavras. Primeiro mostrar só o desenho e perguntar o que ele diz; depois ler o texto e ouvir a voz |
 | 10 min | Perguntas sobre as palavras novas e o conjunto |
-| 20 min | Textos do histórico |
+| 20 min | Textos do histórico e do guia Primeiros passos |
 | 5 min | Parecer e próximos passos |
 
 **Depois.** Se as duas concordam, abra uma issue para cada ajuste. Se discordam, leve os dois motivos à outra antes de decidir. Se pedirem nova rodada, avalie de novo só o que mudou.
@@ -190,3 +190,21 @@ Perguntas:
 - "Pediu", "disse que estava" e "falou de" vêm do cartão tocado. Uma criança que está explorando também toca. É melhor dizer só "apareceu"?
 - Em um dia sem uso, a frase sobre outros jeitos de se comunicar acolhe ou parece justificativa?
 - O profissional precisa ver as contagens no app, ou o CSV basta?
+
+## Textos do guia Primeiros passos
+
+**Status: Proposed.** O guia já está no app, em **Cuidador → Primeiros passos**, e nenhuma fonoaudióloga avaliou os textos. A [issue #75](https://github.com/alvyntech/tralala/issues/75) pede a revisão.
+
+São três telas, só para o adulto. A criança usa a prancha sem passar por elas. Os nomes dos cartões, as páginas e o limite da frase mudam conforme a prancha da família. Abaixo está o que aparece num celular com a prancha de fábrica.
+
+| Tela | Texto | Parecer 1 | Parecer 2 |
+|---|---|---|---|
+| 1. Um toque já fala | Mostre o cartão QUERO ÁGUA e toque nele. Espere a resposta da criança. Ela pode se comunicar sem repetir a palavra. | | |
+| 1, com a voz ao tocar desligada: Um toque põe a palavra na frase | Mostre o cartão QUERO ÁGUA, toque nele e depois em Ouvir. Nos ajustes, a voz ao tocar está desligada. Espere a resposta da criança. Ela pode se comunicar sem repetir a palavra. | | |
+| 2. Também dá para recusar | Em Falar, NÃO QUERO fica na página 1; NÃO e PAUSA ficam na página 2. Se a criança recusar, respeite a escolha e pare. | | |
+| 3. Uma frase de cada vez | Cabem até 4 cartões na frase. Ouvir fala todos na ordem. A tecla de apagar tira o último, e a lixeira limpa tudo. Com a frase cheia, o próximo cartão ainda fala, mas não entra nela. | | |
+
+Perguntas:
+
+- O adulto entende que deve tocar e esperar, sem pedir que a criança repita?
+- Três telas bastam para o primeiro dia, ou falta algo essencial?

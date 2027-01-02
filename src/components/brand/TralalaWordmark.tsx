@@ -15,6 +15,8 @@ import { memo } from 'react';
 import Svg, { G, Path } from 'react-native-svg';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import { discreto } from '@/design-system/tokens';
+
 const LARGURA_ORIGINAL = 354;
 const ALTURA_ORIGINAL = 112;
 
@@ -67,9 +69,11 @@ export interface TralalaWordmarkProps {
   /** Largura em pixels. A altura sai da proporção 354:112. */
   readonly width: number;
   readonly style?: StyleProp<ViewStyle>;
+  /** Em dois cinzas alternados, para as letras que se encostam não virarem uma mancha. */
+  readonly semCor?: boolean;
 }
 
-function TralalaWordmarkBase({ width, style }: TralalaWordmarkProps) {
+function TralalaWordmarkBase({ width, style, semCor = false }: TralalaWordmarkProps) {
   const height = width / PROPORCAO_WORDMARK;
 
   return (
@@ -81,14 +85,16 @@ function TralalaWordmarkBase({ width, style }: TralalaWordmarkProps) {
       accessibilityRole="image"
       accessibilityLabel="Tralalá"
     >
-      {LETRAS.map((letra) => (
+      {LETRAS.map((letra, indice) => (
         <G key={letra.chave} transform={[{ translateX: letra.x }, { translateY: letra.y }]}>
           {letra.tracos.map((traco) => (
             <Path
               key={traco}
               d={traco}
               fill="none"
-              stroke={letra.cor}
+              stroke={
+                semCor ? (indice % 2 === 0 ? discreto.cinza : discreto.cinzaClaro) : letra.cor
+              }
               strokeWidth={26}
               strokeLinecap="round"
               strokeLinejoin="round"

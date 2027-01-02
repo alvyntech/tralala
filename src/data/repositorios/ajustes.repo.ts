@@ -77,6 +77,10 @@ export function definirAltoContraste(perfilId: string, altoContraste: boolean): 
   db.update(ajustes).set({ altoContraste }).where(eq(ajustes.perfilId, perfilId)).run();
 }
 
+export function definirVisualDiscreto(perfilId: string, visualDiscreto: boolean): void {
+  db.update(ajustes).set({ visualDiscreto }).where(eq(ajustes.perfilId, perfilId)).run();
+}
+
 export function definirTamanhoDoTexto(perfilId: string, tamanhoDoTexto: TamanhoDoTexto): void {
   db.update(ajustes).set({ tamanhoDoTexto }).where(eq(ajustes.perfilId, perfilId)).run();
 }

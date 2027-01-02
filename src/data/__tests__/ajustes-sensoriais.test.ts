@@ -43,6 +43,20 @@ it('a migration acrescenta os campos e preserva o que o adulto escolheu', async 
   expect(linhas().map((linha) => linha.reduzir_movimento)).toEqual([0, 1]);
 });
 
+it('a migration do visual discreto o deixa desligado para quem já usava o app', async () => {
+  const sqlite = new DatabaseSync(':memory:');
+  await migrarAte(sqlite, 4);
+  sqlite.exec(`
+    INSERT INTO perfis (id) VALUES ('a');
+    INSERT INTO ajustes (perfil_id, alto_contraste, personagem) VALUES ('a', 1, 'lia');`);
+  const linha = () => ({ ...sqlite.prepare('SELECT * FROM ajustes').get() });
+  const antes = linha();
+
+  await migrarAte(sqlite, 5);
+
+  expect(linha()).toEqual({ ...antes, visual_discreto: 0 });
+});
+
 describe('no app', () => {
   beforeEach(() => {
     esvaziarBanco();
@@ -53,6 +67,7 @@ describe('no app', () => {
     reduzirMovimento: true,
     vozAoTocar: true,
     altoContraste: false,
+    visualDiscreto: false,
     tamanhoDoTexto: 'normal',
   };
 
@@ -83,11 +98,13 @@ describe('no app', () => {
     const outro = criarPerfilComCatalogo('Lia');
     ajustesRepo.definirVozAoTocar(perfilId, false);
     ajustesRepo.definirAltoContraste(perfilId, true);
+    ajustesRepo.definirVisualDiscreto(perfilId, true);
     ajustesRepo.definirTamanhoDoTexto(perfilId, 'maior');
 
     expect(ajustesRepo.lerAjustes(perfilId)).toMatchObject({
       vozAoTocar: false,
       altoContraste: true,
+      visualDiscreto: true,
       tamanhoDoTexto: 'maior',
     });
     expect(ajustesRepo.lerAjustes(outro)).toMatchObject(CALMOS);

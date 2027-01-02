@@ -13,9 +13,10 @@ import { Pressable, View } from 'react-native';
 
 import { coresDaCategoria } from '@/design-system/categorias';
 import { Texto } from '@/design-system/components';
-import { borda, raio, relevo, superficie } from '@/design-system/tokens';
+import { borda, discreto, raio, relevo, superficie } from '@/design-system/tokens';
 import type { Prancha } from '@/domain/tipos';
 import { useAltoContraste } from '@/lib/contraste';
+import { useVisualDiscreto } from '@/lib/discreto';
 import { SimboloDaPrancha } from './SimboloDaPrancha';
 
 export interface SeletorDePranchasProps {
@@ -39,6 +40,8 @@ function SeletorDePranchasBase({
   children,
 }: SeletorDePranchasProps) {
   const altoContraste = useAltoContraste();
+  const visualDiscreto = useVisualDiscreto();
+  const base = visualDiscreto ? 0 : relevo.botao;
 
   return (
     // As alturas entram na conta de `medidas.ts`.
@@ -58,9 +61,11 @@ function SeletorDePranchasBase({
               nomeAoLado ? 'flex-row gap-2' : ''
             } ${emColuna ? 'grow basis-[45%]' : 'flex-1'}`}
             style={{
-              borderRadius: raio.controle,
+              borderRadius: visualDiscreto ? discreto.raio : raio.controle,
               borderWidth: borda.controle,
-              borderBottomWidth: borda.controle + relevo.botao,
+              borderBottomWidth: borda.controle + base,
+              // Sem o relevo, o símbolo e o nome ficam onde estavam.
+              paddingBottom: relevo.botao - base,
               borderColor: cores.forte,
               backgroundColor: ativa ? cores.forte : superficie.cartao,
             }}

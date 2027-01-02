@@ -1,0 +1,1 @@
+ALTER TABLE `ajustes` ADD `visual_discreto` integer DEFAULT false NOT NULL;

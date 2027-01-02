@@ -56,6 +56,23 @@ export const contraste = {
   linha: '#3D4B53',
 } as const;
 
+/**
+ * O que muda na prancha com o visual discreto: menos cor, cantos menos redondos e nenhum
+ * relevo. A cor da borda fica, porque é por ela que a criança acha a categoria. Com o alto
+ * contraste junto, vale o fundo dele.
+ */
+export const discreto = {
+  papel: '#FAFBFD',
+  raio: 12,
+  raioDaFaixa: 14,
+  /** Espessura da borda do cartão, sem e com o alto contraste. */
+  borda: 3,
+  bordaEmContraste: 4,
+  /** Os dois tons da marca e dos símbolos, no lugar das cores. */
+  cinza: '#636D86',
+  cinzaClaro: '#A3ABBF',
+} as const;
+
 /** Estados de feedback do modo cuidador. */
 export const estado = {
   sucesso: '#1F6B45',

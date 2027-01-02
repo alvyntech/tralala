@@ -90,6 +90,9 @@
   --color-tinta-fraca-contraste: #2b363c;
   --color-linha-contraste: #3d4b53;
 
+  /* ── Visual discreto ──────────────────────────────────────────────────── */
+  --color-papel-discreto: #fafbfd;
+
   /* ── Superfícies e texto ──────────────────────────────────────────────── */
   --color-papel: #f6f7fc;
   --color-neutro: #f0f2f8;

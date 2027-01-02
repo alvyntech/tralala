@@ -25,7 +25,6 @@ import {
   Texto,
 } from '@/design-system/components';
 import { estiloDaCategoria } from '@/design-system/categorias';
-import { borda, raio, relevo } from '@/design-system/tokens';
 import { apagarMidia } from '@/data/midia';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import { conceitoDoDesenho } from '@/domain/catalogo';
@@ -39,6 +38,7 @@ import { criarRascunhoDeMidia, edicaoDoCartao } from '@/features/cuidador/rascun
 import { useEscolhaDeFoto } from '@/features/cuidador/useEscolhaDeFoto';
 import { useGravacaoDeVoz } from '@/features/cuidador/useGravacaoDeVoz';
 import { falarCartao, pararFala, reproduzirGravacao } from '@/features/fala/servico-de-fala';
+import { molduraDoCartao } from '@/features/prancha/medidas';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
 import { conceitoUnico, paraConceito } from '@/lib/id';
 import { useApp } from '@/stores/app.store';
@@ -258,12 +258,14 @@ export default function TelaDeCartao() {
     <Secao titulo="Como vai aparecer">
       <View className="items-center">
         <View
-          className="w-44 items-center justify-end overflow-hidden bg-card p-1"
+          className="w-44 items-center justify-end overflow-hidden bg-card"
           style={{
             aspectRatio: 0.82,
-            borderRadius: raio.cartao,
-            borderWidth: borda.cartao,
-            borderBottomWidth: borda.cartao + relevo.cartao,
+            ...molduraDoCartao({
+              altoContraste: false,
+              visualDiscreto: ajustes.visualDiscreto,
+              destacado: false,
+            }),
             borderColor: estiloDaCategoria(categoria).forte,
           }}
         >
@@ -273,6 +275,7 @@ export default function TelaDeCartao() {
               conceito={conceitoDaPrevia}
               categoria={categoria}
               rotulo={rotulo || '?'}
+              comCirculo={!ajustes.visualDiscreto}
               personagem={ajustes.personagem}
             />
           </View>

@@ -27,8 +27,10 @@ import {
   arranjoDaTela,
   cartaoEmPe,
   espacoDoRotulo,
+  espessuraDoCartao,
   formatosDoAparelho,
   larguraDaMarca,
+  molduraDoCartao,
 } from '../medidas';
 
 const bordas = (top: number, bottom: number, lado = 0): Bordas => ({
@@ -234,8 +236,27 @@ describe('o rótulo no cartão', () => {
     expect(espacoDoRotulo({ width: 200, height: 200 }, borda.cartao, false).largura).toBe(dentro);
   });
 
-  it('o destaque cabe no respiro: o desenho e o rótulo não saem do lugar', () => {
-    expect(borda.anelDoCartao).toBeLessThanOrEqual(RESPIRO_DO_CARTAO);
+  it.each([false, true])(
+    'com alto contraste em %s, o destaque e o visual discreto não movem o desenho nem o rótulo',
+    (altoContraste) => {
+      const total = espessuraDoCartao(altoContraste) + RESPIRO_DO_CARTAO;
+      for (const visualDiscreto of [false, true]) {
+        for (const destacado of [false, true]) {
+          const moldura = molduraDoCartao({ altoContraste, visualDiscreto, destacado });
+          expect(moldura.padding).toBeGreaterThanOrEqual(0);
+          expect(moldura.borderWidth + moldura.padding).toBe(total);
+          expect(moldura.borderBottomWidth + moldura.paddingBottom).toBe(total + relevo.cartao);
+        }
+      }
+    },
+  );
+
+  it('o visual discreto tira o relevo e deixa a borda', () => {
+    const normal = { altoContraste: false, visualDiscreto: false, destacado: false };
+    const { borderWidth, borderBottomWidth } = molduraDoCartao({ ...normal, visualDiscreto: true });
+    expect(borderBottomWidth).toBe(borderWidth);
+    expect(borderWidth).toBeGreaterThanOrEqual(3);
+    expect(molduraDoCartao(normal).borderBottomWidth).toBe(borda.cartao + relevo.cartao);
   });
 
   it.each(FORMATOS_DISPONIVEIS)('no menor cartão de %s, sobra mais altura para o desenho', (formato) => {

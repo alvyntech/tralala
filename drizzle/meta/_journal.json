@@ -36,6 +36,13 @@
       "when": 1798834464871,
       "tag": "0004_personagem",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798849900703,
+      "tag": "0005_visual_discreto",
+      "breakpoints": true
     }
   ]
 }

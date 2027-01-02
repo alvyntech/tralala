@@ -10,7 +10,9 @@
 import { memo, type ReactNode } from 'react';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { discreto } from '@/design-system/tokens';
 import type { Categoria } from '@/domain/tipos';
+import { useVisualDiscreto } from '@/lib/discreto';
 
 interface CoresDoSimbolo {
   readonly fundo: string;
@@ -25,6 +27,13 @@ const CORES: Record<Categoria, CoresDoSimbolo> = {
   diaadia: { fundo: '#9AE2C5', traco: '#205C54', detalhe: '#FFFFFF' },
   nucleo: { fundo: '#C5ACFF', traco: '#553984', detalhe: '#43246B' },
   personalizados: { fundo: '#FFB3C7', traco: '#8E3B53', detalhe: '#FFFFFF' },
+};
+
+/** Com o visual discreto, só o contorno distingue um símbolo do outro. */
+const SEM_COR: CoresDoSimbolo = {
+  fundo: '#FFFFFF',
+  traco: discreto.cinza,
+  detalhe: discreto.cinza,
 };
 
 const DESENHOS: Record<Categoria, (cores: CoresDoSimbolo) => ReactNode> = {
@@ -71,6 +80,7 @@ export interface SimboloDaPranchaProps {
 }
 
 function SimboloDaPranchaBase({ categoria, tamanho }: SimboloDaPranchaProps) {
+  const visualDiscreto = useVisualDiscreto();
   return (
     <Svg
       width={tamanho}
@@ -81,7 +91,7 @@ function SimboloDaPranchaBase({ categoria, tamanho }: SimboloDaPranchaProps) {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {DESENHOS[categoria](CORES[categoria])}
+      {DESENHOS[categoria](visualDiscreto ? SEM_COR : CORES[categoria])}
     </Svg>
   );
 }

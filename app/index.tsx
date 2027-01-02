@@ -12,7 +12,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Texto } from '@/design-system/components';
-import { contraste, superficie } from '@/design-system/tokens';
+import { contraste, discreto, superficie } from '@/design-system/tokens';
 import { limitarPagina, paginasDaPrancha } from '@/domain/grade';
 import { BarreiraParental } from '@/features/cuidador/BarreiraParental';
 import { entrar, pedirParaEntrar } from '@/features/cuidador/entrada';
@@ -37,6 +37,7 @@ import {
   useToqueNoCartao,
 } from '@/features/prancha/useToqueNoCartao';
 import { useAltoContraste } from '@/lib/contraste';
+import { useVisualDiscreto } from '@/lib/discreto';
 import { useApp } from '@/stores/app.store';
 import { useFrase } from '@/stores/frase.store';
 import { usePorta } from '@/stores/porta.store';
@@ -59,6 +60,7 @@ export default function TelaDaPrancha() {
   const telaBaixa = comColuna || janelaPequena;
   const { width: larguraDaJanela } = useWindowDimensions();
   const altoContraste = useAltoContraste();
+  const visualDiscreto = useVisualDiscreto();
 
   const pronto = useApp((estado) => estado.pronto);
   const pranchas = useApp((estado) => estado.pranchas);
@@ -143,7 +145,7 @@ export default function TelaDaPrancha() {
     // className nele é descartado em silêncio — e sem `flex: 1` a tela encolhe
     // até o conteúdo e a grade colapsa.
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: (altoContraste ? contraste : superficie).papel }}
+      style={{ flex: 1, backgroundColor: (altoContraste ? contraste : visualDiscreto ? discreto : superficie).papel }}
       edges={['top', 'left', 'right', 'bottom']}
     >
       <View className={comColuna ? 'flex-1 flex-row' : 'flex-1'}>
@@ -211,7 +213,7 @@ export default function TelaDaPrancha() {
             {/* As pranchas ficam embaixo, com ou sem a linha das páginas. */}
             <View>
               <View className="flex-row items-center justify-between py-1 pl-3 pr-2">
-                <TralalaWordmark width={104} />
+                <TralalaWordmark width={104} semCor={visualDiscreto} />
                 <BotaoDoCuidador aoAbrir={pedirParaEntrar} />
               </View>
               {barraDePaginas}

@@ -42,6 +42,7 @@ const minima = () => ({
         reduzirMovimento: false,
         vozAoTocar: false,
         altoContraste: true,
+        visualDiscreto: true,
         tamanhoDoTexto: 'maior',
         personagem: 'lia',
       },
@@ -77,6 +78,13 @@ it('a cópia feita antes dos ajustes sensoriais ganha o padrão deles', () => {
     altoContraste: false,
     tamanhoDoTexto: 'normal',
   });
+});
+
+it('a cópia feita antes do visual discreto o deixa desligado', () => {
+  const antiga: Solta = minima();
+  delete antiga.tabelas.ajustes[0].visualDiscreto;
+
+  expect(lerManifesto(antiga).tabelas.ajustes[0]!.visualDiscreto).toBe(false);
 });
 
 it('a cópia feita antes dos personagens continua com o desenho original', () => {

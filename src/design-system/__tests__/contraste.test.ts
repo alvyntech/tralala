@@ -10,7 +10,17 @@ import { describe, expect, it } from 'vitest';
 
 import type { Categoria } from '@/domain/tipos';
 import { CATEGORIAS, CATEGORIAS_EM_CONTRASTE, coresDaCategoria } from '../categorias';
-import { acao, contraste, estado, fonte, letraDoRotulo, raio, relevo, superficie } from '../tokens';
+import {
+  acao,
+  contraste,
+  discreto,
+  estado,
+  fonte,
+  letraDoRotulo,
+  raio,
+  relevo,
+  superficie,
+} from '../tokens';
 
 const canais = (cor: string) => [1, 3, 5].map((i) => parseInt(cor.slice(i, i + 2), 16) / 255);
 
@@ -146,6 +156,23 @@ describe('o alto contraste', () => {
   });
 });
 
+/** O rótulo e o destaque são os mesmos dos testes acima: o que muda é o fundo da prancha. */
+describe('o visual discreto', () => {
+  it.each([superficie.tinta, superficie.tintaFraca, discreto.cinza])(
+    '%s se lê sobre o fundo da prancha e sobre branco',
+    (cor) => {
+      expect(razao(cor, discreto.papel)).toBeGreaterThanOrEqual(4.5);
+      expect(razao(cor, superficie.cartao)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
+
+  it.each(categorias)('com o alto contraste, a borda ainda diz a categoria: %s', (categoria) => {
+    const { forte } = coresDaCategoria(categoria, true);
+    expect(razao(forte, contraste.papel)).toBeGreaterThanOrEqual(4.5);
+    expect(razao(forte, superficie.cartao)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe('global.css espelha os tokens', () => {
   const css = readFileSync(resolve(import.meta.dirname, '../../../global.css'), 'utf8');
   const variavel = (nome: string) =>
@@ -195,6 +222,7 @@ describe('global.css espelha os tokens', () => {
     ['spacing-relevo-botao', `${relevo.botao}PX`],
     ['color-atencao', estado.atencao],
     ['color-papel-contraste', contraste.papel],
+    ['color-papel-discreto', discreto.papel],
     ['color-tinta-contraste', contraste.tinta],
     ['color-tinta-fraca-contraste', contraste.tintaFraca],
     ['color-linha-contraste', contraste.linha],

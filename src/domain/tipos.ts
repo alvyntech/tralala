@@ -105,6 +105,8 @@ export interface Ajustes {
   readonly vozAoTocar: boolean;
   /** Reforça texto, bordas e fundo da prancha, no mesmo matiz de cada categoria. */
   readonly altoContraste: boolean;
+  /** Tira relevo e cor da prancha. A borda continua na cor da categoria. */
+  readonly visualDiscreto: boolean;
   readonly tamanhoDoTexto: TamanhoDoTexto;
   /** Quem aparece nos desenhos. Só muda quando o adulto confirma. */
   readonly personagem: Personagem;

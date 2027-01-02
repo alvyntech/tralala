@@ -109,7 +109,7 @@ function gerarIos() {
     parar(
       'Diga em qual conta da Apple assinar: APPLE_TEAM_ID=XXXXXXXXXX npm run build:ios\n' +
         'O código está em https://developer.apple.com/account, em Membership details.\n' +
-        'Use a conta da Alvyn Tech: a assinatura registra com.alvyntech.tralala nela.\n' +
+        'Use a conta da maarkN Dev Solutions: a assinatura registra com.alvyntech.tralala nela.\n' +
         'Sem conta, use npm run build:ios:simulador.',
     );
   }

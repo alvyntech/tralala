@@ -17,7 +17,8 @@
  *
  * A única exceção é o adulto desligar a voz ao tocar, para uma criança que se
  * incomoda com o som (RF06). O resto do toque acontece igual, e o cartão continua
- * falando pela frase, quando ela quiser.
+ * falando pela frase, quando ela quiser. Se a frase está cheia, a faixa oferece ouvir só
+ * o cartão que não coube: nenhum toque fica sem caminho até a fala.
  */
 
 import { useState } from 'react';
@@ -79,7 +80,7 @@ export function criarToqueNoCartao(): (cartao: Cartao) => void {
     const { cartoes, limite, acrescentar, avisarCheia } = useFrase.getState();
     if (cartoes.length < limite) acrescentar(cartao);
     // Sem voz e sem lugar na frase, o toque pareceria não ter funcionado.
-    else if (!vozAoTocar) avisarCheia();
+    else if (!vozAoTocar) avisarCheia(cartao);
 
     registrarSemAtrapalhar(() => useApp.getState().contabilizarToque(cartao.conceito));
   };
@@ -107,6 +108,12 @@ export function falarFraseInteira(): void {
   if (cartoes.length > 1) {
     registrarSemAtrapalhar(() => useApp.getState().contabilizarFrase());
   }
+}
+
+/** Fala só o cartão que não coube na frase. O toque nele já contou o uso. */
+export function ouvirForaDaFrase(): void {
+  const { foraDaFrase } = useFrase.getState();
+  if (foraDaFrase) falarSomente(foraDaFrase);
 }
 
 /** Limpa a tira e cala a frase: o que saiu da tela não pode continuar falando. */

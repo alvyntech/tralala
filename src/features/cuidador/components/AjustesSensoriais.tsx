@@ -165,7 +165,7 @@ export function AjustesSensoriais({ aplicar }: AjustesSensoriaisProps) {
         />
         <LigaDesliga
           titulo="Voz ao tocar"
-          descricao="Desligada, o cartão só vibra e entra na frase. A criança ainda ouve tudo quando toca na frase ou no alto-falante."
+          descricao="Desligada, o cartão só vibra e entra na frase. A criança ainda ouve tudo quando toca na frase ou em Ouvir. Com a frase cheia, um botão fala só o cartão que não coube."
           ligado={ajustes.vozAoTocar}
           aoMudar={mudarVozAoTocar}
         />

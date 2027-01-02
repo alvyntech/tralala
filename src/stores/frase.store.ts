@@ -16,10 +16,15 @@ interface EstadoDaFrase {
   readonly limite: number;
   /** Sobe a cada toque que não coube em silêncio. A tira mostra um sinal. */
   readonly avisosDeCheia: number;
+  /**
+   * O último cartão que não coube em silêncio. A faixa oferece ouvir só ele, até a frase
+   * mudar. Sem isto, este toque seria o único que não leva à fala (ADR 0001).
+   */
+  readonly foraDaFrase: Cartao | null;
 
   definirLimite: (limite: number) => void;
   acrescentar: (cartao: Cartao) => void;
-  avisarCheia: () => void;
+  avisarCheia: (cartao: Cartao) => void;
   /** RF04: apagar o último. */
   apagarUltimo: () => void;
   /** RF04: limpar a tira inteira. */
@@ -30,24 +35,28 @@ export const useFrase = create<EstadoDaFrase>((set, get) => ({
   cartoes: [],
   limite: 4,
   avisosDeCheia: 0,
+  foraDaFrase: null,
 
-  definirLimite: (limite) => set({ limite }),
+  definirLimite: (limite) => {
+    if (limite !== get().limite) set({ limite, foraDaFrase: null });
+  },
 
   acrescentar: (cartao) => {
     const { cartoes, limite } = get();
     if (cartoes.length >= limite) return;
-    set({ cartoes: [...cartoes, cartao] });
+    set({ cartoes: [...cartoes, cartao], foraDaFrase: null });
   },
 
-  avisarCheia: () => set(({ avisosDeCheia }) => ({ avisosDeCheia: avisosDeCheia + 1 })),
+  avisarCheia: (cartao) =>
+    set(({ avisosDeCheia }) => ({ avisosDeCheia: avisosDeCheia + 1, foraDaFrase: cartao })),
 
   apagarUltimo: () => {
     const { cartoes } = get();
     if (cartoes.length === 0) return;
-    set({ cartoes: cartoes.slice(0, -1) });
+    set({ cartoes: cartoes.slice(0, -1), foraDaFrase: null });
   },
 
-  limpar: () => set({ cartoes: [] }),
+  limpar: () => set({ cartoes: [], foraDaFrase: null }),
 }));
 
 /** A frase escrita, para o leitor de tela. A voz fala cartão por cartão. */

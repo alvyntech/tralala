@@ -11,7 +11,9 @@ import {
   ALTURA_DA_FAIXA,
   ALTURA_DA_FRASE,
   ESPACO_NA_FRASE,
+  ESPACO_DOS_BOTOES,
   MARGEM_DA_FAIXA,
+  cabeAVagaDoAvulso,
   cartaoDaFrase,
   conteudoDoCartao,
   larguraParaAFrase,
@@ -99,6 +101,27 @@ describe('a palavra em cada cartão da frase', () => {
       desenho: medida.desenho,
       palavra: null,
     });
+  });
+});
+
+describe('a vaga do cartão que não coube', () => {
+  it.each([320, 360, 390, 430])('em %i dp, só existe se os desenhos continuam visíveis', (tela) => {
+    for (const limite of LIMITES) {
+      if (!cabeAVagaDoAvulso(limite, tela - 2 * MARGEM_DA_FAIXA)) continue;
+      const comVaga = larguraLivre(tela) - toque.minimo - ESPACO_DOS_BOTOES;
+      expect(cartaoDaFrase(limite, comVaga).desenho).toBeGreaterThanOrEqual(20);
+    }
+  });
+
+  it('cabe com os quatro cartões do padrão em todo celular à venda', () => {
+    for (const tela of [360, 375, 390, 430]) {
+      expect(cabeAVagaDoAvulso(4, tela - 2 * MARGEM_DA_FAIXA), `${tela} dp`).toBe(true);
+    }
+  });
+
+  it('não cabe com oito cartões em 360 dp, nem antes de medir a faixa', () => {
+    expect(cabeAVagaDoAvulso(8, 360 - 2 * MARGEM_DA_FAIXA)).toBe(false);
+    expect(cabeAVagaDoAvulso(4, 0)).toBe(false);
   });
 });
 

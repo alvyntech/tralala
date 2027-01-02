@@ -14,4 +14,4 @@ A regra está no [PRD v7, RF05](../prd-tralala-v7.md#rf05--monetização-ética-
 - O toque não consulta plano, data de instalação nem `uso_diario`. O registro por dia continua existindo, mas só informa o cuidador.
 - A v1 não vende nada, e a assinatura simulada foi retirada.
 - Oferta futura só pode existir na área do cuidador, atrás da barreira parental, e nunca pode condicionar a fala.
-- O adulto pode desligar a voz ao tocar, por conforto sensorial (RF06). O cartão continua falando pela frase. É uma preferência reversível, sem relação com plano.
+- O adulto pode desligar a voz ao tocar, por conforto sensorial (RF06). O cartão continua falando pela frase. Se ela está cheia, a faixa oferece um botão que fala só o cartão que não coube. É uma preferência reversível, sem relação com plano.

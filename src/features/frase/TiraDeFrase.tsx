@@ -15,6 +15,7 @@
  *
  * Com a voz ao tocar desligada, o toque que não coube na frase deixa a faixa lilás
  * por um instante e marca o botão de apagar. A cor fica parada: nada pisca e nada soa.
+ * Um botão com o desenho desse cartão aparece para ouvir só ele, até a frase mudar.
  */
 
 import { memo, useEffect, useState, type ReactNode } from 'react';
@@ -37,6 +38,7 @@ import {
   ESPACO_NA_FRASE,
   MARGEM_DA_FAIXA,
   RESPIRO_DA_FAIXA,
+  cabeAVagaDoAvulso,
   cartaoDaFrase,
   conteudoDoCartao,
   type CartaoDaFrase,
@@ -45,6 +47,8 @@ import {
 export interface TiraDeFraseProps {
   readonly aoFalarFrase: () => void;
   readonly aoLimparFrase: () => void;
+  /** Fala só o cartão que não coube. */
+  readonly aoOuvirAvulso: () => void;
   /** Sobra largura: o botão de ouvir leva o nome, e a faixa vazia, letra maior. */
   readonly larga: boolean;
 }
@@ -106,6 +110,48 @@ function Controle({
           {children}
         </View>
       )}
+    </Pressable>
+  );
+}
+
+/**
+ * O cartão que não coube. Leva o desenho dele, para não se confundir com o botão que fala
+ * a frase inteira.
+ */
+function BotaoAvulso({
+  cartao,
+  onPress,
+  tamanho,
+}: {
+  cartao: Cartao;
+  onPress: () => void;
+  tamanho: string;
+}) {
+  const altoContraste = useAltoContraste();
+  const personagem = useApp((estado) => estado.ajustes.personagem);
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Ouvir só ${cartao.rotulo}`}
+      className={`h-toque-confortavel ${tamanho} items-center justify-center gap-px rounded-controle ${
+        altoContraste ? 'bg-acao-contraste' : 'bg-acao'
+      }`}
+    >
+      <View className="h-[34px] w-[42px] items-center justify-center overflow-hidden rounded-xl bg-card">
+        <View style={{ width: 34, height: 34 }}>
+          <Ilustracao
+            arte={cartao.arte}
+            conceito={conceitoDoDesenho(cartao)}
+            categoria={cartao.categoria}
+            rotulo={cartao.rotulo}
+            comCirculo={false}
+            personagem={personagem}
+          />
+        </View>
+      </View>
+      <Icone nome="som" tamanho={16} cor={acao.sobreForte} />
     </Pressable>
   );
 }
@@ -194,7 +240,12 @@ function CartaoNaFrase({ cartao, medida }: { cartao: Cartao; medida: CartaoDaFra
   );
 }
 
-function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase, larga }: TiraDeFraseProps) {
+function TiraDeFraseBase({
+  aoFalarFrase,
+  aoLimparFrase,
+  aoOuvirAvulso,
+  larga,
+}: TiraDeFraseProps) {
   const cartoes = useFrase((estado) => estado.cartoes);
   const limite = useFrase((estado) => estado.limite);
   const apagarUltimo = useFrase((estado) => estado.apagarUltimo);
@@ -203,15 +254,24 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase, larga }: TiraDeFraseProp
   const avisosDeCheia = useFrase((estado) => estado.avisosDeCheia);
   const [avisosVistos, setAvisosVistos] = useState(avisosDeCheia);
   const [larguraLivre, setLarguraLivre] = useState(0);
+  const [larguraDaFaixa, setLarguraDaFaixa] = useState(0);
+  const foraDaFrase = useFrase((estado) => estado.foraDaFrase);
+  const vozAoTocar = useApp((estado) => estado.ajustes.vozAoTocar);
 
   const vazia = cartoes.length === 0;
   const medida = cartaoDaFrase(limite, larguraLivre);
+  // Com a voz ligada, o cartão que não coube já falou no toque.
+  const avulso = vozAoTocar ? null : foraDaFrase;
+  const comVaga = !vozAoTocar && (larga || cabeAVagaDoAvulso(limite, larguraDaFaixa));
   const avisandoCheia = avisosDeCheia !== avisosVistos && cartoes.length >= limite;
 
   useEffect(() => {
     if (avisosDeCheia === avisosVistos) return;
     // Quem usa leitor de tela não vê a borda. Sem leitor ligado, nada soa.
-    AccessibilityInfo.announceForAccessibility('A frase está cheia');
+    const rotulo = useFrase.getState().foraDaFrase?.rotulo;
+    AccessibilityInfo.announceForAccessibility(
+      rotulo ? `A frase está cheia. Botão novo: ouvir só ${rotulo}` : 'A frase está cheia',
+    );
     const relogio = setTimeout(() => setAvisosVistos(avisosDeCheia), SINAL_DE_CHEIA_MS);
     return () => clearTimeout(relogio);
   }, [avisosDeCheia, avisosVistos]);
@@ -231,6 +291,7 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase, larga }: TiraDeFraseProp
   return (
     <View
       className={`flex-row items-center rounded-painel border-2 ${coresDaFaixa}`}
+      onLayout={(evento) => setLarguraDaFaixa(evento.nativeEvent.layout.width)}
       style={{
         height: ALTURA_DA_FAIXA,
         gap: ESPACO_DOS_BOTOES,
@@ -284,6 +345,14 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase, larga }: TiraDeFraseProp
         )}
       </View>
 
+      {comVaga ? (
+        <View className="w-toque">
+          {avulso ? (
+            <BotaoAvulso cartao={avulso} onPress={aoOuvirAvulso} tamanho="w-toque" />
+          ) : null}
+        </View>
+      ) : null}
+
       <Controle
         rotulo="Apagar o último cartão"
         onPress={apagarUltimo}
@@ -292,25 +361,31 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase, larga }: TiraDeFraseProp
       >
         <Icone nome="apagar" tamanho={26} cor={corDoIcone} />
       </Controle>
-      <Controle
-        rotulo="Falar a frase inteira"
-        onPress={aoFalarFrase}
-        tamanho={larga ? 'px-5' : 'w-toque-confortavel'}
-        principal
-        desabilitado={vazia}
-      >
-        <Icone nome="som" tamanho={28} cor={corDoOuvir} />
-        {larga ? (
-          <Texto
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.2}
-            className="text-xl font-extrabold"
-            style={{ color: corDoOuvir }}
-          >
-            Ouvir
-          </Texto>
-        ) : null}
-      </Controle>
+      {/* Sem a vaga, o avulso fica no lugar de Ouvir: a frase inteira ainda fala ao ser
+          tocada, e o lugar da lixeira ou de apagar poria um erro no caminho. */}
+      {avulso && !comVaga ? (
+        <BotaoAvulso cartao={avulso} onPress={aoOuvirAvulso} tamanho="w-toque-confortavel" />
+      ) : (
+        <Controle
+          rotulo="Falar a frase inteira"
+          onPress={aoFalarFrase}
+          tamanho={larga ? 'px-5' : 'w-toque-confortavel'}
+          principal
+          desabilitado={vazia}
+        >
+          <Icone nome="som" tamanho={28} cor={corDoOuvir} />
+          {larga ? (
+            <Texto
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.2}
+              className="text-xl font-extrabold"
+              style={{ color: corDoOuvir }}
+            >
+              Ouvir
+            </Texto>
+          ) : null}
+        </Controle>
+      )}
     </View>
   );
 }

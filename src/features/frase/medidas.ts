@@ -151,5 +151,19 @@ export function larguraParaAFrase(larguraDaFaixa: number, larguraDoOuvir: number
   );
 }
 
+/** Com menos que isto, o desenho da frase não se reconhece. */
+const MENOR_DESENHO = 20;
+
+/**
+ * Se sobra lugar para o botão que fala só o cartão que não coube. A vaga é fixa enquanto a
+ * voz ao tocar está desligada: aparecer de repente mudaria o tamanho dos cartões da frase.
+ */
+export function cabeAVagaDoAvulso(limite: number, larguraDaFaixa: number): boolean {
+  const livre = larguraParaAFrase(larguraDaFaixa, toque.confortavel);
+  return (
+    cartaoDaFrase(limite, livre - toque.minimo - ESPACO_DOS_BOTOES).desenho >= MENOR_DESENHO
+  );
+}
+
 /** Da borda da tela até a faixa. */
 export const MARGEM_DA_FAIXA = espaco.sm;

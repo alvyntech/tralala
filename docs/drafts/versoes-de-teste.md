@@ -8,6 +8,7 @@
 |---|---|
 | Identificador | `com.alvyntech.tralala` nos dois sistemas ([ADR 0002](../adr/0002-identificador-do-app.md)) |
 | Versão que a família vê | `version`, mudada à mão e igual em `app.json` e `package.json`. Um teste confere as duas e lembra de reler a página de privacidade |
+| Conta da Apple | maarkN Dev Solutions LTDA, decidido em 02/01/2027. Ela passa a ser dona do identificador depois do primeiro registro |
 | Número do build | O EAS guarda e soma um a cada build de `production`. Não o escreva no `app.json` |
 | Build `preview` | APK para instalar direto num Android, sem loja. Serve para a equipe |
 | Build `production` | O que vai para as lojas, inclusive para o teste das famílias. Passar pela loja não publica: a publicação aberta é outro passo |
@@ -32,13 +33,13 @@ APPLE_TEAM_ID=XXXXXXXXXX npm run build:ios
 ```
 
 - Acrescente `-- --limpo` depois de mudar o `app.json` ou uma dependência nativa. Ele refaz `android/` ou `ios/` do zero.
-- **Assine o iOS com a conta da Alvyn Tech.** O Xcode registra `com.alvyntech.tralala` na conta usada, e outra conta não consegue registrá-lo depois.
+- **Assine o iOS com a conta da maarkN Dev Solutions.** O Xcode registra `com.alvyntech.tralala` na conta usada, e outra conta não consegue registrá-lo depois.
 - **Não entregue estes arquivos às famílias.** A assinatura não é a das lojas. Para trocar pela versão da loja, pode ser preciso desinstalar, e isso apaga os dados. Antes, guarde uma cópia `.tralala` fora do aparelho.
 
 ## O que falta ter em mãos
 
-- [ ] Uma organização no [Expo](https://expo.dev), de preferência da Alvyn Tech e não de uma pessoa
-- [ ] O app criado no App Store Connect, com `com.alvyntech.tralala`
+- [x] O projeto no [Expo](https://expo.dev): `@maarkn/tralala`
+- [ ] O app criado no App Store Connect, com `com.alvyntech.tralala`, na conta da maarkN Dev Solutions
 - [ ] O app criado no Google Play Console e a chave de conta de serviço enviada ao Expo
 - [ ] As fichas e a política de privacidade ([issue #27](https://github.com/alvyntech/tralala/issues/27)), exigidas no teste fechado do Google
 
@@ -46,12 +47,11 @@ Confira o tipo da conta do Google. Conta **pessoal** criada depois de 13/11/2023
 
 ## Primeira vez
 
-O `init` grava o identificador do projeto no `app.json`. Faça o commit dele antes do build.
+O projeto já está vinculado no `app.json`. Não rode `eas init` de novo.
 
 ```bash
 npm install --global eas-cli
 eas login
-eas init
 npm run build:android:loja
 npm run build:ios:loja
 eas submit --profile interno --platform android --latest

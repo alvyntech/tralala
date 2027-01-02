@@ -97,6 +97,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "maarkn",
+    "extra": {
+      "eas": {
+        "projectId": "fff2cbe8-9c06-4b78-954e-13592d6fd707"
+      }
     }
   }
 }

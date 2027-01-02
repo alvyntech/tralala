@@ -188,6 +188,12 @@ export default function TelaDoCuidador() {
             onPress={() => router.push('/cuidador/cartoes')}
           />
           <OpcaoDeMenu
+            icone="imprimir"
+            titulo="Imprimir a prancha"
+            apoio="Folha A4 em cores ou em preto e branco"
+            onPress={() => router.push('/cuidador/impressao')}
+          />
+          <OpcaoDeMenu
             icone="ajustes"
             titulo="Ajustes"
             apoio="Grade, voz, tela e PIN"

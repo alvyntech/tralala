@@ -301,7 +301,7 @@ export const CENAS: Record<Conceito, Cena> = {
     ),
     frente: (
       <G>
-        <G rotation={-14} origin="200, 164">
+        <G transform="rotate(-14 200 164)">
           <Rect x={178} y={157} width={76} height={14} rx={7} fill={objeto.laranja} />
           <Rect
             x={146}

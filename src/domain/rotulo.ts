@@ -51,6 +51,8 @@ const LARGURA_DA_LETRA = new Map(
 /** Marcas de acento que sobram depois do `normalize('NFD')`: não ocupam largura. */
 const ACENTOS = /[\u0300-\u036f]/g;
 
+const semAcento = (texto: string) => texto.toUpperCase().normalize('NFD').replace(ACENTOS, '');
+
 /** `texto` já em maiúsculas e sem acento. */
 export function larguraDe(texto: string): number {
   return [...texto].reduce(
@@ -108,13 +110,7 @@ export function letraQueCabe(
   espaco: EspacoDoRotulo,
   linhas: number,
 ): LetraDoRotulo | null {
-  const palavras = rotulo
-    .toUpperCase()
-    .normalize('NFD')
-    .replace(ACENTOS, '')
-    .split(/\s+/)
-    .filter(Boolean)
-    .map(larguraDe);
+  const palavras = semAcento(rotulo).split(/\s+/).filter(Boolean).map(larguraDe);
 
   for (
     let tamanho = Math.max(MENOR_LETRA, Math.floor(desejado));
@@ -135,4 +131,34 @@ export function letraDoRotulo(
   return (
     letraQueCabe(rotulo, desejado, espaco, LINHAS_DO_ROTULO) ?? medidasDaLetra(MENOR_LETRA)
   );
+}
+
+export interface RotuloEmLinhas {
+  readonly linhas: readonly string[];
+  readonly letra: LetraDoRotulo;
+}
+
+/**
+ * O rótulo já dividido, para a folha impressa, onde ninguém quebra a linha por nós. O
+ * que não couber nem na menor letra diminui mais: no papel, palavra cortada não volta.
+ */
+export function rotuloEmLinhas(
+  rotulo: string,
+  desejado: number,
+  espaco: EspacoDoRotulo,
+): RotuloEmLinhas {
+  const letra = letraDoRotulo(rotulo, desejado, espaco);
+  const livre = espaco.largura / letra.tamanho;
+  const linhas: string[] = [];
+  for (const palavra of rotulo.split(/\s+/).filter(Boolean)) {
+    const junto = linhas.length > 0 ? `${linhas.at(-1)} ${palavra}` : palavra;
+    const cabeNaLinha = linhas.length > 0 && larguraDe(semAcento(junto)) <= livre;
+    if (cabeNaLinha || linhas.length === LINHAS_DO_ROTULO) linhas[linhas.length - 1] = junto;
+    else linhas.push(palavra);
+  }
+  const maior = Math.max(0, ...linhas.map((linha) => larguraDe(semAcento(linha))));
+  return {
+    linhas,
+    letra: maior > livre ? medidasDaLetra(espaco.largura / maior) : letra,
+  };
 }

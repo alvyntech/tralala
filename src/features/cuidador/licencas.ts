@@ -176,6 +176,10 @@ export const LICENCAS: readonly GrupoDeLicenca[] = [
         "autoria": "650 Industries, Inc."
       },
       {
+        "nome": "expo-print 15.0.8",
+        "autoria": "650 Industries, Inc."
+      },
+      {
         "nome": "expo-router 6.0.24",
         "autoria": "650 Industries, Inc."
       },

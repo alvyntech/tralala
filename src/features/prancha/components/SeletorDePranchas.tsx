@@ -1,53 +1,48 @@
 /**
- * A barra de pranchas, no rodapé.
+ * As pranchas, cada uma com um símbolo e o nome.
  *
- * Fica embaixo porque é onde o polegar chega — e porque a criança não deve
- * esbarrar nela ao mirar um cartão. O botão do cuidador (cadeado) fica no canto, com
- * a menor ênfase visual da tela inteira: existe para o adulto, não para ela.
+ * No celular ficam embaixo, onde o polegar chega, e a criança não esbarra nelas ao mirar
+ * um cartão. Deitado, vão para a coluna do lado, de duas em duas. No tablet, para o topo.
  *
- * No celular deitado vai para a coluna do lado, de duas em duas, para devolver a
- * altura aos cartões. O cadeado continua no canto de baixo.
- *
- * Quando um cartão fica mudo, o cadeado ganha um ponto parado. É só um recado para o
- * adulto: a criança não vê alerta nem texto de erro, e a orientação fica no painel.
+ * A prancha fechada é uma tecla com a borda e a base na cor da categoria; a aberta fica
+ * cheia dessa cor. O protótipo deixa a fechada cinza, mas aqui a criança navega por cor.
  */
 
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { coresDaCategoria } from '@/design-system/categorias';
-import { Icone, Texto } from '@/design-system/components';
-import { borda, contraste, raio, superficie } from '@/design-system/tokens';
+import { Texto } from '@/design-system/components';
+import { borda, raio, relevo, superficie } from '@/design-system/tokens';
 import type { Prancha } from '@/domain/tipos';
 import { useAltoContraste } from '@/lib/contraste';
-import { useSom } from '@/stores/som.store';
+import { SimboloDaPrancha } from './SimboloDaPrancha';
 
 export interface SeletorDePranchasProps {
   readonly pranchas: readonly Prancha[];
   readonly pranchaAtivaId: string;
   readonly aoTrocarPrancha: (pranchaId: string) => void;
-  readonly aoAbrirCuidador: () => void;
-  /** Na coluna do lado, em vez do rodapé. */
-  readonly naLateral?: boolean;
+  /** Na coluna do lado, de duas em duas. */
+  readonly emColuna?: boolean;
+  /** Símbolo ao lado do nome, quando o botão é largo. */
+  readonly nomeAoLado?: boolean;
+  /** Depois da última prancha, na mesma linha. */
+  readonly children?: ReactNode;
 }
 
 function SeletorDePranchasBase({
   pranchas,
   pranchaAtivaId,
   aoTrocarPrancha,
-  aoAbrirCuidador,
-  naLateral = false,
+  emColuna = false,
+  nomeAoLado = false,
+  children,
 }: SeletorDePranchasProps) {
-  const algumCartaoMudo = useSom((estado) => estado.cartaoMudo !== null);
   const altoContraste = useAltoContraste();
-  const linha = altoContraste ? 'border-linha-contraste' : 'border-linha';
 
   return (
-    <View
-      className={`flex-row gap-1.5 bg-card px-2 pb-2.5 pt-1.5 ${
-        naLateral ? 'flex-wrap justify-end' : `border-t-2 ${linha}`
-      }`}
-    >
+    // As alturas entram na conta de `medidas.ts`.
+    <View className={`flex-row items-center gap-1.5 pb-1.5 pt-1 ${emColuna ? 'flex-wrap' : ''}`}>
       {pranchas.map((prancha) => {
         const ativa = prancha.id === pranchaAtivaId;
         const cores = coresDaCategoria(prancha.categoria, altoContraste);
@@ -59,21 +54,26 @@ function SeletorDePranchasBase({
             accessibilityRole="tab"
             accessibilityState={{ selected: ativa }}
             accessibilityLabel={`Prancha ${prancha.nome}`}
-            className={`min-h-toque items-center justify-center px-1 ${
-              naLateral ? 'grow basis-[45%]' : 'flex-1'
-            }`}
+            className={`h-toque-confortavel items-center justify-center overflow-hidden px-0.5 ${
+              nomeAoLado ? 'flex-row gap-2' : ''
+            } ${emColuna ? 'grow basis-[45%]' : 'flex-1'}`}
             style={{
               borderRadius: raio.controle,
-              borderWidth: borda.destaque,
+              borderWidth: borda.controle,
+              borderBottomWidth: borda.controle + relevo.botao,
               borderColor: cores.forte,
               backgroundColor: ativa ? cores.forte : superficie.cartao,
             }}
           >
+            <SimboloDaPrancha categoria={prancha.categoria} tamanho={nomeAoLado ? 32 : 26} />
             <Texto
-              numberOfLines={2}
+              numberOfLines={1}
               centralizado
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              maxFontSizeMultiplier={1.15}
               cor={altoContraste ? 'contraste' : 'padrao'}
-              className="text-[13px] font-extrabold"
+              className={`font-extrabold ${nomeAoLado ? 'shrink text-lg' : 'text-sm leading-[18px]'}`}
               style={ativa ? { color: cores.sobreForte } : undefined}
             >
               {prancha.nome}
@@ -81,26 +81,7 @@ function SeletorDePranchasBase({
           </Pressable>
         );
       })}
-
-      <Pressable
-        onPress={aoAbrirCuidador}
-        accessibilityRole="button"
-        accessibilityLabel={
-          algumCartaoMudo
-            ? 'Modo cuidador. Um cartão não falou. Entre para conferir o som.'
-            : 'Modo cuidador'
-        }
-        className={`min-h-toque w-[52px] items-center justify-center rounded-controle border-[3px] bg-muted ${linha}`}
-      >
-        <Icone
-          nome="cadeado"
-          tamanho={22}
-          cor={altoContraste ? contraste.tintaFraca : superficie.tintaTenue}
-        />
-        {algumCartaoMudo ? (
-          <View className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-atencao" />
-        ) : null}
-      </Pressable>
+      {children}
     </View>
   );
 }

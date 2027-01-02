@@ -65,7 +65,7 @@ export interface Cartao {
 
 export interface Prancha {
   readonly id: string;
-  /** Nome curto que aparece na barra inferior. */
+  /** Nome curto que aparece no botão dela. */
   readonly nome: string;
   readonly categoria: Categoria;
   readonly ordem: number;

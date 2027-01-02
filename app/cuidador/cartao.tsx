@@ -14,12 +14,13 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import {
   BotaoAcao,
   Campo,
+  Escolha,
   Secao,
   Superficie,
   Texto,
@@ -232,25 +233,15 @@ export default function TelaDeCartao() {
 
   const seletorDePrancha = (
     <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
-      {pranchas.map((opcao) => {
-        const escolhida = opcao.id === prancha.id;
-        return (
-          <Pressable
-            key={opcao.id}
-            onPress={() => setPranchaEscolhida(opcao.id)}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: escolhida }}
-            accessibilityLabel={`Prancha ${opcao.nome}`}
-            className={`min-h-toque justify-center rounded-campo border-2 px-3 ${
-              escolhida ? 'border-acao bg-acao-suave' : 'border-linha bg-card'
-            }`}
-          >
-            <Texto tom="corpo" className={escolhida ? 'font-bold' : ''}>
-              {escolhida ? `✓ ${opcao.nome}` : opcao.nome}
-            </Texto>
-          </Pressable>
-        );
-      })}
+      {pranchas.map((opcao) => (
+        <Escolha
+          key={opcao.id}
+          titulo={opcao.nome}
+          rotuloAcessivel={`Prancha ${opcao.nome}`}
+          escolhida={opcao.id === prancha.id}
+          onPress={() => setPranchaEscolhida(opcao.id)}
+        />
+      ))}
     </View>
   );
 
@@ -309,13 +300,14 @@ export default function TelaDeCartao() {
       />
       {fotoNova ? (
         <View className="mt-3 gap-3">
-          <Texto tom="secao">Prancha</Texto>
+          <Texto tom="campo">Prancha</Texto>
           {seletorDePrancha}
           {botaoDeSalvar}
         </View>
       ) : null}
       <BotaoAcao
         intencao="contorno"
+        icone="som"
         className="mt-3"
         desabilitado={rotulo.trim().length === 0}
         onPress={() =>
@@ -358,6 +350,7 @@ export default function TelaDeCartao() {
         <View className="flex-row flex-wrap gap-2">
           <BotaoAcao
             intencao="contorno"
+            icone="foto"
             onPress={() => void trocarFoto('camera')}
             carregando={emCurso === 'camera'}
             desabilitado={emCurso !== null}
@@ -392,13 +385,14 @@ export default function TelaDeCartao() {
         <View className="flex-row flex-wrap gap-2">
           <BotaoAcao
             intencao={gravacao.gravando ? 'perigo' : 'contorno'}
+            icone="microfone"
             onPress={() => void gravarOuParar()}
           >
             {gravacao.gravando ? `Parar (${gravacao.duracaoEmSegundos}s)` : 'Gravar minha voz'}
           </BotaoAcao>
           {voz.tipo === 'gravada' ? (
             <>
-              <BotaoAcao intencao="contorno" onPress={() => reproduzirGravacao(voz.uri)}>
+              <BotaoAcao icone="som" onPress={() => reproduzirGravacao(voz.uri)}>
                 Ouvir gravação
               </BotaoAcao>
               <BotaoAcao
@@ -425,7 +419,7 @@ export default function TelaDeCartao() {
         <Superficie destaque="resumo">
           <Texto tom="apoio">
             Este é um cartão do catálogo. Dá para trocar o rótulo, a imagem e a voz;
-            para tirá-lo da prancha, use o ☑ na lista de cartões.
+            para tirá-lo da prancha, toque em Ocultar na lista de cartões.
           </Texto>
         </Superficie>
       ) : null}
@@ -434,7 +428,7 @@ export default function TelaDeCartao() {
         {botaoDeSalvar}
 
         {cartaoExistente?.personalizado ? (
-          <BotaoAcao intencao="perigo" largura="cheia" onPress={apagar}>
+          <BotaoAcao intencao="perigo" icone="lixeira" largura="cheia" onPress={apagar}>
             Apagar cartão
           </BotaoAcao>
         ) : null}

@@ -25,9 +25,11 @@ const estiloDoTexto = tva(
         /** Rótulo do cartão: caixa alta, o peso maior da fonte. Mudou aqui, mude `domain/rotulo.ts`. */
         rotulo: 'font-black uppercase text-center',
         /** Título de tela. */
-        titulo: 'text-2xl font-bold',
+        titulo: 'text-2xl font-black',
         /** Título de seção do painel. */
-        secao: 'text-xs font-bold uppercase tracking-widest text-tinta-fraca',
+        secao: 'text-lg font-black leading-6',
+        /** Nome de um campo ou de um grupo de opções, dentro da seção. */
+        campo: 'text-base font-extrabold leading-6',
         /** Texto corrido. */
         corpo: 'text-base leading-6',
         /** Texto de apoio, explicação, dica. */

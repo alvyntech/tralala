@@ -63,7 +63,7 @@ function EnderecoDeFora({
   return (
     <View>
       {/* Selecionável e sempre à vista: serve também para digitar em outro aparelho. */}
-      <Texto tom="corpo" selectable className="mb-2 font-bold">
+      <Texto tom="corpo" selectable className="mb-2 font-extrabold">
         {endereco}
       </Texto>
       <BotaoAcao largura="cheia" onPress={() => void abrir()}>
@@ -89,7 +89,7 @@ export default function TelaSobre() {
     <Pagina>
       <Superficie destaque="resumo">
         <TralalaWordmark width={150} />
-        <Texto tom="corpo" className="mt-3 font-bold">
+        <Texto tom="corpo" className="mt-3 font-extrabold">
           {AVISO_DE_APOIO}
         </Texto>
         {versao ? (
@@ -145,13 +145,13 @@ export default function TelaSobre() {
 
       <Secao titulo="Créditos">
         <Superficie>
-          <Texto tom="corpo" className="font-bold">
+          <Texto tom="corpo" className="font-extrabold">
             Desenhos
           </Texto>
           <Texto tom="apoio" className="mt-1">
             Criados do zero para o Tralalá.
           </Texto>
-          <Texto tom="corpo" className="mt-3 font-bold">
+          <Texto tom="corpo" className="mt-3 font-extrabold">
             Voz dos cartões originais
           </Texto>
           <Texto tom="apoio" className="mt-1">

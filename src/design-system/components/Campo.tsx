@@ -39,10 +39,10 @@ export function Campo({
 }: CampoProps) {
   return (
     <View className={className}>
-      <Texto tom="secao" className="mb-2">
+      <Texto tom="campo" className="mb-2">
         {rotulo}
       </Texto>
-      <Input className="min-h-toque rounded-campo border-2 border-linha bg-card px-1">
+      <Input className="min-h-toque-confortavel border-2 border-linha bg-card px-1">
         <InputField
           value={valor}
           onChangeText={aoMudar}

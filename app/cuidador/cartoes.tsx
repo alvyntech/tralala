@@ -19,11 +19,13 @@ import { Alert, Pressable, View } from 'react-native';
 import {
   BotaoAcao,
   Etiqueta,
+  Icone,
   Secao,
   Superficie,
   Texto,
 } from '@/design-system/components';
 import { estiloDaCategoria } from '@/design-system/categorias';
+import { superficie } from '@/design-system/tokens';
 import * as pranchaRepo from '@/data/repositorios/prancha.repo';
 import { conceitoDoDesenho } from '@/domain/catalogo';
 import { lugarDoCartao, type LugarDoCartao } from '@/domain/grade';
@@ -40,6 +42,33 @@ const COMO_FALA: Readonly<Record<FonteDaVoz['tipo'], string>> = {
   embarcada: 'Fala com a voz do app',
   sistema: 'Fala com a voz do aparelho',
 };
+
+function BotaoDeMover({
+  icone,
+  rotulo,
+  desabilitado,
+  onPress,
+}: {
+  icone: 'cima' | 'baixo';
+  rotulo: string;
+  desabilitado: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={desabilitado}
+      accessibilityRole="button"
+      accessibilityLabel={rotulo}
+      accessibilityState={{ disabled: desabilitado }}
+      className={`h-toque w-toque items-center justify-center rounded-campo active:bg-muted ${
+        desabilitado ? 'opacity-25' : ''
+      }`}
+    >
+      <Icone nome={icone} />
+    </Pressable>
+  );
+}
 
 function LinhaDeCartao({
   cartao,
@@ -62,72 +91,75 @@ function LinhaDeCartao({
 }) {
   const personagem = useApp((estado) => estado.ajustes.personagem);
   const comoFala = COMO_FALA[fontesDaVoz(cartao)[0]?.tipo ?? 'sistema'];
+  // Com uma página só, o número não ajuda a achar nada.
+  const pagina = lugar && lugar.total > 1 ? ` · Página ${lugar.pagina}` : '';
+  const situacao = cartao.oculto ? 'Oculto no modo criança' : `${comoFala}${pagina}`;
 
   return (
+    // Sem largura para tudo, as ações descem para baixo do nome: nenhum alvo encolhe.
     <View
-      className={`flex-row items-center gap-3 px-3 py-2.5 ${
+      className={`flex-row flex-wrap items-center justify-end gap-x-3 gap-y-1 px-3 py-2.5 ${
         primeira ? '' : 'border-t border-linha-fraca'
       }`}
     >
-      <View
-        className="h-12 w-12 items-center justify-center overflow-hidden rounded-campo border-2"
-        style={{ borderColor: estiloDaCategoria(cartao.categoria).forte }}
+      <Pressable
+        className="min-h-toque min-w-[220px] flex-1 flex-row items-center gap-3 rounded-campo active:bg-muted"
+        onPress={aoEditar}
+        accessibilityRole="button"
+        accessibilityLabel={`Editar ${cartao.rotulo}. ${situacao}`}
       >
-        <Ilustracao
-          arte={cartao.arte}
-          conceito={conceitoDoDesenho(cartao)}
-          categoria={cartao.categoria}
-          rotulo={cartao.rotulo}
-          comCirculo={false}
-          esmaecida={cartao.oculto}
-          personagem={personagem}
-        />
-      </View>
-
-      <Pressable className="flex-1" onPress={aoEditar} accessibilityRole="button">
-        <Texto tom="corpo" numberOfLines={1} cor={cartao.oculto ? 'tenue' : 'padrao'}>
-          {cartao.rotulo}
-        </Texto>
-        <Texto tom="legenda" cor="fraca" numberOfLines={1}>
-          {cartao.oculto ? 'Oculto no modo criança' : comoFala}
-        </Texto>
-        {/* Com uma página só, o número não ajuda a achar nada. */}
-        {lugar && lugar.total > 1 ? (
-          <Texto tom="legenda" cor="fraca">
-            Página {lugar.pagina}
+        <View
+          className="h-14 w-14 items-center justify-center overflow-hidden rounded-campo border-2"
+          style={{ borderColor: estiloDaCategoria(cartao.categoria).forte }}
+        >
+          <Ilustracao
+            arte={cartao.arte}
+            conceito={conceitoDoDesenho(cartao)}
+            categoria={cartao.categoria}
+            rotulo={cartao.rotulo}
+            comCirculo={false}
+            esmaecida={cartao.oculto}
+            personagem={personagem}
+          />
+        </View>
+        <View className="flex-1">
+          <Texto
+            tom="corpo"
+            cor={cartao.oculto ? 'tenue' : 'padrao'}
+            className="font-extrabold"
+          >
+            {cartao.rotulo}
           </Texto>
-        ) : null}
+          <Texto tom="legenda" cor="fraca">
+            {situacao}
+          </Texto>
+        </View>
+        <Icone nome="direita" tamanho={19} cor={superficie.tintaFraca} />
       </Pressable>
 
       <View className="flex-row items-center gap-1">
-        <Pressable
+        <BotaoDeMover
+          icone="cima"
+          rotulo={`Mover ${cartao.rotulo} para cima`}
+          desabilitado={primeira}
           onPress={aoSubir}
-          disabled={primeira}
-          accessibilityRole="button"
-          accessibilityLabel={`Mover ${cartao.rotulo} para cima`}
-          className={`h-toque w-9 items-center justify-center rounded-campo ${primeira ? 'opacity-25' : ''}`}
-        >
-          <Texto className="text-lg">↑</Texto>
-        </Pressable>
-        <Pressable
+        />
+        <BotaoDeMover
+          icone="baixo"
+          rotulo={`Mover ${cartao.rotulo} para baixo`}
+          desabilitado={ultima}
           onPress={aoDescer}
-          disabled={ultima}
-          accessibilityRole="button"
-          accessibilityLabel={`Mover ${cartao.rotulo} para baixo`}
-          className={`h-toque w-9 items-center justify-center rounded-campo ${ultima ? 'opacity-25' : ''}`}
-        >
-          <Texto className="text-lg">↓</Texto>
-        </Pressable>
-        <Pressable
+        />
+        <BotaoAcao
+          intencao="fantasma"
+          icone={cartao.oculto ? 'olhoFechado' : 'olho'}
           onPress={aoAlternarVisibilidade}
-          accessibilityRole="button"
-          accessibilityLabel={
+          rotuloAcessivel={
             cartao.oculto ? `Mostrar ${cartao.rotulo}` : `Ocultar ${cartao.rotulo}`
           }
-          className="h-toque w-9 items-center justify-center rounded-campo"
         >
-          <Texto className="text-lg">{cartao.oculto ? '☐' : '☑'}</Texto>
-        </Pressable>
+          {cartao.oculto ? 'Mostrar' : 'Ocultar'}
+        </BotaoAcao>
       </View>
     </View>
   );
@@ -183,8 +215,9 @@ export default function TelaDeCartoes() {
   return (
     <Pagina>
       <Texto tom="apoio">
-        {total} cartões em {pranchas.length} pranchas. Desmarcar o ☑ oculta o cartão
-        no modo criança. O lugar dele fica vazio e o histórico de uso continua guardado.
+        {total} cartões em {pranchas.length} pranchas. Toque no nome para editar. Ocultar
+        tira o cartão do modo criança: o lugar dele fica vazio e o histórico de uso
+        continua guardado.
       </Texto>
 
       {pranchas.map((prancha) => (
@@ -216,6 +249,7 @@ export default function TelaDeCartoes() {
 
           <BotaoAcao
             intencao="contorno"
+            icone="novo"
             largura="cheia"
             className="mt-3"
             onPress={() => router.push(`/cuidador/cartao?pranchaId=${prancha.id}`)}

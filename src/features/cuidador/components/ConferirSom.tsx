@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { View } from 'react-native';
 
-import { BotaoAcao, Secao, Superficie, Texto } from '@/design-system/components';
+import { Aviso, BotaoAcao, Secao, Texto } from '@/design-system/components';
 import { eOCartaoMudo, soTemAVozDoAparelho, type CartaoFalado } from '@/domain/voz';
 import { falarFrase } from '@/features/fala/servico-de-fala';
 import { CARTAO_DE_TESTE, cartoesDoTeste } from '@/features/fala/teste-de-som';
@@ -43,21 +43,22 @@ function testar(mudo: CartaoFalado | null): void {
 
 function PerguntaSeOuviu({ aoOuvir }: { aoOuvir: () => void }) {
   return (
-    <Superficie destaque="resumo">
-      <Texto tom="corpo" className="font-bold">
-        Você ouviu o som?
-      </Texto>
-      <Texto tom="apoio" className="mt-1">
-        Se não ouviu, confira:
-      </Texto>
+    <Aviso
+      titulo="Você ouviu o som?"
+      texto="Se não ouviu, confira:"
+      acoes={
+        <>
+          <BotaoAcao intencao="principal" onPress={aoOuvir}>
+            Ouvi
+          </BotaoAcao>
+          <BotaoAcao icone="som" onPress={() => testar(null)}>
+            Testar de novo
+          </BotaoAcao>
+        </>
+      }
+    >
       <PassosDoSom />
-      <View className="mt-3 flex-row flex-wrap gap-2">
-        <BotaoAcao intencao="principal" onPress={aoOuvir}>
-          Ouvi
-        </BotaoAcao>
-        <BotaoAcao onPress={() => testar(null)}>Testar de novo</BotaoAcao>
-      </View>
-    </Superficie>
+    </Aviso>
   );
 }
 
@@ -84,19 +85,51 @@ export function AvisoDeCartaoMudo() {
   const dependeDoAparelho = soTemAVozDoAparelho(cartao);
 
   return (
-    <Superficie destaque="atencao">
-      <Texto tom="corpo" className="font-bold">
-        {`O cartão “${cartao.rotulo}” não falou`}
-      </Texto>
-      {dependeDoAparelho ? (
-        <Texto tom="apoio" className="mt-1">
-          {semVozEmPortugues
+    <Aviso
+      intencao="atencao"
+      titulo={`O cartão “${cartao.rotulo}” não falou`}
+      texto={
+        !dependeDoAparelho
+          ? undefined
+          : semVozEmPortugues
             ? 'Ele depende da voz do aparelho, e não achamos voz em português aqui. Gravar a sua voz resolve.'
-            : 'Ele depende da voz do aparelho. Se você gravar a sua, ele não precisa mais dela.'}
-        </Texto>
-      ) : null}
-
-      <Texto tom="corpo" className="mt-3 font-bold">
+            : 'Ele depende da voz do aparelho. Se você gravar a sua, ele não precisa mais dela.'
+      }
+      acoes={
+        <>
+          <BotaoAcao
+            intencao="principal"
+            icone="som"
+            onPress={() => {
+              setTestou(true);
+              testar(cartao);
+            }}
+          >
+            Testar o som
+          </BotaoAcao>
+          {salvo && dependeDoAparelho ? (
+            <BotaoAcao
+              icone="microfone"
+              onPress={() =>
+                router.push({ pathname: '/cuidador/cartao', params: { id: salvo.id } })
+              }
+            >
+              Gravar a voz do cartão
+            </BotaoAcao>
+          ) : null}
+          <BotaoAcao
+            intencao="fantasma"
+            onPress={() => {
+              setTestou(false);
+              dispensar();
+            }}
+          >
+            Dispensar aviso
+          </BotaoAcao>
+        </>
+      }
+    >
+      <Texto tom="corpo" className="mt-3 font-extrabold">
         O que conferir
       </Texto>
       <PassosDoSom />
@@ -105,37 +138,7 @@ export function AvisoDeCartaoMudo() {
           {`O teste toca “${CARTAO_DE_TESTE.rotulo}” e depois este cartão. Se só o primeiro sair, falta a voz do aparelho.`}
         </Texto>
       ) : null}
-
-      <View className="mt-3 flex-row flex-wrap gap-2">
-        <BotaoAcao
-          intencao="principal"
-          onPress={() => {
-            setTestou(true);
-            testar(cartao);
-          }}
-        >
-          Testar o som
-        </BotaoAcao>
-        {salvo && dependeDoAparelho ? (
-          <BotaoAcao
-            onPress={() =>
-              router.push({ pathname: '/cuidador/cartao', params: { id: salvo.id } })
-            }
-          >
-            Gravar a voz do cartão
-          </BotaoAcao>
-        ) : null}
-        <BotaoAcao
-          intencao="fantasma"
-          onPress={() => {
-            setTestou(false);
-            dispensar();
-          }}
-        >
-          Dispensar aviso
-        </BotaoAcao>
-      </View>
-    </Superficie>
+    </Aviso>
   );
 }
 
@@ -163,6 +166,7 @@ export function TesteDeSom() {
         <PerguntaSeOuviu aoOuvir={() => setTestou(false)} />
       ) : (
         <BotaoAcao
+          icone="som"
           onPress={() => {
             setTestou(true);
             testar(null);

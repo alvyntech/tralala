@@ -1,6 +1,6 @@
 /**
- * Bloco de seção do painel do cuidador: título curto em caixa alta, uma linha
- * de explicação opcional, e o conteúdo.
+ * Bloco de seção do painel do cuidador: título curto, uma linha de explicação
+ * opcional, e o conteúdo.
  *
  * O painel inteiro é feito de Seções empilhadas. É o que mantém o ritmo
  * vertical igual em todas as telas sem cada uma repetir margens.
@@ -22,8 +22,10 @@ export interface SecaoProps {
 export function Secao({ titulo, descricao, acessorio, children, className }: SecaoProps) {
   return (
     <View className={className}>
-      <View className="mb-2 flex-row items-center justify-between gap-3">
-        <Texto tom="secao">{titulo}</Texto>
+      <View className={`flex-row items-center justify-between gap-3 ${descricao ? 'mb-1' : 'mb-3'}`}>
+        <Texto tom="secao" accessibilityRole="header" className="shrink">
+          {titulo}
+        </Texto>
         {acessorio}
       </View>
       {descricao ? (

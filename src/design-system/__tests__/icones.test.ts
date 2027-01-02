@@ -9,7 +9,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const raiz = resolve(import.meta.dirname, '../../..');
-const SIMBOLOS = /[▶◀►◄⌫⚙←→✕✖🗑🔊🔒]/u;
+const SIMBOLOS = /[▶◀►◄⌫⚙←→↑↓✓☑☐✕✖🗑🔊🔒]/u;
 
 /** Blocos e linhas inteiras de comentário. Neles, o símbolo explica a regra. */
 const semComentarios = (codigo: string) =>

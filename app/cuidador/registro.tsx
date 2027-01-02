@@ -71,6 +71,7 @@ export default function TelaDeRegistro() {
         <View className="gap-2">
           <BotaoAcao
             intencao="principal"
+            icone="baixar"
             largura="cheia"
             onPress={baixar}
             carregando={exportando}
@@ -100,7 +101,7 @@ export default function TelaDeRegistro() {
 
       <Secao titulo="Apagar">
         <Superficie destaque="perigo">
-          <Texto tom="corpo" className="font-bold">
+          <Texto tom="corpo" className="font-extrabold">
             Apagar remove todo o histórico de uso
           </Texto>
           <Texto tom="apoio" className="mt-1">

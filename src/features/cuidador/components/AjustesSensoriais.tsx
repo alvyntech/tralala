@@ -10,8 +10,8 @@ import { useCallback } from 'react';
 import * as Haptics from 'expo-haptics';
 import { Pressable, View } from 'react-native';
 
-import { Secao, Superficie, Texto } from '@/design-system/components';
-import { contraste, discreto, superficie } from '@/design-system/tokens';
+import { Escolha, Secao, Texto } from '@/design-system/components';
+import { acao, contraste, discreto, superficie } from '@/design-system/tokens';
 import * as ajustesRepo from '@/data/repositorios/ajustes.repo';
 import { TAMANHOS_DO_TEXTO } from '@/domain/rotulo';
 import type { TamanhoDoTexto } from '@/domain/tipos';
@@ -40,6 +40,7 @@ function tocarNaAmostra(): void {
   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 }
 
+/** A linha inteira liga e desliga. */
 function LigaDesliga({
   titulo,
   descricao,
@@ -52,45 +53,34 @@ function LigaDesliga({
   aoMudar: (ligado: boolean) => void;
 }) {
   return (
-    <Superficie>
-      <View className="flex-row items-center gap-4">
-        <View className="flex-1">
-          <Texto tom="corpo" className="font-bold">
-            {titulo}
-          </Texto>
-          <Texto tom="apoio" className="mt-1">
-            {descricao}
-          </Texto>
-        </View>
-        <Switch value={ligado} onValueChange={aoMudar} accessibilityLabel={titulo} />
-      </View>
-    </Superficie>
-  );
-}
-
-/** Lado a lado, para caber junto da amostra. */
-function Tamanho({
-  nome,
-  selecionado,
-  onPress,
-}: {
-  nome: string;
-  selecionado: boolean;
-  onPress: () => void;
-}) {
-  return (
     <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: selecionado }}
-      accessibilityLabel={`Tamanho do texto: ${nome}`}
-      className={`min-h-toque flex-1 items-center justify-center rounded-campo border-2 px-1 ${
-        selecionado ? 'border-acao bg-acao-suave' : 'border-linha bg-card'
-      }`}
+      onPress={() => aoMudar(!ligado)}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: ligado }}
+      accessibilityLabel={titulo}
+      accessibilityHint={descricao}
+      className="min-h-toque flex-row items-center gap-4 rounded-painel border border-linha bg-card p-4 active:bg-muted"
     >
-      <Texto tom="corpo" className="font-bold">
-        {nome}
-      </Texto>
+      <View className="flex-1">
+        <Texto tom="corpo" className="font-extrabold">
+          {titulo}
+        </Texto>
+        <Texto tom="apoio" className="mt-1">
+          {descricao}
+        </Texto>
+      </View>
+      {/* Só mostra o estado: o interruptor sozinho tem menos de 48 dp de altura. */}
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Switch
+          value={ligado}
+          trackColor={{ true: acao.forte, false: superficie.tintaTenue }}
+          thumbColor={superficie.cartao}
+        />
+      </View>
     </Pressable>
   );
 }
@@ -145,18 +135,18 @@ export function AjustesSensoriais({ aplicar }: AjustesSensoriaisProps) {
         </View>
 
         <View>
-          <Texto tom="corpo" className="font-bold">
-            Tamanho do texto
-          </Texto>
+          <Texto tom="campo">Tamanho do texto</Texto>
           <Texto tom="apoio" className="mt-1">
             Muda só a palavra, nunca o cartão. A palavra que não cabe fica um pouco menor.
           </Texto>
-          <View className="mt-2 flex-row gap-2">
+          <View className="mt-2 flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
             {TAMANHOS_DO_TEXTO.map((tamanho) => (
-              <Tamanho
+              <Escolha
                 key={tamanho}
-                nome={NOME_DO_TAMANHO[tamanho]}
-                selecionado={ajustes.tamanhoDoTexto === tamanho}
+                titulo={NOME_DO_TAMANHO[tamanho]}
+                rotuloAcessivel={`Tamanho do texto: ${NOME_DO_TAMANHO[tamanho]}`}
+                className="grow"
+                escolhida={ajustes.tamanhoDoTexto === tamanho}
                 onPress={() =>
                   aplicar(() => ajustesRepo.definirTamanhoDoTexto(perfilId, tamanho))
                 }

@@ -162,6 +162,7 @@ export default function TelaDeCopia() {
         </Superficie>
         <BotaoAcao
           intencao="principal"
+          icone="arquivo"
           largura="cheia"
           onPress={() => void guardar()}
           carregando={fase === 'guardando'}
@@ -201,7 +202,7 @@ function Previa({ conferida }: { conferida: CopiaConferida }) {
     <>
       <Secao titulo="O que tem na cópia">
         <Superficie destaque="resumo">
-          <Texto tom="corpo" className="font-bold">
+          <Texto tom="corpo" className="font-extrabold">
             {`Guardada em ${paraDataBR(paraDataISO(new Date(manifesto.criadaEm)))}`}
           </Texto>
           <Texto tom="corpo" className="mt-1">
@@ -230,7 +231,7 @@ function Previa({ conferida }: { conferida: CopiaConferida }) {
 
       <Secao titulo="O que sai deste aparelho">
         <Superficie destaque="perigo">
-          <Texto tom="corpo" className="font-bold">
+          <Texto tom="corpo" className="font-extrabold">
             {listarNomes(atual.nomes)}
           </Texto>
           <Texto tom="apoio" className="mt-1">

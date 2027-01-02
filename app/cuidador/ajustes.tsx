@@ -9,11 +9,11 @@
  */
 
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
 import {
   BotaoAcao,
-  Icone,
+  Escolha,
   Etiqueta,
   Secao,
   Superficie,
@@ -31,6 +31,7 @@ import {
 import type { PreferenciaGrade } from '@/domain/tipos';
 import { AjustesSensoriais } from '@/features/cuidador/components/AjustesSensoriais';
 import { Pagina } from '@/features/cuidador/components/Pagina';
+import { APAGAR, TECLAS, TeclaDoPin } from '@/features/cuidador/components/TeclaDoPin';
 import { falarCartao } from '@/features/fala/servico-de-fala';
 import { CARTAO_DE_TESTE } from '@/features/fala/teste-de-som';
 import {
@@ -39,43 +40,6 @@ import {
   useLadoMenorDaTela,
 } from '@/features/prancha/useGradeAtual';
 import { useApp } from '@/stores/app.store';
-
-function Escolha({
-  titulo,
-  descricao,
-  selecionada,
-  onPress,
-}: {
-  titulo: string;
-  descricao: string;
-  selecionada: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: selecionada }}
-      className={`min-h-toque flex-row items-center gap-3 rounded-campo border-2 px-3 py-2.5 ${
-        selecionada ? 'border-acao bg-acao-suave' : 'border-linha bg-card'
-      }`}
-    >
-      <View
-        className={`h-5 w-5 rounded-full border-2 ${
-          selecionada ? 'border-acao bg-acao' : 'border-linha'
-        }`}
-      />
-      <View className="flex-1">
-        <Texto tom="corpo" className="font-bold">
-          {titulo}
-        </Texto>
-        <Texto tom="legenda" cor="fraca">
-          {descricao}
-        </Texto>
-      </View>
-    </Pressable>
-  );
-}
 
 export default function TelaDeAjustes() {
   const perfilId = useApp((estado) => estado.perfilId);
@@ -189,13 +153,13 @@ export default function TelaDeAjustes() {
         titulo="Grade de cartões"
         descricao="Quantos cartões aparecem por vez. A lista mostra os tamanhos que cabem neste aparelho com cartões de pelo menos 2 cm. Com o celular deitado, eles ficam menores."
       >
-        <View className="gap-2">
+        <View className="gap-2" accessibilityRole="radiogroup">
           {opcoesDeGrade.map((formato) => (
             <Escolha
               key={formato}
               titulo={formato === 'auto' ? 'Automático' : formato}
               descricao={descreverOpcao(formato)}
-              selecionada={ajustes.grade === formato}
+              escolhida={ajustes.grade === formato}
               onPress={() => mudarGrade(formato)}
             />
           ))}
@@ -209,7 +173,7 @@ export default function TelaDeAjustes() {
         descricao="Mais devagar ajuda quem está começando a associar o som ao cartão. A sua gravação toca sempre como você gravou."
         acessorio={<Etiqueta>{ajustes.velocidadeVoz.toFixed(2)}</Etiqueta>}
       >
-        <View className="flex-row gap-2">
+        <View className="flex-row flex-wrap gap-2">
           <BotaoAcao
             intencao="contorno"
             onPress={() => mudarVelocidade(-0.1)}
@@ -226,6 +190,7 @@ export default function TelaDeAjustes() {
           </BotaoAcao>
           <BotaoAcao
             intencao="secundario"
+            icone="som"
             onPress={() =>
               falarCartao(CARTAO_DE_TESTE, {
                 velocidade: ajustes.velocidadeVoz,
@@ -243,7 +208,7 @@ export default function TelaDeAjustes() {
         descricao="Quantos cartões cabem na tira do topo antes de parar de aceitar."
         acessorio={<Etiqueta>{`${ajustes.tamanhoDaFrase} cartões`}</Etiqueta>}
       >
-        <View className="flex-row gap-2">
+        <View className="flex-row flex-wrap gap-2">
           <BotaoAcao
             intencao="contorno"
             onPress={() =>
@@ -281,7 +246,7 @@ export default function TelaDeAjustes() {
         }
       >
         <Superficie>
-          <Texto tom="secao" className="mb-3">
+          <Texto tom="campo" className="mb-3">
             {ajustes.pinDefinido ? 'Trocar o PIN' : 'Definir um PIN de 4 dígitos'}
           </Texto>
 
@@ -290,7 +255,7 @@ export default function TelaDeAjustes() {
               <View
                 key={i}
                 className={`h-12 w-12 items-center justify-center rounded-campo border-2 ${
-                  i < pinNovo.length ? 'border-acao bg-acao-suave' : 'border-linha'
+                  i < pinNovo.length ? 'border-acao bg-acao-suave' : 'border-tinta-tenue'
                 }`}
               >
                 <Texto className="text-xl font-bold">{pinNovo[i] ? '•' : ''}</Texto>
@@ -298,26 +263,23 @@ export default function TelaDeAjustes() {
             ))}
           </View>
 
-          <View className="mt-3 flex-row flex-wrap justify-center gap-2">
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((tecla) => (
-              <Pressable
-                key={tecla}
-                onPress={() => setPinNovo((atual) => (atual + tecla).slice(0, 4))}
-                accessibilityRole="button"
-                accessibilityLabel={tecla}
-                className="h-toque w-toque items-center justify-center rounded-campo border-2 border-linha bg-card active:bg-muted"
-              >
-                <Texto className="text-lg font-bold">{tecla}</Texto>
-              </Pressable>
-            ))}
-            <Pressable
-              onPress={() => setPinNovo((atual) => atual.slice(0, -1))}
-              accessibilityRole="button"
-              accessibilityLabel="Apagar"
-              className="h-toque w-toque items-center justify-center rounded-campo border-2 border-linha bg-card active:bg-muted"
-            >
-              <Icone nome="apagar" />
-            </Pressable>
+          <View className="mt-4 w-full max-w-sm flex-row flex-wrap justify-center gap-2 self-center">
+            {TECLAS.map((tecla, indice) =>
+              tecla === '' ? (
+                <View key={`vazio-${indice}`} className="w-[30%]" />
+              ) : (
+                <TeclaDoPin
+                  key={tecla}
+                  tecla={tecla}
+                  baixa
+                  onPress={() =>
+                    setPinNovo((atual) =>
+                      tecla === APAGAR ? atual.slice(0, -1) : (atual + tecla).slice(0, 4),
+                    )
+                  }
+                />
+              ),
+            )}
           </View>
 
           <BotaoAcao

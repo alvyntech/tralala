@@ -5,9 +5,9 @@
  * as outras: a prancha fica com o desenho original.
  */
 
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
-import { Texto } from '@/design-system/components';
+import { Escolha, Texto } from '@/design-system/components';
 import { NOME_DO_PERSONAGEM, personagemInicial, type Genero } from '@/domain/personagem';
 
 const RESPOSTAS: readonly { readonly genero: Genero | null; readonly nome: string }[] = [
@@ -28,29 +28,18 @@ export interface PerguntaDoPersonagemProps {
 export function PerguntaDoPersonagem({ genero, aoResponder }: PerguntaDoPersonagemProps) {
   return (
     <View>
-      <Texto tom="secao" className="mb-2">
+      <Texto tom="campo" className="mb-2">
         A criança é menino ou menina?
       </Texto>
       <View className="flex-row flex-wrap gap-2" accessibilityRole="radiogroup">
-        {RESPOSTAS.map((resposta) => {
-          const escolhida = resposta.genero === genero;
-          return (
-            <Pressable
-              key={resposta.nome}
-              onPress={() => aoResponder(resposta.genero)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: escolhida }}
-              accessibilityLabel={resposta.nome}
-              className={`min-h-toque justify-center rounded-campo border-2 px-3 ${
-                escolhida ? 'border-acao bg-acao-suave' : 'border-linha bg-card'
-              }`}
-            >
-              <Texto tom="corpo" className={escolhida ? 'font-bold' : ''}>
-                {resposta.nome}
-              </Texto>
-            </Pressable>
-          );
-        })}
+        {RESPOSTAS.map((resposta) => (
+          <Escolha
+            key={resposta.nome}
+            titulo={resposta.nome}
+            escolhida={resposta.genero === genero}
+            onPress={() => aoResponder(resposta.genero)}
+          />
+        ))}
       </View>
       <Texto tom="apoio" className="mt-2">
         {`A prancha começa com ${

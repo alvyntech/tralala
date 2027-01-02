@@ -73,7 +73,7 @@ export default function TelaDeResumos() {
           <Superficie className="gap-3">
             {resumos.porDia.map(({ data, rotulos }) => (
               <View key={data}>
-                <Texto tom="corpo" className="font-bold">
+                <Texto tom="corpo" className="font-extrabold">
                   {data === diaAtual ? 'Hoje' : paraDiaMes(data)}
                 </Texto>
                 <Texto tom="apoio">{rotulos.join(', ')}</Texto>

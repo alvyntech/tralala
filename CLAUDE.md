@@ -52,6 +52,9 @@ que por sua vez amarra `react-native-css` a `react-native >= 0.81` e
   por fora, `<Pressable className>` por dentro. Os componentes do gluestack em
   `components/ui/` aceitam `className` normalmente — internamente eles importam
   de `'react-native'`, então o interop chega neles.
+- **Classe com nome nosso não vence a do gluestack.** O `tailwind-merge` não conhece
+  `rounded-controle` nem `rounded-campo`, então o `rounded-md` de `components/ui/` fica
+  e ganha. Mude o raio na base do componente, em `components/ui/`.
 - **Tela não importa de `react-native` nem de `@ui/*`.** Importa de
   `@/design-system/components`. Exceção: `View`, `Pressable` e `ScrollView`, que
   são estrutura, não estilo.

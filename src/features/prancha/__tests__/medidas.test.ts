@@ -9,6 +9,8 @@ import { borda, espaco, letraDoRotulo as letras, relevo, toque } from '@/design-
 import { CATALOGO } from '@/domain/catalogo';
 import {
   FORMATOS_DISPONIVEIS,
+  TABLET,
+  formatosQueCabem,
   ladoDoCartao,
   tamanhoDoCartao,
   type Bordas,
@@ -18,13 +20,15 @@ import type { FormatoGrade } from '@/domain/tipos';
 import { AMOSTRA } from '@/features/cuidador/amostra';
 import { cartaoDaFrase } from '@/features/frase/medidas';
 import {
-  ALTURA_DAS_BARRAS,
   LARGURA_DA_COLUNA,
+  LARGURA_DAS_PAGINAS,
   RESPIRO_DO_CARTAO,
+  alturaDasBarras,
   arranjoDaTela,
   cartaoEmPe,
   espacoDoRotulo,
   formatosDoAparelho,
+  larguraDaMarca,
 } from '../medidas';
 
 const bordas = (top: number, bottom: number, lado = 0): Bordas => ({
@@ -43,11 +47,28 @@ describe('formatosDoAparelho', () => {
     ['iPhone comum', 390, 844, bordas(47, 34), ['2x2', '2x3', '2x4']],
     ['iPhone grande', 430, 932, bordas(59, 34), ['2x2', '2x3', '2x4', '3x3', '3x4']],
     ['iPad com botão', 768, 1024, bordas(20, 0), TODOS.slice(0, 6)],
-    ['tablet de 768 com barra embaixo', 768, 1024, bordas(24, 20), ['2x2', '2x3', '3x3']],
+    ['tablet de 768 com barra embaixo', 768, 1024, bordas(24, 20), TODOS.slice(0, 6)],
     ['iPad Air', 820, 1180, bordas(24, 20), TODOS],
     ['iPad Pro', 1024, 1366, bordas(24, 20), TODOS],
   ])('%s', (_, width, height, borda, formatos) => {
     expect(formatosDoAparelho({ width, height }, borda)).toEqual(formatos);
+  });
+
+  /** As barras de antes do topo: 74 da frase, 64 das páginas e 66 das pranchas. */
+  it('nenhum aparelho perde um formato que oferecia antes do topo', () => {
+    for (let width = 320; width <= 1100; width += 20) {
+      for (let height = Math.max(width, 480); height <= 1400; height += 20) {
+        for (const borda_ of [bordas(20, 0), bordas(24, 48), bordas(59, 34)]) {
+          const antes = formatosQueCabem(
+            { width, height },
+            { bordas: borda_, barras: 204, espaco: espaco.sm },
+            toque.cartao,
+          );
+          const agora = formatosDoAparelho({ width, height }, borda_);
+          expect(agora, `${width} x ${height}`).toEqual(expect.arrayContaining(antes));
+        }
+      }
+    }
   });
 
   it('16 e 24 nunca aparecem em celular, por maior que seja', () => {
@@ -69,18 +90,54 @@ describe('formatosDoAparelho', () => {
 
 describe('arranjoDaTela', () => {
   it.each([
-    ['celular em pé', 360, 640, 'empilhado'],
-    ['tablet deitado', 1180, 820, 'empilhado'],
+    ['celular comum em pé', 390, 844, 'celular'],
+    ['o menor iPhone à venda, em pé', 375, 667, 'celular'],
+    ['celular pequeno em pé', 360, 620, 'compacto'],
+    ['tablet em pé', 820, 1180, 'tablet'],
+    ['tablet deitado', 1180, 820, 'tablet'],
+    ['tablet com a tela dividida', 400, 820, 'celular'],
     ['celular deitado', 640, 360, 'com-coluna'],
     ['o menor iPhone, deitado', 568, 320, 'com-coluna'],
     ['celular pequeno em meia tela', 360, 310, 'janela-pequena'],
   ])('%s', (_, width, height, arranjo) => {
-    expect(arranjoDaTela({ width, height })).toBe(arranjo);
+    expect(arranjoDaTela({ width, height }, bordas(20, 0), '2x3')).toBe(arranjo);
+  });
+
+  it('a grade entra na conta: quatro linhas dispensam o topo antes de duas', () => {
+    const janela = { width: 360, height: 800 };
+    expect(arranjoDaTela(janela, bordas(24, 48), '2x2')).toBe('celular');
+    expect(arranjoDaTela(janela, bordas(24, 48), '2x4')).toBe('compacto');
+  });
+
+  it('o topo nunca deixa o cartão com menos de 2 cm de altura se ele tinha mais', () => {
+    for (const formato of FORMATOS_DISPONIVEIS) {
+      for (let height = 480; height <= 1400; height += 10) {
+        const janela = { width: 400, height };
+        const altura = (barras: number) =>
+          tamanhoDoCartao(formato, janela, { bordas: bordas(24, 34), barras, espaco: espaco.sm })
+            .height;
+        // Sem o topo e sem a linha das páginas, as barras somam os 140 dp de sempre.
+        const comTopo = arranjoDaTela(janela, bordas(24, 34), formato) === 'celular';
+        const agora = altura(comTopo ? alturaDasBarras(janela) : 140);
+        expect(agora, `${formato} em ${height}`).toBeGreaterThanOrEqual(
+          Math.min(toque.cartao, altura(140)),
+        );
+      }
+    }
+  });
+
+  it('a marca cede antes das páginas e do cadeado', () => {
+    expect(larguraDaMarca(390)).toBe(116);
+    expect(larguraDaMarca(320)).toBeGreaterThan(50);
+    for (let largura = 320; largura < TABLET; largura += 1) {
+      const fixos = LARGURA_DAS_PAGINAS + toque.minimo + 4 * espaco.sm + espaco.xs;
+      expect(larguraDaMarca(largura) + fixos).toBeLessThanOrEqual(largura);
+    }
   });
 
   it('os cartões e a frase nunca somem ao lado da coluna', () => {
     for (let width = 320; width <= 1000; width += 1) {
-      const comColuna = arranjoDaTela({ width, height: 310 }) === 'com-coluna';
+      const comColuna = arranjoDaTela({ width, height: 310 }, bordas(0, 0), '2x3') === 'com-coluna';
       const livre = width - (comColuna ? LARGURA_DA_COLUNA : 0);
       // Bordas da tira, três botões e três espaços.
       const naFrase = livre - 5 * espaco.sm - 2 * toque.confortavel - toque.minimo;
@@ -102,13 +159,14 @@ describe('ladoDoCartao', () => {
     ladoDoCartao(
       formato,
       { width, height },
-      { bordas: borda, barras: ALTURA_DAS_BARRAS, espaco: espaco.sm },
+      { bordas: borda, barras: alturaDasBarras({ width, height }), espaco: espaco.sm },
     );
 
-  it('bate com a tela: barras de 74, 64 e 66 dp', () => {
-    expect(ALTURA_DAS_BARRAS).toBe(204);
+  it('bate com a tela: topo de 56, frase de 74 e pranchas de 66 dp', () => {
+    expect(alturaDasBarras({ width: 390, height: 844 })).toBe(196);
+    expect(alturaDasBarras({ width: 820, height: 1180 })).toBe(140);
     expect(lado('3x3', 390, 844, bordas(47, 34))).toBeCloseTo(119.33, 2);
-    expect(lado('2x4', 390, 844, bordas(47, 34))).toBeCloseTo(129.75, 2);
+    expect(lado('2x4', 390, 844, bordas(47, 34))).toBeCloseTo(131.75, 2);
     expect(lado('6x4', 820, 1180, bordas(24, 20))).toBeCloseTo(127.33, 2);
   });
 

@@ -21,12 +21,37 @@ import type { FormatoGrade } from '@/domain/tipos';
 
 /** `TiraDeFrase`: my-2 do controle, o controle e a linha. */
 const FRASE = 2 * espaco.sm + toque.confortavel + borda.controle;
-/** `BarraDePaginas`: pt-2 e botão. Conta sempre, porque um cartão a mais a abre. */
-const PAGINAS = espaco.sm + toque.confortavel;
-/** `SeletorDePranchas`: linha, pt-1.5, pb-2.5 e botão. */
-const PRANCHAS = borda.controle + 6 + 10 + toque.minimo;
+/**
+ * `TopoDoCelular`: o botão e 4 dp em cima e embaixo. Sem o topo, a `BarraDePaginas` em
+ * linha tem esta mesma altura, e conta sempre, porque um cartão a mais a abre.
+ */
+export const ALTURA_DO_TOPO = toque.minimo + 2 * espaco.xs;
+/** `SeletorDePranchas`: pt-1, pb-1.5 e botão, com o relevo dentro dele. */
+const PRANCHAS = 4 + 6 + toque.confortavel;
 
-export const ALTURA_DAS_BARRAS = FRASE + PAGINAS + PRANCHAS;
+const BARRAS_DO_CELULAR = ALTURA_DO_TOPO + FRASE + PRANCHAS;
+/** As pranchas ficam no topo, e as páginas ao lado delas. */
+const BARRAS_DO_TABLET = FRASE + PRANCHAS;
+
+/** Quanto as barras tomam da altura, com o aparelho em pé ou com o tablet deitado. */
+export function alturaDasBarras(tela: Tela): number {
+  return ladoMenor(tela) >= TABLET ? BARRAS_DO_TABLET : BARRAS_DO_CELULAR;
+}
+
+/** `BarraDePaginas` no topo: dois botões, o número e os espaços entre eles. */
+export const LARGURA_DAS_PAGINAS = 3 * toque.confortavel + 2 * 6;
+
+const LARGURA_DA_MARCA = 116;
+
+/**
+ * A marca é a primeira a ceder. O tamanho dela conta com as páginas mesmo quando a
+ * prancha não as tem, para ela não mudar de uma prancha para outra.
+ */
+export function larguraDaMarca(larguraDaJanela: number): number {
+  const noCelular =
+    larguraDaJanela - LARGURA_DAS_PAGINAS - toque.minimo - 4 * espaco.sm - espaco.xs;
+  return Math.max(0, Math.min(LARGURA_DA_MARCA, noCelular));
+}
 
 /** A coluna do lado, com páginas e pranchas, no celular deitado. */
 export const LARGURA_DA_COLUNA = 216;
@@ -39,7 +64,11 @@ const LARGURA_PARA_A_COLUNA = 500;
  * Como as barras ficam em volta da grade. A grade não muda: são sempre as mesmas
  * linhas e colunas.
  *
- * - `empilhado`: frase, páginas e pranchas acima e abaixo dos cartões.
+ * - `celular`: o topo e a frase acima dos cartões, as pranchas embaixo.
+ * - `tablet`: as pranchas vão para o topo, e sobra mais altura para os cartões.
+ * - `compacto`: celular pequeno em pé. Com o topo, o cartão ficaria com menos de 2 cm de
+ *   altura. A marca sai, a área do adulto fica ao lado das pranchas, e a linha das páginas
+ *   só aparece na prancha que tem mais de uma.
  * - `com-coluna`: celular deitado. Sobra largura e falta altura, e três linhas de
  *   cartão teriam uns 44 dp cada num celular comum, menos que o mínimo de toque.
  *   Páginas e pranchas vão para uma coluna do lado.
@@ -48,11 +77,21 @@ const LARGURA_PARA_A_COLUNA = 500;
  *   As barras ficam empilhadas, menos a das páginas, que vai em pé ao lado da grade:
  *   por cima, deixaria os cartões com menos de 20 dp de altura.
  */
-export type ArranjoDaTela = 'empilhado' | 'com-coluna' | 'janela-pequena';
+export type ArranjoDaTela = 'celular' | 'tablet' | 'compacto' | 'com-coluna' | 'janela-pequena';
 
-export function arranjoDaTela({ width, height }: Tela): ArranjoDaTela {
-  if (width <= height || height >= ALTURA_BAIXA) return 'empilhado';
-  return width >= LARGURA_PARA_A_COLUNA ? 'com-coluna' : 'janela-pequena';
+/** Depende da grade: a mesma tela tem altura para o topo com duas linhas, e não com quatro. */
+export function arranjoDaTela(janela: Tela, bordas: Bordas, formato: FormatoGrade): ArranjoDaTela {
+  const { width, height } = janela;
+  if (width > height && height < ALTURA_BAIXA) {
+    return width >= LARGURA_PARA_A_COLUNA ? 'com-coluna' : 'janela-pequena';
+  }
+  if (width >= TABLET) return 'tablet';
+  const cartao = tamanhoDoCartao(formato, janela, {
+    bordas,
+    barras: BARRAS_DO_CELULAR,
+    espaco: espaco.sm,
+  });
+  return cartao.height >= toque.cartao ? 'celular' : 'compacto';
 }
 
 /** O maior indicador de início do iPhone. */
@@ -76,7 +115,7 @@ function bordasEmPe(tela: Tela, bordas: Bordas): Bordas {
 
 const medidasEmPe = (tela: Tela, bordas: Bordas): MedidasDaPrancha => ({
   bordas: bordasEmPe(tela, bordas),
-  barras: ALTURA_DAS_BARRAS,
+  barras: alturaDasBarras(tela),
   espaco: espaco.sm,
 });
 

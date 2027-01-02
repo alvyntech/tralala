@@ -7,7 +7,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { View, useWindowDimensions } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -18,8 +18,15 @@ import { BarreiraParental } from '@/features/cuidador/BarreiraParental';
 import { entrar, pedirParaEntrar } from '@/features/cuidador/entrada';
 import { TiraDeFrase } from '@/features/frase/TiraDeFrase';
 import { BarraDePaginas } from '@/features/prancha/components/BarraDePaginas';
+import { BotaoDoCuidador } from '@/features/prancha/components/BotaoDoCuidador';
 import { GradeDeCartoes } from '@/features/prancha/components/GradeDeCartoes';
 import { SeletorDePranchas } from '@/features/prancha/components/SeletorDePranchas';
+import {
+  TABLET_LARGO,
+  TopoDoCelular,
+  TopoDoTablet,
+} from '@/features/prancha/components/Topo';
+import { TralalaWordmark } from '@/components/brand/TralalaWordmark';
 import { LARGURA_DA_COLUNA } from '@/features/prancha/medidas';
 import { useArranjoDaTela } from '@/features/prancha/useArranjoDaTela';
 import { useGradeAtual } from '@/features/prancha/useGradeAtual';
@@ -47,6 +54,9 @@ export default function TelaDaPrancha() {
   const arranjo = useArranjoDaTela();
   const comColuna = arranjo === 'com-coluna';
   const janelaPequena = arranjo === 'janela-pequena';
+  const noTablet = arranjo === 'tablet';
+  const telaBaixa = comColuna || janelaPequena;
+  const { width: larguraDaJanela } = useWindowDimensions();
   const altoContraste = useAltoContraste();
 
   const pronto = useApp((estado) => estado.pronto);
@@ -105,7 +115,9 @@ export default function TelaDaPrancha() {
         aoIrPara={(destino) =>
           setLugar({ pranchaId: pranchaAtiva.id, pagina: destino, virouPagina: true })
         }
-        emPe={janelaPequena}
+        forma={
+          janelaPequena ? 'em-pe' : comColuna || arranjo === 'compacto' ? 'linha' : 'no-topo'
+        }
       />
     ) : null;
 
@@ -114,9 +126,14 @@ export default function TelaDaPrancha() {
       pranchas={pranchas}
       pranchaAtivaId={pranchaAtiva.id}
       aoTrocarPrancha={trocarPrancha}
-      aoAbrirCuidador={pedirParaEntrar}
-      naLateral={comColuna}
-    />
+      emColuna={comColuna}
+      nomeAoLado={noTablet && larguraDaJanela >= TABLET_LARGO}
+    >
+      {/* Sem topo nem coluna, a entrada do adulto fica no canto de baixo. */}
+      {arranjo === 'compacto' || janelaPequena ? (
+        <BotaoDoCuidador aoAbrir={pedirParaEntrar} />
+      ) : null}
+    </SeletorDePranchas>
   );
 
   return (
@@ -130,9 +147,25 @@ export default function TelaDaPrancha() {
     >
       <View className={comColuna ? 'flex-1 flex-row' : 'flex-1'}>
         <View className="flex-1">
+          {arranjo === 'celular' ? (
+            <TopoDoCelular
+              largura={larguraDaJanela}
+              aoAbrirCuidador={pedirParaEntrar}
+              paginas={barraDePaginas}
+            />
+          ) : noTablet ? (
+            <TopoDoTablet
+              largura={larguraDaJanela}
+              aoAbrirCuidador={pedirParaEntrar}
+              paginas={barraDePaginas}
+            >
+              {seletorDePranchas}
+            </TopoDoTablet>
+          ) : null}
+
           <TiraDeFrase aoFalarFrase={falarFraseInteira} aoLimparFrase={limparFrase} />
 
-          {arranjo === 'empilhado' ? barraDePaginas : null}
+          {arranjo === 'compacto' ? barraDePaginas : null}
 
           <View className="flex-1 flex-row">
             {paginaVazia ? (
@@ -155,7 +188,7 @@ export default function TelaDaPrancha() {
                 aoTocar={aoTocarCartao}
                 chaveDaPrancha={pranchaAtiva.id}
                 comEntrada={!lugarNaPrancha?.virouPagina}
-                telaBaixa={arranjo !== 'empilhado'}
+                telaBaixa={telaBaixa}
               />
             )}
             {janelaPequena ? barraDePaginas : null}
@@ -164,18 +197,23 @@ export default function TelaDaPrancha() {
 
         {comColuna ? (
           <View
-            className={`justify-between border-l-2 bg-card ${
+            className={`justify-between border-l-2 ${
               altoContraste ? 'border-linha-contraste' : 'border-linha'
             }`}
             style={{ width: LARGURA_DA_COLUNA }}
           >
-            {/* A vaga das páginas fica mesmo sem elas, para as pranchas
-                continuarem embaixo. */}
-            <View>{barraDePaginas}</View>
-            {seletorDePranchas}
+            {/* As pranchas ficam embaixo, com ou sem a linha das páginas. */}
+            <View>
+              <View className="flex-row items-center justify-between py-1 pl-3 pr-2">
+                <TralalaWordmark width={104} />
+                <BotaoDoCuidador aoAbrir={pedirParaEntrar} />
+              </View>
+              {barraDePaginas}
+            </View>
+            <View className="px-2">{seletorDePranchas}</View>
           </View>
-        ) : (
-          seletorDePranchas
+        ) : noTablet ? null : (
+          <View className="px-2">{seletorDePranchas}</View>
         )}
       </View>
 

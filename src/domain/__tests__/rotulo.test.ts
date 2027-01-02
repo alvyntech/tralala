@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { letraDoRotulo } from '../rotulo';
+import { larguraDe, letraDoRotulo, rotuloEmLinhas } from '../rotulo';
 
 const FOLGADO = { largura: 400, altura: 200 };
 const tamanho = (rotulo: string, desejado: number, espaco = FOLGADO) =>
@@ -51,5 +51,29 @@ describe('letraDoRotulo', () => {
     expect(tamanho('OTORRINOLARINGOLOGISTA', 22, { largura: 80, altura: 40 })).toBe(12);
     expect(tamanho('EU', 22, { largura: -10, altura: -10 })).toBe(12);
     expect(tamanho('', 22)).toBe(22);
+  });
+});
+
+describe('rotuloEmLinhas', () => {
+  const linhas = (rotulo: string, largura: number) =>
+    rotuloEmLinhas(rotulo, 22, { largura, altura: 200 }).linhas;
+
+  it('quebra entre palavras, só quando precisa', () => {
+    expect(linhas('QUERO ÁGUA', 400)).toEqual(['QUERO ÁGUA']);
+    expect(linhas('QUERO ÁGUA', 120)).toEqual(['QUERO', 'ÁGUA']);
+  });
+
+  it('não perde palavra nem passa da largura, por mais comprido que seja', () => {
+    for (const rotulo of ['QUERO IR PARA A CASA DA VOVÓ AGORA MESMO', 'OTORRINOLARINGOLOGISTA']) {
+      const { linhas: partes, letra } = rotuloEmLinhas(rotulo, 22, { largura: 90, altura: 60 });
+      expect(partes.join(' ')).toBe(rotulo);
+      expect(partes.length).toBeLessThanOrEqual(2);
+      const semAcento = partes.map((parte) => parte.normalize('NFD').replace(/[\u0300-\u036f]/g, ''));
+      for (const parte of semAcento) expect(larguraDe(parte) * letra.tamanho).toBeLessThan(90.01);
+    }
+  });
+
+  it('rótulo vazio não quebra a folha', () => {
+    expect(linhas('', 100)).toEqual([]);
   });
 });

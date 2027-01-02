@@ -21,7 +21,7 @@ export const BACKUP_DO_APARELHO =
 export const O_QUE_NAO_COLETA: readonly string[] = [
   'O Tralalá não pede conta, não mostra anúncio e não rastreia ninguém. Nada é enviado para nós.',
   'Cartões, fotos, gravações, nomes, anotações e registro de uso ficam guardados neste aparelho.',
-  'Os resumos, o registro em CSV e a cópia .tralala só saem quando você manda. A cópia leva as fotos e as vozes da família.',
+  'Os resumos, o registro em CSV, a prancha em PDF e a cópia .tralala só saem quando você manda. O PDF leva as fotos da prancha, e a cópia leva as fotos e as vozes da família.',
   BACKUP_DO_APARELHO,
   'Cartão novo sem gravação usa a voz do aparelho. Dependendo da voz instalada, ela pode usar a internet para falar o texto.',
 ];

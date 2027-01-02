@@ -57,6 +57,38 @@ function Inicial({ texto, cor }: { texto: string; cor: string }) {
   );
 }
 
+export interface DesenhoProps {
+  readonly chave: string;
+  readonly categoria: Categoria;
+  readonly rotulo: string;
+  readonly comCirculo: boolean;
+  readonly personagem: Personagem;
+}
+
+/**
+ * O que vai dentro do `Svg`. Sem estado nem hook: a folha impressa chama as mesmas peças
+ * fora da tela para escrever o desenho em texto.
+ */
+export function Desenho({ chave, categoria, rotulo, comCirculo, personagem }: DesenhoProps) {
+  const CenaEscolhida = cenaDoPersonagem(chave, personagem);
+  const cena = buscarCena(chave);
+
+  return (
+    <>
+      {comCirculo ? (
+        <Circle cx={160} cy={150} r={128} fill={estiloDaCategoria(categoria).suave} />
+      ) : null}
+      {CenaEscolhida ? (
+        <CenaEscolhida />
+      ) : cena ? (
+        <DesenhoDaCena cena={cena} />
+      ) : (
+        <Inicial texto={rotulo} cor={cores.traco} />
+      )}
+    </>
+  );
+}
+
 export interface IlustracaoProps {
   readonly arte: FonteDaArte;
   readonly categoria: Categoria;
@@ -106,19 +138,16 @@ function IlustracaoBase({
   }
 
   const chave = arte.tipo === 'foto' ? (conceito ?? '') : arte.conceito;
-  const CenaEscolhida = cenaDoPersonagem(chave, personagem);
-  const cena = buscarCena(chave);
 
   return (
     <Svg viewBox="0 0 320 300" width="100%" height="100%" opacity={opacidade}>
-      {comCirculo ? <Circle cx={160} cy={150} r={128} fill={estilo.suave} /> : null}
-      {CenaEscolhida ? (
-        <CenaEscolhida />
-      ) : cena ? (
-        <DesenhoDaCena cena={cena} />
-      ) : (
-        <Inicial texto={rotulo} cor={cores.traco} />
-      )}
+      <Desenho
+        chave={chave}
+        categoria={categoria}
+        rotulo={rotulo}
+        comCirculo={comCirculo}
+        personagem={personagem}
+      />
     </Svg>
   );
 }

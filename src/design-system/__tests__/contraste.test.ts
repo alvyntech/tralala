@@ -46,6 +46,10 @@ describe.each([
     expect(razao(cores.tinta, superficie.cartao)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it.each(categorias)('o rótulo do cartão destacado, sobre o tom suave: %s', (categoria) => {
+    expect(razao(cores.tinta, CATEGORIAS[categoria].suave)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('o convite da tira de frase vazia, também sobre branco', () => {
     expect(razao(cores.tintaFraca, superficie.cartao)).toBeGreaterThanOrEqual(4.5);
   });

@@ -108,7 +108,7 @@ export const raio = {
 
 /**
  * Altura da base sólida que faz o cartão e o botão de prancha parecerem teclas, em
- * dp. Sem desfoque: é uma faixa na cor da categoria, não uma sombra. Ela ocupa
+ * dp. Sem desfoque: é a borda de baixo mais grossa, não uma sombra. Ela ocupa
  * altura: quem a usar soma o valor em `features/prancha/medidas.ts`.
  */
 export const relevo = {
@@ -134,16 +134,19 @@ export const espaco = {
  * o movimento existe para confirmar o toque, nunca para chamar atenção.
  */
 export const duracao = {
-  toque: 90,
+  toque: 100,
   entrada: 140,
   transicao: 200,
   painel: 240,
 } as const;
 
-/** Espessura da borda de categoria do cartão (brief §3 — anatomia). */
+/** Espessuras de borda. A do cartão leva a cor da categoria (brief §3 — anatomia). */
 export const borda = {
-  cartao: 5,
+  cartao: 4,
+  /** Com o alto contraste. */
   cartaoGrande: 6,
+  /** O que a borda do cartão tocado cresce para dentro, enquanto ele está destacado. */
+  anelDoCartao: 3,
   controle: 2,
   destaque: 3,
 } as const;

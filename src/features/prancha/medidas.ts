@@ -6,7 +6,7 @@
  * ajustes oferecem.
  */
 
-import { borda, espaco, toque } from '@/design-system/tokens';
+import { borda, espaco, relevo, toque } from '@/design-system/tokens';
 import {
   TABLET,
   formatosQueCabem,
@@ -90,8 +90,8 @@ export function cartaoEmPe(formato: FormatoGrade, tela: Tela, bordas: Bordas): T
   return tamanhoDoCartao(formato, emPe, medidasEmPe(tela, bordas));
 }
 
-/** `CartaoDeFala`: p-1 em volta do desenho e do rótulo. */
-const RESPIRO_DO_CARTAO = espaco.xs;
+/** `CartaoDeFala`: em volta do desenho e do rótulo. */
+export const RESPIRO_DO_CARTAO = espaco.xs;
 /** `CartaoDeFala`: a largura mínima do rótulo ao lado do desenho. */
 export const LARGURA_MINIMA_AO_LADO = 80;
 
@@ -102,10 +102,13 @@ const DUAS_LINHAS = 50;
  * Onde o rótulo pode ficar dentro do cartão. Embaixo, ele fica com até metade da
  * altura: o desenho é o que a criança lê, e a letra maior não pode expulsá-lo. No
  * cartão baixo do celular pequeno, passa um pouco da metade para chegar aos 22 px.
+ *
+ * O relevo fica dentro da altura do cartão: o alvo de toque o inclui, e a grade não
+ * muda por causa dele. Quem cede é o espaço de dentro.
  */
 export function espacoDoRotulo(cartao: Tela, espessura: number, aoLado: boolean): EspacoDoRotulo {
   const largura = cartao.width - 2 * (espessura + RESPIRO_DO_CARTAO);
-  const altura = cartao.height - 2 * (espessura + RESPIRO_DO_CARTAO);
+  const altura = cartao.height - 2 * (espessura + RESPIRO_DO_CARTAO) - relevo.cartao;
   return aoLado
     ? { largura: Math.max(LARGURA_MINIMA_AO_LADO, largura - altura), altura }
     : { largura, altura: Math.max(altura / 2, Math.min(DUAS_LINHAS, altura * 0.6)) };

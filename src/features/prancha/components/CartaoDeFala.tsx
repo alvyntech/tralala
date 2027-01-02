@@ -5,11 +5,13 @@
  * é o botão" (brief §1). Por isso a ilustração ocupa quase toda a altura e o
  * rótulo mora no rodapé, sem competir.
  *
- * Anatomia do brief §3: borda de 5 px na cor da categoria (6 no alto contraste),
- * círculo de fundo no tom suave, personagem centrado, rótulo em caixa alta embaixo.
+ * Anatomia do brief §3: borda na cor da categoria, mais grossa no alto contraste,
+ * círculo de fundo no tom suave, personagem centrado, rótulo em caixa alta embaixo. A
+ * borda de baixo leva também o relevo, que faz o cartão parecer uma tecla.
  *
- * Animação: só um recuo de escala de 90 ms no toque. É confirmação tátil, não
- * enfeite — §8 proíbe qualquer coisa que compita com o cartão.
+ * Animação: só um recuo leve de escala, de 100 ms, no toque. É confirmação tátil, não
+ * enfeite — §8 proíbe qualquer coisa que compita com o cartão. O destaque depois do
+ * toque é troca de cor: o desenho e o rótulo não saem do lugar.
  */
 
 import { memo, useCallback } from 'react';
@@ -20,8 +22,15 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { coresDaCategoria } from '@/design-system/categorias';
-import { borda, duracao, letraDoRotulo as letras, raio } from '@/design-system/tokens';
+import { coresDaCategoria, estiloDaCategoria } from '@/design-system/categorias';
+import {
+  borda,
+  duracao,
+  letraDoRotulo as letras,
+  raio,
+  relevo,
+  superficie,
+} from '@/design-system/tokens';
 import { Texto } from '@/design-system/components';
 import { conceitoDoDesenho } from '@/domain/catalogo';
 import { LINHAS_DO_ROTULO, letraDoRotulo } from '@/domain/rotulo';
@@ -30,7 +39,10 @@ import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useAltoContraste } from '@/lib/contraste';
 import { useMovimentoReduzido } from '@/lib/movimento';
 import { useApp } from '@/stores/app.store';
-import { espacoDoRotulo } from '../medidas';
+import { RESPIRO_DO_CARTAO, espacoDoRotulo } from '../medidas';
+
+/** Quanto o cartão encolhe com o dedo em cima. */
+const RECUO = 0.982;
 
 export interface CartaoDeFalaProps {
   readonly cartao: Cartao;
@@ -44,6 +56,8 @@ export interface CartaoDeFalaProps {
    * mínima está em `medidas.ts`: em 3 colunas, o desenho cede.
    */
   readonly rotuloAoLado?: boolean;
+  /** Logo depois do toque. Ver `destaque.ts`. */
+  readonly destacado?: boolean;
 }
 
 function CartaoDeFalaBase({
@@ -52,6 +66,7 @@ function CartaoDeFalaBase({
   largura,
   altura,
   rotuloAoLado = false,
+  destacado = false,
 }: CartaoDeFalaProps) {
   const altoContraste = useAltoContraste();
   const vozAoTocar = useApp((estado) => estado.ajustes.vozAoTocar);
@@ -67,6 +82,8 @@ function CartaoDeFalaBase({
     letras[tamanhoDoTexto] * Math.max(1, fontScale),
     espacoDoRotulo({ width: largura, height: altura }, espessura, rotuloAoLado),
   );
+  // O que a borda cresce sai do respiro: assim o destaque não empurra o conteúdo.
+  const anel = destacado ? borda.anelDoCartao : 0;
   const semMovimento = useMovimentoReduzido();
   const escala = useSharedValue(1);
 
@@ -74,7 +91,7 @@ function CartaoDeFalaBase({
 
   const aoPressionar = useCallback(() => {
     if (semMovimento) return;
-    escala.value = withTiming(0.96, { duration: duracao.toque });
+    escala.value = withTiming(RECUO, { duration: duracao.toque });
   }, [escala, semMovimento]);
 
   const aoSoltar = useCallback(() => {
@@ -96,10 +113,15 @@ function CartaoDeFalaBase({
         style={{
           flex: 1,
           borderRadius: raio.cartao,
-          borderWidth: espessura,
+          borderWidth: espessura + anel,
+          borderBottomWidth: espessura + anel + relevo.cartao,
+          padding: RESPIRO_DO_CARTAO - anel,
           borderColor: coresDaCategoria(cartao.categoria, altoContraste).forte,
+          backgroundColor: destacado
+            ? estiloDaCategoria(cartao.categoria).suave
+            : superficie.cartao,
         }}
-        className={`items-center overflow-hidden bg-card p-1 ${
+        className={`items-center overflow-hidden ${
           rotuloAoLado ? 'flex-row' : 'justify-end'
         }`}
         accessibilityRole="button"

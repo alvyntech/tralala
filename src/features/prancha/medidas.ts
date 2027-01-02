@@ -6,7 +6,7 @@
  * ajustes oferecem.
  */
 
-import { borda, espaco, relevo, toque } from '@/design-system/tokens';
+import { espaco, relevo, toque } from '@/design-system/tokens';
 import {
   TABLET,
   formatosQueCabem,
@@ -18,9 +18,8 @@ import {
 } from '@/domain/grade';
 import type { EspacoDoRotulo } from '@/domain/rotulo';
 import type { FormatoGrade } from '@/domain/tipos';
+import { ALTURA_DA_FAIXA } from '@/features/frase/medidas';
 
-/** `TiraDeFrase`: my-2 do controle, o controle e a linha. */
-const FRASE = 2 * espaco.sm + toque.confortavel + borda.controle;
 /**
  * `TopoDoCelular`: o botão e 4 dp em cima e embaixo. Sem o topo, a `BarraDePaginas` em
  * linha tem esta mesma altura, e conta sempre, porque um cartão a mais a abre.
@@ -29,9 +28,9 @@ export const ALTURA_DO_TOPO = toque.minimo + 2 * espaco.xs;
 /** `SeletorDePranchas`: pt-1, pb-1.5 e botão, com o relevo dentro dele. */
 const PRANCHAS = 4 + 6 + toque.confortavel;
 
-const BARRAS_DO_CELULAR = ALTURA_DO_TOPO + FRASE + PRANCHAS;
+const BARRAS_DO_CELULAR = ALTURA_DO_TOPO + ALTURA_DA_FAIXA + PRANCHAS;
 /** As pranchas ficam no topo, e as páginas ao lado delas. */
-const BARRAS_DO_TABLET = FRASE + PRANCHAS;
+const BARRAS_DO_TABLET = ALTURA_DA_FAIXA + PRANCHAS;
 
 /** Quanto as barras tomam da altura, com o aparelho em pé ou com o tablet deitado. */
 export function alturaDasBarras(tela: Tela): number {

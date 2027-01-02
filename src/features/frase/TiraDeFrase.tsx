@@ -1,57 +1,76 @@
 /**
- * A tira de frase — PRD v7, RF01.
+ * A faixa da frase — PRD v7, RF01.
  *
- * "EU" + "QUERO" + "ÁGUA". Tocar na frase ou no alto-falante fala tudo, a tecla de
- * apagar tira o último e a lixeira limpa a frase.
+ * "EU" + "QUERO" + "ÁGUA". Tocar na frase ou em Ouvir fala tudo, a tecla de apagar tira o
+ * último e a lixeira limpa a frase.
  *
  * Tudo aqui é um toque só. Segurar o dedo sem querer é comum, e não pode fazer
  * nada diferente de tocar: não use `onLongPress`, porque sem ele o `Pressable`
  * dispara o mesmo `onPress` ao soltar, por mais que o dedo demore.
  *
- * A lixeira fica na outra ponta da tira, com a frase no meio: quem mira apagar
- * ou falar e erra por pouco não perde a frase inteira.
+ * A lixeira fica na outra ponta da faixa, com a frase no meio: quem mira apagar
+ * ou falar e erra por pouco não perde a frase inteira (ADR 0005).
  *
- * Com a voz ao tocar desligada, o toque que não coube na frase deixa a tira lilás
+ * A altura é fixa. Se a faixa crescesse com a frase, a prancha andaria no primeiro toque.
+ *
+ * Com a voz ao tocar desligada, o toque que não coube na frase deixa a faixa lilás
  * por um instante e marca o botão de apagar. A cor fica parada: nada pisca e nada soa.
  */
 
 import { memo, useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Pressable, View } from 'react-native';
+import { AccessibilityInfo, Pressable, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { coresDaCategoria } from '@/design-system/categorias';
+import { coresDaCategoria, estiloDaCategoria } from '@/design-system/categorias';
 import { Icone, Texto } from '@/design-system/components';
 import { acao, borda, contraste, duracao, raio, superficie } from '@/design-system/tokens';
 import { conceitoDoDesenho } from '@/domain/catalogo';
+import type { Cartao } from '@/domain/tipos';
 import { Ilustracao } from '@/features/ilustracoes/Ilustracao';
 import { useAltoContraste } from '@/lib/contraste';
 import { useMovimentoReduzido } from '@/lib/movimento';
 import { useApp } from '@/stores/app.store';
 import { textoDaFrase, useFrase } from '@/stores/frase.store';
-import { ESPACO_NA_FRASE, cartaoDaFrase } from './medidas';
+import {
+  ALTURA_DA_FAIXA,
+  ESPACO_DOS_BOTOES,
+  ESPACO_NA_FRASE,
+  MARGEM_DA_FAIXA,
+  RESPIRO_DA_FAIXA,
+  cartaoDaFrase,
+  conteudoDoCartao,
+  type CartaoDaFrase,
+} from './medidas';
 
 export interface TiraDeFraseProps {
   readonly aoFalarFrase: () => void;
   readonly aoLimparFrase: () => void;
+  /** Sobra largura: o botão de ouvir leva o nome, e a faixa vazia, letra maior. */
+  readonly larga: boolean;
 }
 
 /** Tempo do sinal de frase cheia. É cor parada, não animação. */
 const SINAL_DE_CHEIA_MS = 1200;
 
+/** Com menos que isto, o ícone da faixa vazia espremeria a orientação. */
+const LARGURA_PARA_O_ICONE = 150;
+
 function Controle({
   children,
   rotulo,
   onPress,
-  largura = 'w-toque-confortavel',
-  destaque = false,
+  tamanho = 'w-toque',
+  principal = false,
   aceso = false,
   desabilitado,
 }: {
   children: ReactNode;
   rotulo: string;
   onPress: () => void;
-  largura?: 'w-toque' | 'w-toque-confortavel';
-  destaque?: boolean;
+  /** A classe de largura. */
+  tamanho?: string;
+  /** O de ouvir: o mais visível da faixa. */
+  principal?: boolean;
   /** O sinal de frase cheia: aponta o botão que abre lugar. */
   aceso?: boolean;
   desabilitado: boolean;
@@ -62,6 +81,15 @@ function Controle({
     : altoContraste
       ? 'border-2 border-linha-contraste'
       : '';
+  const fundo = principal
+    ? desabilitado
+      ? 'bg-acao-suave'
+      : altoContraste
+        ? 'bg-acao-contraste'
+        : 'bg-acao'
+    : aceso
+      ? 'bg-card'
+      : 'bg-muted';
 
   return (
     <Pressable
@@ -69,20 +97,107 @@ function Controle({
       disabled={desabilitado}
       accessibilityRole="button"
       accessibilityLabel={rotulo}
-      className={`my-2 h-toque-confortavel ${largura} items-center justify-center rounded-controle ${
-        destaque ? (altoContraste ? 'bg-acao-contraste' : 'bg-acao') : aceso ? 'bg-card' : 'bg-muted'
-      } ${bordaDoBotao} ${desabilitado ? 'opacity-35' : ''}`}
+      className={`h-toque-confortavel ${tamanho} items-center justify-center rounded-controle ${fundo} ${bordaDoBotao} ${
+        desabilitado && !principal ? 'opacity-35' : ''
+      }`}
     >
-      {({ pressed }) => <View className={pressed ? 'opacity-60' : ''}>{children}</View>}
+      {({ pressed }) => (
+        <View className={`flex-row items-center gap-2 ${pressed ? 'opacity-60' : ''}`}>
+          {children}
+        </View>
+      )}
     </Pressable>
   );
 }
 
-function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
+function FaixaVazia({ larga, comIcone }: { larga: boolean; comIcone: boolean }) {
+  const altoContraste = useAltoContraste();
+
+  return (
+    <View accessible className="flex-row items-center gap-2">
+      {comIcone ? (
+        <View
+          className={`items-center justify-center bg-acao-suave ${
+            larga ? 'h-[54px] w-[58px] rounded-controle' : 'h-10 w-9 rounded-xl'
+          }`}
+        >
+          <Icone
+            nome="nucleo"
+            tamanho={larga ? 32 : 22}
+            cor={altoContraste ? acao.contraste : acao.forte}
+          />
+        </View>
+      ) : null}
+      <View className="flex-1">
+        <Texto
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.2}
+          cor={altoContraste ? 'contraste' : 'padrao'}
+          className={`font-black ${larga ? 'text-xl leading-6' : 'text-base leading-5'}`}
+        >
+          Minha frase
+        </Texto>
+        <Texto
+          tom="apoio"
+          cor={altoContraste ? 'fracaContraste' : 'fraca'}
+          numberOfLines={2}
+          maxFontSizeMultiplier={1.2}
+          className={larga ? 'text-[15px]' : 'text-xs leading-[15px]'}
+        >
+          Toque em um cartão para começar
+        </Texto>
+      </View>
+    </View>
+  );
+}
+
+function CartaoNaFrase({ cartao, medida }: { cartao: Cartao; medida: CartaoDaFrase }) {
+  const altoContraste = useAltoContraste();
+  const personagem = useApp((estado) => estado.ajustes.personagem);
+  const { fontScale } = useWindowDimensions();
+  const { desenho, palavra } = conteudoDoCartao(medida, cartao.rotulo, fontScale);
+
+  return (
+    <View
+      className={`flex-1 items-center justify-center ${
+        medida.palavra === 'ao-lado' ? 'flex-row gap-[3px]' : ''
+      }`}
+    >
+      {/* Quadrado, porque a foto ocupa a largura toda e seria cortada
+          no cartão mais largo que alto. */}
+      <View style={{ width: desenho, height: desenho }}>
+        <Ilustracao
+          arte={cartao.arte}
+          conceito={conceitoDoDesenho(cartao)}
+          categoria={cartao.categoria}
+          rotulo={cartao.rotulo}
+          comCirculo={false}
+          personagem={personagem}
+        />
+      </View>
+      {palavra ? (
+        <Texto
+          tom="rotulo"
+          numberOfLines={palavra.linhas}
+          allowFontScaling={false}
+          style={{
+            width: palavra.largura,
+            fontSize: palavra.letra.tamanho,
+            lineHeight: palavra.letra.entrelinha,
+            color: altoContraste ? contraste.tinta : estiloDaCategoria(cartao.categoria).escura,
+          }}
+        >
+          {cartao.rotulo}
+        </Texto>
+      ) : null}
+    </View>
+  );
+}
+
+function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase, larga }: TiraDeFraseProps) {
   const cartoes = useFrase((estado) => estado.cartoes);
   const limite = useFrase((estado) => estado.limite);
   const apagarUltimo = useFrase((estado) => estado.apagarUltimo);
-  const personagem = useApp((estado) => estado.ajustes.personagem);
   const semMovimento = useMovimentoReduzido();
   const altoContraste = useAltoContraste();
   const avisosDeCheia = useFrase((estado) => estado.avisosDeCheia);
@@ -102,39 +217,41 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
   }, [avisosDeCheia, avisosVistos]);
 
   const corDoIcone = (altoContraste ? contraste : superficie).tinta;
-  const coresDaTira = avisandoCheia
+  const corDoOuvir = !vazia
+    ? acao.sobreForte
+    : altoContraste
+      ? acao.contraste
+      : acao.forte;
+  const coresDaFaixa = avisandoCheia
     ? `${altoContraste ? 'border-acao-contraste' : 'border-acao'} bg-acao-suave`
     : altoContraste
       ? 'border-linha-contraste bg-card'
       : 'border-linha bg-card';
 
   return (
-    // Sem espaço em cima e embaixo aqui: quem o traz são os botões, para as duas
-    // linhas de cartões poderem usar a altura toda.
-    <View className={`flex-row items-stretch gap-2 border-b-2 px-2 ${coresDaTira}`}>
-      <Controle
-        rotulo="Limpar a frase inteira"
-        onPress={aoLimparFrase}
-        largura="w-toque"
-        desabilitado={vazia}
-      >
+    <View
+      className={`flex-row items-center rounded-painel border-2 ${coresDaFaixa}`}
+      style={{
+        height: ALTURA_DA_FAIXA,
+        gap: ESPACO_DOS_BOTOES,
+        paddingHorizontal: RESPIRO_DA_FAIXA,
+        marginHorizontal: MARGEM_DA_FAIXA,
+        // Desce 2 dp sobre o respiro da grade, para não encostar no alto da tela quando
+        // não há topo. A soma é zero: os cartões não perdem altura.
+        marginTop: 2,
+        marginBottom: -2,
+      }}
+    >
+      <Controle rotulo="Limpar a frase inteira" onPress={aoLimparFrase} desabilitado={vazia}>
         <Icone nome="lixeira" tamanho={26} cor={corDoIcone} />
       </Controle>
 
       <View
-        className="flex-1 justify-center"
+        className="flex-1 justify-center self-stretch"
         onLayout={(evento) => setLarguraLivre(evento.nativeEvent.layout.width)}
       >
         {vazia ? (
-          // Duas linhas no máximo: com a letra do sistema grande, uma terceira faria
-          // a tira crescer, e a prancha andaria no primeiro toque.
-          <Texto
-            tom="apoio"
-            cor={altoContraste ? 'fracaContraste' : 'fraca'}
-            numberOfLines={2}
-          >
-            Toque para montar a frase
-          </Texto>
+          <FaixaVazia larga={larga} comIcone={larguraLivre >= LARGURA_PARA_O_ICONE} />
         ) : (
           <Pressable
             onPress={aoFalarFrase}
@@ -153,27 +270,14 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
                 style={{
                   height: medida.altura,
                   width: medida.largura,
-                  alignItems: 'center',
-                  justifyContent: 'center',
                   overflow: 'hidden',
-                  backgroundColor: superficie.cartao,
-                  borderRadius: raio.campo,
+                  backgroundColor: estiloDaCategoria(cartao.categoria).suave,
+                  borderRadius: medida.palavra === 'nenhuma' ? raio.campo - 5 : raio.campo,
                   borderWidth: borda.controle,
                   borderColor: coresDaCategoria(cartao.categoria, altoContraste).forte,
                 }}
               >
-                {/* Quadrado, porque a foto ocupa a largura toda e seria cortada
-                    no cartão mais largo que alto. */}
-                <View style={{ width: medida.desenho, height: medida.desenho }}>
-                  <Ilustracao
-                    arte={cartao.arte}
-                    conceito={conceitoDoDesenho(cartao)}
-                    categoria={cartao.categoria}
-                    rotulo={cartao.rotulo}
-                    comCirculo={false}
-                    personagem={personagem}
-                  />
-                </View>
+                <CartaoNaFrase cartao={cartao} medida={medida} />
               </Animated.View>
             ))}
           </Pressable>
@@ -191,10 +295,21 @@ function TiraDeFraseBase({ aoFalarFrase, aoLimparFrase }: TiraDeFraseProps) {
       <Controle
         rotulo="Falar a frase inteira"
         onPress={aoFalarFrase}
-        destaque
+        tamanho={larga ? 'px-5' : 'w-toque-confortavel'}
+        principal
         desabilitado={vazia}
       >
-        <Icone nome="som" tamanho={28} cor={acao.sobreForte} />
+        <Icone nome="som" tamanho={28} cor={corDoOuvir} />
+        {larga ? (
+          <Texto
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.2}
+            className="text-xl font-extrabold"
+            style={{ color: corDoOuvir }}
+          >
+            Ouvir
+          </Texto>
+        ) : null}
       </Controle>
     </View>
   );

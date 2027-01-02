@@ -19,7 +19,7 @@ export const LINHAS_DO_ROTULO = 2;
 const ENTRELINHA = 1.1;
 
 /** Abaixo disto ninguém lê. A palavra que não couber assim fica a cargo do sistema. */
-const MENOR_LETRA = 12;
+export const MENOR_LETRA = 12;
 
 /** Quanto o acento da maiúscula passa do alto da linha, em relação à letra. */
 const ACENTO = 0.1;
@@ -73,7 +73,12 @@ export interface LetraDoRotulo {
 
 const entrelinhaDe = (tamanho: number) => Math.ceil(tamanho * ENTRELINHA);
 
-function cabe(palavras: readonly number[], tamanho: number, espaco: EspacoDoRotulo): boolean {
+function cabe(
+  palavras: readonly number[],
+  tamanho: number,
+  espaco: EspacoDoRotulo,
+  maximoDeLinhas: number,
+): boolean {
   const livre = espaco.largura / tamanho;
   let linhas = 1;
   let usada = 0;
@@ -87,15 +92,22 @@ function cabe(palavras: readonly number[], tamanho: number, espaco: EspacoDoRotu
       usada = palavra;
     }
   }
-  return linhas <= LINHAS_DO_ROTULO && linhas * entrelinhaDe(tamanho) <= espaco.altura;
+  return linhas <= maximoDeLinhas && linhas * entrelinhaDe(tamanho) <= espaco.altura;
 }
 
-/** A maior letra, até `desejado`, com que o rótulo cabe inteiro em duas linhas. */
-export function letraDoRotulo(
+const medidasDaLetra = (tamanho: number): LetraDoRotulo => ({
+  tamanho,
+  entrelinha: entrelinhaDe(tamanho),
+  acento: Math.ceil(tamanho * ACENTO),
+});
+
+/** A maior letra, até `desejado`, com que o rótulo cabe inteiro. `null` se nem a menor cabe. */
+export function letraQueCabe(
   rotulo: string,
   desejado: number,
   espaco: EspacoDoRotulo,
-): LetraDoRotulo {
+  linhas: number,
+): LetraDoRotulo | null {
   const palavras = rotulo
     .toUpperCase()
     .normalize('NFD')
@@ -104,11 +116,23 @@ export function letraDoRotulo(
     .filter(Boolean)
     .map(larguraDe);
 
-  let tamanho = Math.max(MENOR_LETRA, Math.floor(desejado));
-  while (tamanho > MENOR_LETRA && !cabe(palavras, tamanho, espaco)) tamanho -= 1;
-  return {
-    tamanho,
-    entrelinha: entrelinhaDe(tamanho),
-    acento: Math.ceil(tamanho * ACENTO),
-  };
+  for (
+    let tamanho = Math.max(MENOR_LETRA, Math.floor(desejado));
+    tamanho >= MENOR_LETRA;
+    tamanho -= 1
+  ) {
+    if (cabe(palavras, tamanho, espaco, linhas)) return medidasDaLetra(tamanho);
+  }
+  return null;
+}
+
+/** A letra do cartão: em até duas linhas, e nunca sem palavra. */
+export function letraDoRotulo(
+  rotulo: string,
+  desejado: number,
+  espaco: EspacoDoRotulo,
+): LetraDoRotulo {
+  return (
+    letraQueCabe(rotulo, desejado, espaco, LINHAS_DO_ROTULO) ?? medidasDaLetra(MENOR_LETRA)
+  );
 }

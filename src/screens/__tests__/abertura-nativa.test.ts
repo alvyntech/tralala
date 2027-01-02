@@ -123,7 +123,11 @@ it('o app.json mostra as imagens no tamanho e no fundo da cortina', () => {
     imageWidth: LARGURA_DAS_PECAS,
     android: { imageWidth: LADO_NO_ANDROID },
   });
-  expect(expo.android.adaptiveIcon.backgroundColor).toBe(FUNDO_DA_ABERTURA);
+});
+
+it('o ícone do Android tem o mesmo fundo do ícone das lojas', () => {
+  const svg = readFileSync(resolve(import.meta.dirname, '../../../assets/brand/icone.svg'), 'utf8');
+  expect(svg).toContain(`<rect width="1024" height="1024" fill="${expo.android.adaptiveIcon.backgroundColor}"/>`);
 });
 
 it('os PNG têm o tamanho certo, e o ícone das lojas não tem transparência', () => {
